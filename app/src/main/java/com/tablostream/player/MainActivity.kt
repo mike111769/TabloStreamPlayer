@@ -415,7 +415,7 @@ class MainActivity : Activity() {
             override fun surfaceCreated(holder: SurfaceHolder) {
                 nativePlaybackThread = Thread {
                     try {
-                        val result = NativeFfmpeg.play(playlistUrl, holder.surface, playbackPrefs.getInt("deinterlace_mode_v2", 0), playbackPrefs.getInt("video_decoder_mode", 2))
+                        val result = NativeFfmpeg.play(playlistUrl, channel.displayName, holder.surface, playbackPrefs.getInt("deinterlace_mode_v2", 0), playbackPrefs.getInt("video_decoder_mode", 2))
                         runOnUiThread {
                             if (nativeSurfaceView === video) {
                                 header.text = result
