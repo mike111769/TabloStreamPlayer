@@ -230,7 +230,7 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
     bool progress = false;
     for (;;) {
         AMediaCodecBufferInfo info{};
-        media_status_t status = AMediaCodec_dequeueOutputBuffer(hw->codec, &info, 0);
+        ssize_t status = AMediaCodec_dequeueOutputBuffer(hw->codec, &info, 0);
         if (status >= 0) {
             if (AMediaCodec_releaseOutputBuffer(hw->codec, static_cast<size_t>(status), true) != AMEDIA_OK) return false;
             hw->rendered++;
