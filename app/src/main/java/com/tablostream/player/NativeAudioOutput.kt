@@ -3,11 +3,17 @@ package com.tablostream.player
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.AudioTimestamp
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.max
 
 object NativeAudioOutput {
     @Volatile
     private var track: AudioTrack? = null
+    private val writtenBytes = AtomicLong(0)
+    private val writeCalls = AtomicLong(0)
+    private val writeTimeNs = AtomicLong(0)
+    private val writeMaxNs = AtomicLong(0)
 
     @JvmStatic
     fun create(sampleRate: Int): Boolean {
@@ -47,6 +53,10 @@ object NativeAudioOutput {
                 false
             } else {
                 track = output
+                writtenBytes.set(0)
+                writeCalls.set(0)
+                writeTimeNs.set(0)
+                writeMaxNs.set(0)
                 true
             }
         } catch (_: Exception) {
@@ -62,7 +72,17 @@ object NativeAudioOutput {
     @JvmStatic
     fun write(data: ByteArray, offset: Int, length: Int): Int {
         val output = track ?: return AudioTrack.ERROR_INVALID_OPERATION
-        return output.write(data, offset, length, AudioTrack.WRITE_BLOCKING)
+        val started = System.nanoTime()
+        val result = output.write(data, offset, length, AudioTrack.WRITE_BLOCKING)
+        val elapsed = System.nanoTime() - started
+        if (result > 0) writtenBytes.addAndGet(result.toLong())
+        writeCalls.incrementAndGet()
+        writeTimeNs.addAndGet(elapsed)
+        while (true) {
+            val previous = writeMaxNs.get()
+            if (elapsed <= previous || writeMaxNs.compareAndSet(previous, elapsed)) break
+        }
+        return result
     }
 
     @JvmStatic
@@ -70,6 +90,25 @@ object NativeAudioOutput {
         return track?.playbackHeadPosition ?: 0
     }
 
+    @JvmStatic
+    fun diagnostics(): String {
+        val output = track ?: return "track=missing"
+        val head = output.playbackHeadPosition.toLong() and 0xffffffffL
+        val written = writtenBytes.get() / 4L
+        val queued = (written - head).coerceAtLeast(0L)
+        val timestamp = AudioTimestamp()
+        val hasTimestamp = output.getTimestamp(timestamp)
+        val calls = writeCalls.get()
+        val averageWriteMs = if (calls > 0) writeTimeNs.get() / 1e6 / calls else 0.0
+        val maxWriteMs = writeMaxNs.get() / 1e6
+        return "head_frames=$head written_frames=$written queued_frames=$queued " +
+            "buffer_frames=${output.bufferSizeInFrames} underruns=${output.underrunCount} " +
+            "play_state=${output.playState} timestamp_valid=${if (hasTimestamp) 1 else 0} " +
+            "timestamp_frame=${if (hasTimestamp) timestamp.framePosition else -1L} " +
+            "timestamp_ns=${if (hasTimestamp) timestamp.nanoTime else 0L} " +
+            "write_calls=$calls write_avg_ms=${String.format(java.util.Locale.US, "%.3f", averageWriteMs)} " +
+            "write_max_ms=${String.format(java.util.Locale.US, "%.3f", maxWriteMs)}"
+    }
     @JvmStatic
     fun stop() {
         val output = track ?: return
@@ -84,6 +123,7 @@ object NativeAudioOutput {
     fun release() {
         val output = track
         track = null
+        writtenBytes.set(0)
 
         if (output != null) {
             try {
