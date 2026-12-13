@@ -1,0 +1,14 @@
+package com.tablostream.player
+
+import android.view.Surface
+
+object NativeFfmpeg {
+    init {
+        System.loadLibrary("tabloffmpeg")
+    }
+
+    external fun versionReport(): String
+    external fun decodeTest(playlistUrl: String, maxFrames: Int): String
+    external fun play(playlistUrl: String, surface: Surface): String
+    external fun stopPlayback()
+}

@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+.cxx/
+**/build/
+local.properties
+*.log
+*.apk
+*.before-*
+*.duplicate-backup
+backups/
