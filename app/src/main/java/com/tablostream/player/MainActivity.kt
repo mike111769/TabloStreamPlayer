@@ -130,11 +130,11 @@ class MainActivity : Activity() {
 
     private fun showPlaybackSettings() {
         val choices = arrayOf("Automatic", "Off", "YADIF (FFmpeg)")
-        val selected = playbackPrefs.getInt("deinterlace_mode", 0).coerceIn(0, 2)
+        val selected = playbackPrefs.getInt("deinterlace_mode_v2", 0).coerceIn(0, 2)
         android.app.AlertDialog.Builder(this)
             .setTitle("Deinterlacing")
             .setSingleChoiceItems(choices, selected) { dialog, which ->
-                playbackPrefs.edit().putInt("deinterlace_mode", which).apply()
+                playbackPrefs.edit().putInt("deinterlace_mode_v2", which).apply()
                 dialog.dismiss()
                 Toast.makeText(
                     this,
@@ -316,7 +316,7 @@ class MainActivity : Activity() {
             override fun surfaceCreated(holder: SurfaceHolder) {
                 nativePlaybackThread = Thread {
                     try {
-                        val result = NativeFfmpeg.play(playlistUrl, holder.surface, playbackPrefs.getInt("deinterlace_mode", 1))
+                        val result = NativeFfmpeg.play(playlistUrl, holder.surface, playbackPrefs.getInt("deinterlace_mode_v2", 0))
                         runOnUiThread {
                             if (nativeSurfaceView === video) {
                                 header.text = result
