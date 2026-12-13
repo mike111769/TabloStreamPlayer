@@ -218,6 +218,146 @@ static void drainFilter(
     }
 }
 
+
+struct Mpeg2BitReader {
+    const uint8_t *data;
+    size_t bits;
+    size_t pos = 0;
+    bool read(unsigned count, uint32_t &value) {
+        if (count > 32 || pos + count > bits) return false;
+        value = 0;
+        for (unsigned i = 0; i < count; ++i) {
+            value = (value << 1) | ((data[pos >> 3] >> (7 - (pos & 7))) & 1);
+            ++pos;
+        }
+        return true;
+    }
+};
+
+struct Mpeg2StreamInspector {
+    std::vector<uint8_t> pending;
+    int width = 0, height = 0, frameRateCode = 0;
+    int frameRateExtN = 0, frameRateExtD = 0;
+    bool sequenceSeen = false, sequenceExtensionSeen = false;
+    bool progressiveSequence = false;
+    bool pictureExtensionSeen = false;
+    int pictureStructure = 0;
+    bool topFieldFirst = false, repeatFirstField = false, progressiveFrame = false;
+    uint64_t sequenceHeaders = 0, sequenceExtensions = 0, pictureExtensions = 0;
+};
+
+static const char *mpeg2FrameRateName(int code) {
+    static const char *rates[] = {"unknown", "24000/1001", "24", "25",
+        "30000/1001", "30", "50", "60000/1001", "60"};
+    return code >= 1 && code <= 8 ? rates[code] : "reserved";
+}
+
+static void inspectMpeg2Segment(Mpeg2StreamInspector *info,
+                                 const uint8_t *data, size_t size) {
+    if (!info || !data || size < 4) return;
+    const uint8_t code = data[3];
+    Mpeg2BitReader br{data + 4, (size - 4) * 8};
+    uint32_t v = 0;
+    if (code == 0xB3 && size >= 8) {
+        uint32_t w, h, aspect, rate;
+        if (br.read(12,w) && br.read(12,h) && br.read(4,aspect) &&
+            br.read(4,rate)) {
+            info->width = static_cast<int>(w);
+            info->height = static_cast<int>(h);
+            info->frameRateCode = static_cast<int>(rate);
+            info->sequenceSeen = true;
+            info->sequenceHeaders++;
+        }
+    } else if (code == 0xB5 && br.read(4,v)) {
+        if (v == 1) {
+            uint32_t profile, progressive, chroma, he, ve, bitrate, marker, vbv, low, n, d;
+            if (br.read(8,profile) && br.read(1,progressive) &&
+                br.read(2,chroma) && br.read(2,he) && br.read(2,ve) &&
+                br.read(12,bitrate) && br.read(1,marker) &&
+                br.read(8,vbv) && br.read(1,low) &&
+                br.read(2,n) && br.read(5,d)) {
+                info->progressiveSequence = progressive != 0;
+                info->frameRateExtN = static_cast<int>(n);
+                info->frameRateExtD = static_cast<int>(d);
+                info->sequenceExtensionSeen = true;
+                info->sequenceExtensions++;
+            }
+        } else if (v == 8) {
+            uint32_t fcode, precision, structure, tff, framePred, conceal,
+                     qscale, intraVlc, alternate, repeat, chroma420,
+                     progressive, composite;
+            if (br.read(16,fcode) && br.read(2,precision) &&
+                br.read(2,structure) && br.read(1,tff) &&
+                br.read(1,framePred) && br.read(1,conceal) &&
+                br.read(1,qscale) && br.read(1,intraVlc) &&
+                br.read(1,alternate) && br.read(1,repeat) &&
+                br.read(1,chroma420) && br.read(1,progressive) &&
+                br.read(1,composite)) {
+                info->pictureStructure = static_cast<int>(structure);
+                info->topFieldFirst = tff != 0;
+                info->repeatFirstField = repeat != 0;
+                info->progressiveFrame = progressive != 0;
+                info->pictureExtensionSeen = true;
+                info->pictureExtensions++;
+            }
+        }
+    }
+}
+
+// MPEG-TS demux packets may split start-code segments. Keep the final segment
+// until its next start code arrives so the parser never reads a partial header.
+static void inspectMpeg2Packet(Mpeg2StreamInspector *info,
+                               const uint8_t *data, size_t size,
+                               const char *channel) {
+    if (!info || !data || !size) return;
+    info->pending.insert(info->pending.end(), data, data + size);
+    size_t consumed = 0;
+    for (size_t i = 0; i + 4 < info->pending.size(); ++i) {
+        if (info->pending[i] == 0 && info->pending[i+1] == 0 &&
+            info->pending[i+2] == 1) {
+            if (consumed < i)
+                inspectMpeg2Segment(info, info->pending.data() + consumed, i - consumed);
+            consumed = i;
+            i += 3;
+        }
+    }
+    if (consumed > 0) {
+        // Retain the last start-code segment, which may be incomplete.
+        info->pending.erase(info->pending.begin(),
+                            info->pending.begin() + static_cast<ptrdiff_t>(consumed));
+    }
+    if (info->pending.size() > 65536)
+        info->pending.erase(info->pending.begin(), info->pending.end() - 65536);
+
+    static const int ratesNum[] = {0,24000,24,25,30000,30,50,60000,60};
+    static const int ratesDen[] = {1,1001,1,1,1001,1,1,1001,1};
+    const double base = info->frameRateCode >= 1 && info->frameRateCode <= 8
+        ? static_cast<double>(ratesNum[info->frameRateCode]) /
+          ratesDen[info->frameRateCode] : 0.0;
+    const double effective = base > 0.0
+        ? base * (info->frameRateExtN + 1.0) /
+          (info->frameRateExtD + 1.0) : 0.0;
+    char msg[512];
+    snprintf(msg, sizeof(msg),
+        "MPEG2 BITSTREAM channel=%s size=%dx%d rate_code=%d rate=%s "
+        "rate_ext=%d/%d effective_fps=%.3f progressive_sequence=%d "
+        "picture_structure=%d top_field_first=%d repeat_first_field=%d "
+        "progressive_frame=%d counts(seq/ext/pic)=%llu/%llu/%llu",
+        channel ? channel : "?", info->width, info->height,
+        info->frameRateCode, mpeg2FrameRateName(info->frameRateCode),
+        info->frameRateExtN, info->frameRateExtD, effective,
+        info->sequenceExtensionSeen ? (info->progressiveSequence ? 1 : 0) : -1,
+        info->pictureExtensionSeen ? info->pictureStructure : -1,
+        info->pictureExtensionSeen ? (info->topFieldFirst ? 1 : 0) : -1,
+        info->pictureExtensionSeen ? (info->repeatFirstField ? 1 : 0) : -1,
+        info->pictureExtensionSeen ? (info->progressiveFrame ? 1 : 0) : -1,
+        static_cast<unsigned long long>(info->sequenceHeaders),
+        static_cast<unsigned long long>(info->sequenceExtensions),
+        static_cast<unsigned long long>(info->pictureExtensions));
+    static std::atomic<uint64_t> reportCount{0};
+    if (reportCount.fetch_add(1) < 8) writeDebug(msg);
+}
+
 struct HardwareMpeg2Decoder {
     AMediaCodec *codec = nullptr;
     bool active = false;
@@ -232,6 +372,7 @@ struct HardwareMpeg2Decoder {
     int64_t presentationStartNs = 0;
     uint64_t scheduled = 0;
     std::string channelLabel;
+    Mpeg2StreamInspector streamInspector;
     int64_t lastInputPtsUs = AV_NOPTS_VALUE;
     int64_t lastRawInputPtsUs = AV_NOPTS_VALUE, lastRawInputDtsUs = AV_NOPTS_VALUE;
     uint64_t inputPacketIndex = 0;
@@ -806,7 +947,9 @@ static void writeDebug(const char *message) {
          strncmp(message, "HW SUMMARY ", 11) != 0 &&
          strncmp(message, "HW DETAIL ", 10) != 0 &&
          strncmp(message, "HW CONFIG ", 10) != 0 &&
-         strncmp(message, "TIMING ", 7) != 0)) return;
+         strncmp(message, "TIMING ", 7) != 0 &&
+         strncmp(message, "MPEG2 BITSTREAM ", 16) != 0 &&
+         strncmp(message, "AUDIO ", 6) != 0)) return;
     static std::atomic<bool> initialized(false);
     const bool firstWrite = !initialized.exchange(true);
     FILE *file = fopen(
@@ -1196,6 +1339,8 @@ static std::string nativePlayback(
             if (r < 0) break;
 
             if (packet->stream_index == index) {
+                inspectMpeg2Packet(&hardwareDecoder.streamInspector, packet->data,
+                                   static_cast<size_t>(packet->size), channelLabel.c_str());
                 if (useHardwareDecoder && !submitHardwarePacket(&hardwareDecoder, packet, stream->time_base, packetArrivalNs, packetReadDurationNs)) {
                     std::string failure = "HARDWARE MPEG-2 DECODING FAILED: " +
                         (hardwareDecoder.failureReason.empty() ? "unknown MediaCodec failure" : hardwareDecoder.failureReason);
