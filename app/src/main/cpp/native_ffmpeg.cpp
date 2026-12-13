@@ -654,6 +654,20 @@ static std::string nativePlayback(
                     stopHardwareDecoder(&hardwareDecoder);
                     useHardwareDecoder = false;
                 }
+                if (useHardwareDecoder) {
+                    static auto lastHardwareReport = std::chrono::steady_clock::time_point{};
+                    auto now = std::chrono::steady_clock::now();
+                    if (lastHardwareReport.time_since_epoch().count() == 0 ||
+                        now - lastHardwareReport >= std::chrono::seconds(3)) {
+                        char hwInfo[192];
+                        snprintf(hwInfo, sizeof(hwInfo),
+                            "HARDWARE MPEG-2: input_packets=%llu output_frames=%llu",
+                            static_cast<unsigned long long>(hardwareDecoder.submitted),
+                            static_cast<unsigned long long>(hardwareDecoder.rendered));
+                        writeDebug(hwInfo);
+                        lastHardwareReport = now;
+                    }
+                }
                 if (!useHardwareDecoder) {
                 r = avcodec_send_packet(decoder, packet);
                 if (r >= 0) {
