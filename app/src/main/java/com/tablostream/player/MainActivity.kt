@@ -38,6 +38,9 @@ class MainActivity : Activity() {
     private var nativeSurfaceView: SurfaceView? = null
     private var nativePlaybackThread: Thread? = null
     private val channelRows = mutableMapOf<String, TextView>()
+    private val playbackPrefs by lazy {
+        getSharedPreferences("playback_settings", MODE_PRIVATE)
+    }
     private val resolutionPrefs by lazy {
         getSharedPreferences("channel_resolutions", MODE_PRIVATE)
     }
@@ -105,6 +108,11 @@ class MainActivity : Activity() {
         root.addView(password)
         root.addView(login)
         root.addView(guide)
+        val playbackSettings = Button(this).apply {
+            text = "Playback settings"
+            setOnClickListener { showPlaybackSettings() }
+        }
+        root.addView(playbackSettings)
         val nativeTest = Button(this).apply {
             text = "Test Native FFmpeg"
             setOnClickListener {
@@ -118,6 +126,24 @@ class MainActivity : Activity() {
         root.addView(nativeTest)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    private fun showPlaybackSettings() {
+        val choices = arrayOf("Off", "YADIF (FFmpeg)")
+        val selected = playbackPrefs.getInt("deinterlace_mode", 1).coerceIn(0, 1)
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Deinterlacing")
+            .setSingleChoiceItems(choices, selected) { dialog, which ->
+                playbackPrefs.edit().putInt("deinterlace_mode", which).apply()
+                dialog.dismiss()
+                Toast.makeText(
+                    this,
+                    "Deinterlacing: ${choices[which]} (applies to the next channel tune)",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun signIn() {
@@ -290,7 +316,7 @@ class MainActivity : Activity() {
             override fun surfaceCreated(holder: SurfaceHolder) {
                 nativePlaybackThread = Thread {
                     try {
-                        val result = NativeFfmpeg.play(playlistUrl, holder.surface)
+                        val result = NativeFfmpeg.play(playlistUrl, holder.surface, playbackPrefs.getInt("deinterlace_mode", 1))
                         runOnUiThread {
                             if (nativeSurfaceView === video) {
                                 header.text = result
