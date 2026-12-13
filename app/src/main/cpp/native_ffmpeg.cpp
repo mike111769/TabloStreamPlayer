@@ -460,7 +460,7 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                     const uint64_t renderedCount = hw->frameRenderedCallbacks.load();
                     const uint64_t renderSamples = hw->frameRenderedDeltaSamples.load();
                     const uint64_t delaySamples = hw->callbackDelaySamples.load();
-                    char timing[1200];
+                    char timing[2048];
                     snprintf(timing, sizeof(timing),
                         "TIMING SUMMARY channel=%s packet_gap_ms(avg/min/max)=%.2f/%.2f/%.2f "
                         "packet_gaps_gt100ms=%llu packet_bursts_lt5ms=%llu "
