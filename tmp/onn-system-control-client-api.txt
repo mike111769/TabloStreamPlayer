@@ -1,0 +1,37 @@
+===== EXPORTED SYSFS CLIENT METHODS =====
+/system/bin/sh: c++filt: inaccessible or not found
+
+===== SYSTEMCONTROL EXECUTABLE STRINGS =====
+
+===== SYSTEM CONTROL CLIENT LIBRARY STRINGS =====
+_ZN7android19SystemControlClient9readSysfsERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEERS7_
+_ZN7android19SystemControlClient10writeSysfsERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_
+_ZN7android19SystemControlClient10writeSysfsERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEPKci
+_ZN7android19SystemControlClient16getVideo3DFormatEv
+_ZN7android19SystemControlClient19setVideoScreenColorEi
+_ZN7android19SystemControlClient23setVideoScreenColorByVTEiii
+
+===== REGISTERED HIDL SERVICES =====
+Warning: Skipping "android.hardware.cas@1.0::IMediaCasService/default": no information for PID 407, are you root?
+Warning: Skipping "android.hardware.media.c2@1.0::IComponentStore/default": no information for PID 413, are you root?
+Warning: Skipping "android.hardware.media.c2@1.0::IComponentStore/software": no information for PID 590, are you root?
+Warning: Skipping "android.hardware.media.omx@1.0::IOmx/default": no information for PID 586, are you root?
+Warning: Skipping "vendor.amlogic.display.meson_display_ipc@1.0::IMesonDisplayIPC/default": cannot be fetched from service manager (null)
+Warning: Skipping "vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl/default": cannot be fetched from service manager (null)
+Warning: Skipping "vendor.amlogic.hardware.systemcontrol@1.1::ISystemControl/default": cannot be fetched from service manager (null)
+android.hardware.cas@1.0::IMediaCasService/default                            /vendor/bin/hw/android.hardware.cas@1.2-service
+android.hardware.cas@1.1::IMediaCasService/default                            /vendor/bin/hw/android.hardware.cas@1.2-service
+android.hardware.cas@1.2::IMediaCasService/default                            /vendor/bin/hw/android.hardware.cas@1.2-service
+android.hardware.media.c2@1.0::IComponentStore/default                        /vendor/bin/hw/android.hardware.media.c2@1.2-service
+android.hardware.media.c2@1.0::IComponentStore/software                       media.swcodec
+android.hardware.media.c2@1.1::IComponentStore/default                        /vendor/bin/hw/android.hardware.media.c2@1.2-service
+android.hardware.media.c2@1.1::IComponentStore/software                       media.swcodec
+android.hardware.media.c2@1.2::IComponentStore/default                        /vendor/bin/hw/android.hardware.media.c2@1.2-service
+android.hardware.media.c2@1.2::IComponentStore/software                       media.swcodec
+android.hardware.media.omx@1.0::IOmx/default                                  media.codec
+android.hardware.media.omx@1.0::IOmxStore/default                             media.codec
+vendor.amlogic.display.meson_display_ipc@1.0::IMesonDisplayIPC/default        
+vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl/default             
+vendor.amlogic.hardware.systemcontrol@1.1::ISystemControl/default             
+
+===== POSSIBLE TV SERVER EXECUTABLES =====
