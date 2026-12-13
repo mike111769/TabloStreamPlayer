@@ -11,6 +11,8 @@
 
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
+#include <media/NdkMediaCodec.h>
+#include <media/NdkMediaFormat.h>
 
 extern "C" {
 #include "libavcodec/avcodec.h"
@@ -208,6 +210,78 @@ static void drainFilter(
     }
 }
 
+struct HardwareMpeg2Decoder {
+    AMediaCodec *codec = nullptr;
+    bool active = false;
+    uint64_t submitted = 0;
+    uint64_t rendered = 0;
+};
+
+static void stopHardwareDecoder(HardwareMpeg2Decoder *hw) {
+    if (!hw || !hw->codec) return;
+    if (hw->active) AMediaCodec_stop(hw->codec);
+    AMediaCodec_delete(hw->codec);
+    hw->codec = nullptr;
+    hw->active = false;
+}
+
+static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
+    if (!hw || !hw->active) return false;
+    bool progress = false;
+    for (;;) {
+        AMediaCodecBufferInfo info{};
+        media_status_t status = AMediaCodec_dequeueOutputBuffer(hw->codec, &info, 0);
+        if (status >= 0) {
+            if (AMediaCodec_releaseOutputBuffer(hw->codec, static_cast<size_t>(status), true) != AMEDIA_OK) return false;
+            hw->rendered++;
+            progress = true;
+        } else if (status == AMEDIACODEC_INFO_OUTPUT_FORMAT_CHANGED || status == AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED) {
+            progress = true;
+        } else if (status == AMEDIACODEC_INFO_TRY_AGAIN_LATER) {
+            break;
+        } else {
+            return false;
+        }
+    }
+    return progress;
+}
+
+static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window, int width, int height) {
+    if (!hw || !window || width <= 0 || height <= 0) return false;
+    hw->codec = AMediaCodec_createCodecByName("c2.amlogic.mpeg2.decoder");
+    if (!hw->codec) hw->codec = AMediaCodec_createDecoderByType("video/mpeg2");
+    if (!hw->codec) return false;
+    AMediaFormat *format = AMediaFormat_new();
+    if (!format) { stopHardwareDecoder(hw); return false; }
+    AMediaFormat_setString(format, AMEDIAFORMAT_KEY_MIME, "video/mpeg2");
+    AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_WIDTH, width);
+    AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_HEIGHT, height);
+    AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_MAX_INPUT_SIZE, 2097152);
+    media_status_t status = AMediaCodec_configure(hw->codec, format, window, nullptr, 0);
+    AMediaFormat_delete(format);
+    if (status != AMEDIA_OK || AMediaCodec_start(hw->codec) != AMEDIA_OK) { stopHardwareDecoder(hw); return false; }
+    hw->active = true;
+    hw->submitted = hw->rendered = 0;
+    return true;
+}
+
+static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packet, AVRational timeBase) {
+    if (!hw || !hw->active || !packet || packet->size <= 0) return false;
+    drainHardwareDecoder(hw);
+    ssize_t inputIndex = AMediaCodec_dequeueInputBuffer(hw->codec, 5000);
+    if (inputIndex < 0) return false;
+    size_t capacity = 0;
+    uint8_t *input = AMediaCodec_getInputBuffer(hw->codec, static_cast<size_t>(inputIndex), &capacity);
+    if (!input || static_cast<size_t>(packet->size) > capacity) return false;
+    memcpy(input, packet->data, static_cast<size_t>(packet->size));
+    int64_t stamp = packet->pts != AV_NOPTS_VALUE ? packet->pts : packet->dts;
+    int64_t ptsUs = stamp != AV_NOPTS_VALUE ? av_rescale_q(stamp, timeBase, AVRational{1, 1000000}) : static_cast<int64_t>(hw->submitted) * 33333;
+    if (AMediaCodec_queueInputBuffer(hw->codec, static_cast<size_t>(inputIndex), 0, static_cast<size_t>(packet->size), ptsUs, 0) != AMEDIA_OK) return false;
+    hw->submitted++;
+    drainHardwareDecoder(hw);
+    return true;
+}
+
 static void drainDecoder(
     AVCodecContext *decoder,
     AVFilterContext *source,
@@ -256,7 +330,8 @@ static std::string nativePlayback(
     const std::string &url,
     ANativeWindow *window,
     JNIEnv *env,
-    jint deinterlaceMode
+    jint deinterlaceMode,
+    jint decoderMode
 ) {
     AVFormatContext *format = nullptr;
     AVCodecContext *decoder = nullptr;
@@ -269,6 +344,7 @@ static std::string nativePlayback(
     AVFilterContext *sink = nullptr;
     SwsContext *scale = nullptr;
     AVCodecContext *audioDecoder = nullptr;
+    HardwareMpeg2Decoder hardwareDecoder{};
     AVFrame *audioFrame = nullptr;
     SwrContext *audioResampler = nullptr;
     int audioIndex = -1;
@@ -481,7 +557,13 @@ static std::string nativePlayback(
             codec->capabilities);
         writeDebug(decoderInfo);
 
-        if (deinterlaceMode != 1) {
+        bool useHardwareDecoder = false;
+        if (decoderMode == 1 && stream->codecpar->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
+            useHardwareDecoder = startHardwareDecoder(&hardwareDecoder, window, decoder->width, decoder->height);
+            writeDebug(useHardwareDecoder ? "HARDWARE MPEG-2 DECODER READY" : "HARDWARE MPEG-2 DECODER FAILED: software fallback");
+        }
+
+        if (deinterlaceMode != 1 && !useHardwareDecoder) {
             graph = avfilter_graph_alloc();
             if (!graph) {
                 report = "Could not allocate the deinterlacing filter.";
@@ -552,7 +634,9 @@ static std::string nativePlayback(
             goto cleanup;
         }
 
-        report = std::string("Playing native FFmpeg video: ") +
+        report = useHardwareDecoder
+            ? std::string("Playing with Android hardware MPEG-2 decoder; FFmpeg audio")
+            : std::string("Playing native FFmpeg video: ") +
             avcodec_get_name(codec->id) + " " +
             std::to_string(decoder->width) + "x" +
             std::to_string(decoder->height) +
@@ -565,11 +649,18 @@ static std::string nativePlayback(
             if (r < 0) break;
 
             if (packet->stream_index == index) {
+                if (useHardwareDecoder && !submitHardwarePacket(&hardwareDecoder, packet, stream->time_base)) {
+                    writeDebug("HARDWARE DECODER ERROR: switching to FFmpeg software decoder");
+                    stopHardwareDecoder(&hardwareDecoder);
+                    useHardwareDecoder = false;
+                }
+                if (!useHardwareDecoder) {
                 r = avcodec_send_packet(decoder, packet);
                 if (r >= 0) {
                     drainDecoder(
                         decoder, source, sink, window, &scale,
                         decoded, filtered);
+                }
                 }
             } else if (packet->stream_index == audioIndex &&
                        audioDecoder && audioFrame) {
@@ -693,6 +784,7 @@ static std::string nativePlayback(
     }
 
 cleanup:
+    stopHardwareDecoder(&hardwareDecoder);
     if (audioOutputClass && audioReleaseMethod) {
         env->CallStaticVoidMethod(
             audioOutputClass, audioReleaseMethod);
@@ -939,7 +1031,7 @@ extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_tablostream_player_NativeFfmpeg_play(
     JNIEnv *env, jobject, jstring playlistUrl, jobject surface,
-    jint deinterlaceMode
+    jint deinterlaceMode, jint decoderMode
 ) {
     __android_log_print(
         ANDROID_LOG_INFO, "TabloFFmpeg",
@@ -955,7 +1047,7 @@ Java_com_tablostream_player_NativeFfmpeg_play(
     ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
     if (!window) return env->NewStringUTF("Could not access Android video surface.");
 
-    std::string result = nativePlayback(url, window, env, deinterlaceMode);
+    std::string result = nativePlayback(url, window, env, deinterlaceMode, decoderMode);
     ANativeWindow_release(window);
     return env->NewStringUTF(result.c_str());
 }
