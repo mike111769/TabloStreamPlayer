@@ -182,6 +182,20 @@ class MainActivity : Activity() {
             report.append("${info.name} [$hardware]: ${types.joinToString()}\n")
         }
 
+        // Automatically save the latest inventory so it can be retrieved over ADB.
+        // App-specific external Documents storage requires no storage permission.
+        val reportFile = File(
+            getExternalFilesDir(android.os.Environment.DIRECTORY_DOCUMENTS) ?: filesDir,
+            "android-codec-inventory.txt"
+        )
+        val saveMessage = try {
+            reportFile.parentFile?.mkdirs()
+            reportFile.writeText(report.toString())
+            "Codec report saved: ${reportFile.absolutePath}"
+        } catch (e: Exception) {
+            "Could not save codec report: ${e.message ?: e.javaClass.simpleName}"
+        }
+
         android.app.AlertDialog.Builder(this)
             .setTitle("Android codec inventory")
             .setMessage(report.toString())
@@ -194,6 +208,7 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Codec report copied.", Toast.LENGTH_SHORT).show()
             }
             .show()
+        Toast.makeText(this, saveMessage, Toast.LENGTH_LONG).show()
     }
 
     private fun showPlaybackSettings() {
