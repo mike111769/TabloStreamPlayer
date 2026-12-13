@@ -9,6 +9,6 @@ object NativeFfmpeg {
 
     external fun versionReport(): String
     external fun decodeTest(playlistUrl: String, maxFrames: Int): String
-    external fun play(playlistUrl: String, surface: Surface): String
+    external fun play(playlistUrl: String, surface: Surface, deinterlaceMode: Int): String
     external fun stopPlayback()
 }
