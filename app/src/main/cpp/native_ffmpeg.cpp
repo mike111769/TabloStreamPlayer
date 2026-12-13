@@ -215,6 +215,8 @@ struct HardwareMpeg2Decoder {
     bool active = false;
     uint64_t submitted = 0;
     uint64_t rendered = 0;
+    std::string codecName;
+    std::string failureReason;
 };
 
 static void stopHardwareDecoder(HardwareMpeg2Decoder *hw) {
@@ -232,14 +234,27 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
         AMediaCodecBufferInfo info{};
         ssize_t status = AMediaCodec_dequeueOutputBuffer(hw->codec, &info, 0);
         if (status >= 0) {
-            if (AMediaCodec_releaseOutputBuffer(hw->codec, static_cast<size_t>(status), true) != AMEDIA_OK) return false;
+            media_status_t released = AMediaCodec_releaseOutputBuffer(
+                hw->codec, static_cast<size_t>(status), true);
+            if (released != AMEDIA_OK) {
+                hw->failureReason = "releaseOutputBuffer failed: " + std::to_string(released);
+                return false;
+            }
             hw->rendered++;
             progress = true;
-        } else if (status == AMEDIACODEC_INFO_OUTPUT_FORMAT_CHANGED || status == AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED) {
+        } else if (status == AMEDIACODEC_INFO_OUTPUT_FORMAT_CHANGED) {
+            AMediaFormat *out = AMediaCodec_getOutputFormat(hw->codec);
+            char *description = out ? AMediaFormat_toString(out) : nullptr;
+            writeDebug(description ? description : "HARDWARE OUTPUT FORMAT CHANGED");
+            free(description);
+            if (out) AMediaFormat_delete(out);
+            progress = true;
+        } else if (status == AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED) {
             progress = true;
         } else if (status == AMEDIACODEC_INFO_TRY_AGAIN_LATER) {
             break;
         } else {
+            hw->failureReason = "dequeueOutputBuffer returned " + std::to_string(status);
             return false;
         }
     }
@@ -247,39 +262,93 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
 }
 
 static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window, int width, int height) {
-    if (!hw || !window || width <= 0 || height <= 0) return false;
+    if (!hw || !window || width <= 0 || height <= 0) {
+        if (hw) hw->failureReason = "invalid decoder arguments or video dimensions";
+        return false;
+    }
     hw->codec = AMediaCodec_createCodecByName("c2.amlogic.mpeg2.decoder");
-    if (!hw->codec) hw->codec = AMediaCodec_createDecoderByType("video/mpeg2");
-    if (!hw->codec) return false;
+    if (hw->codec) {
+        hw->codecName = "c2.amlogic.mpeg2.decoder";
+    } else {
+        hw->codec = AMediaCodec_createDecoderByType("video/mpeg2");
+        hw->codecName = "video/mpeg2 (platform-selected)";
+    }
+    if (!hw->codec) {
+        hw->failureReason = "could not create an Android MPEG-2 MediaCodec";
+        return false;
+    }
     AMediaFormat *format = AMediaFormat_new();
-    if (!format) { stopHardwareDecoder(hw); return false; }
+    if (!format) {
+        hw->failureReason = "AMediaFormat_new failed";
+        stopHardwareDecoder(hw);
+        return false;
+    }
     AMediaFormat_setString(format, AMEDIAFORMAT_KEY_MIME, "video/mpeg2");
     AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_WIDTH, width);
     AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_HEIGHT, height);
     AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_MAX_INPUT_SIZE, 2097152);
     media_status_t status = AMediaCodec_configure(hw->codec, format, window, nullptr, 0);
     AMediaFormat_delete(format);
-    if (status != AMEDIA_OK || AMediaCodec_start(hw->codec) != AMEDIA_OK) { stopHardwareDecoder(hw); return false; }
+    if (status != AMEDIA_OK) {
+        hw->failureReason = "AMediaCodec_configure failed: " + std::to_string(status);
+        stopHardwareDecoder(hw);
+        return false;
+    }
+    status = AMediaCodec_start(hw->codec);
+    if (status != AMEDIA_OK) {
+        hw->failureReason = "AMediaCodec_start failed: " + std::to_string(status);
+        stopHardwareDecoder(hw);
+        return false;
+    }
     hw->active = true;
     hw->submitted = hw->rendered = 0;
+    char msg[256];
+    snprintf(msg, sizeof(msg), "HARDWARE DECODER ACTIVE: %s %dx%d",
+        hw->codecName.c_str(), width, height);
+    writeDebug(msg);
     return true;
 }
 
 static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packet, AVRational timeBase) {
-    if (!hw || !hw->active || !packet || packet->size <= 0) return false;
+    if (!hw || !hw->active || !packet || packet->size <= 0) {
+        if (hw) hw->failureReason = "invalid packet or inactive hardware decoder";
+        return false;
+    }
     drainHardwareDecoder(hw);
+    if (!hw->failureReason.empty()) return false;
     ssize_t inputIndex = AMediaCodec_dequeueInputBuffer(hw->codec, 10000);
-    if (inputIndex < 0) return false;
+    if (inputIndex < 0) {
+        hw->failureReason = "dequeueInputBuffer returned " + std::to_string(inputIndex);
+        return false;
+    }
     size_t capacity = 0;
     uint8_t *input = AMediaCodec_getInputBuffer(hw->codec, static_cast<size_t>(inputIndex), &capacity);
-    if (!input || static_cast<size_t>(packet->size) > capacity) return false;
+    if (!input) {
+        hw->failureReason = "getInputBuffer returned null";
+        return false;
+    }
+    if (static_cast<size_t>(packet->size) > capacity) {
+        hw->failureReason = "packet exceeds input buffer: packet=" +
+            std::to_string(packet->size) + " capacity=" + std::to_string(capacity);
+        return false;
+    }
     memcpy(input, packet->data, static_cast<size_t>(packet->size));
     int64_t stamp = packet->pts != AV_NOPTS_VALUE ? packet->pts : packet->dts;
     int64_t ptsUs = stamp != AV_NOPTS_VALUE ? av_rescale_q(stamp, timeBase, AVRational{1, 1000000}) : static_cast<int64_t>(hw->submitted) * 33333;
-    if (AMediaCodec_queueInputBuffer(hw->codec, static_cast<size_t>(inputIndex), 0, static_cast<size_t>(packet->size), ptsUs, 0) != AMEDIA_OK) return false;
+    media_status_t queued = AMediaCodec_queueInputBuffer(hw->codec, static_cast<size_t>(inputIndex), 0, static_cast<size_t>(packet->size), ptsUs, 0);
+    if (queued != AMEDIA_OK) {
+        hw->failureReason = "queueInputBuffer failed: " + std::to_string(queued);
+        return false;
+    }
+    if (hw->submitted == 0) {
+        char msg[192];
+        snprintf(msg, sizeof(msg), "HARDWARE FIRST INPUT: packet=%d capacity=%zu pts_us=%lld",
+            packet->size, capacity, static_cast<long long>(ptsUs));
+        writeDebug(msg);
+    }
     hw->submitted++;
     drainHardwareDecoder(hw);
-    return true;
+    return hw->failureReason.empty();
 }
 
 static void drainDecoder(
@@ -558,9 +627,23 @@ static std::string nativePlayback(
         writeDebug(decoderInfo);
 
         bool useHardwareDecoder = false;
-        if (decoderMode == 1 && stream->codecpar->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
+        const bool hardwareOnly = decoderMode == 2;
+        if (decoderMode >= 1 && stream->codecpar->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
             useHardwareDecoder = startHardwareDecoder(&hardwareDecoder, window, decoder->width, decoder->height);
-            writeDebug(useHardwareDecoder ? "HARDWARE MPEG-2 DECODER READY" : "HARDWARE MPEG-2 DECODER FAILED: software fallback");
+            if (useHardwareDecoder) {
+                writeDebug("HARDWARE MPEG-2 DECODER READY");
+            } else {
+                std::string failure = "HARDWARE MPEG-2 INITIALIZATION FAILED: " + hardwareDecoder.failureReason;
+                writeDebug(failure.c_str());
+                if (hardwareOnly) {
+                    report = failure;
+                    goto cleanup;
+                }
+            }
+        } else if (hardwareOnly) {
+            report = "HARDWARE-ONLY TEST FAILED: stream is not MPEG-2 video.";
+            writeDebug(report.c_str());
+            goto cleanup;
         }
 
         if (deinterlaceMode != 1 && !useHardwareDecoder) {
@@ -650,7 +733,17 @@ static std::string nativePlayback(
 
             if (packet->stream_index == index) {
                 if (useHardwareDecoder && !submitHardwarePacket(&hardwareDecoder, packet, stream->time_base)) {
-                    writeDebug("HARDWARE DECODER ERROR: switching to FFmpeg software decoder");
+                    std::string failure = "HARDWARE MPEG-2 DECODING FAILED: " +
+                        (hardwareDecoder.failureReason.empty() ? "unknown MediaCodec failure" : hardwareDecoder.failureReason);
+                    writeDebug(failure.c_str());
+                    if (hardwareOnly) {
+                        report = failure + " | submitted=" +
+                            std::to_string(hardwareDecoder.submitted) +
+                            " output_frames=" + std::to_string(hardwareDecoder.rendered);
+                        stopHardwareDecoder(&hardwareDecoder);
+                        break;
+                    }
+                    writeDebug("HARDWARE DECODER: switching to FFmpeg software decoder");
                     stopHardwareDecoder(&hardwareDecoder);
                     useHardwareDecoder = false;
                 }
