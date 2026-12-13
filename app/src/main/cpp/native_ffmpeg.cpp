@@ -235,6 +235,9 @@ struct HardwareMpeg2Decoder {
     uint64_t rawPtsBackward = 0, rawDtsBackward = 0, rawPtsGaps = 0, rawDtsGaps = 0;
     uint64_t outputDequeueWaitSamples = 0;
     int64_t outputDequeueWaitSumNs = 0, outputDequeueWaitMaxNs = 0;
+    uint64_t outputBatchCount = 0, outputBatchFrames = 0, outputBatchMaxFrames = 0;
+    uint64_t outputBatchPtsSpanSamples = 0;
+    int64_t outputBatchPtsSpanSumUs = 0, outputBatchPtsSpanMaxUs = 0;
     uint64_t outputPtsDetailCount = 0;
     uint64_t inputPtsSamples = 0;
     int64_t inputPtsSumUs = 0, inputPtsMinUs = 0, inputPtsMaxUs = 0;
@@ -332,6 +335,9 @@ static void stopHardwareDecoder(HardwareMpeg2Decoder *hw) {
 static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
     if (!hw || !hw->active) return false;
     bool progress = false;
+    uint64_t batchFrames = 0;
+    int64_t batchFirstPtsUs = AV_NOPTS_VALUE;
+    int64_t batchLastPtsUs = AV_NOPTS_VALUE;
     for (;;) {
         AMediaCodecBufferInfo info{};
         const int64_t dequeueStartNs = monotonicTimeNs();
@@ -344,10 +350,13 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
             hw->outputDequeueWaitMaxNs = std::max(hw->outputDequeueWaitMaxNs, waitNs);
         }
         if (status >= 0) {
+            batchFrames++;
             media_status_t released = AMEDIA_OK;
             const int64_t ptsUs = info.presentationTimeUs;
 
             if (nowNs > 0 && ptsUs >= 0) {
+                if (batchFirstPtsUs == AV_NOPTS_VALUE) batchFirstPtsUs = ptsUs;
+                batchLastPtsUs = ptsUs;
                 if (hw->outputPtsDetailCount < 24) {
                     char detail[192];
                     snprintf(detail, sizeof(detail),
@@ -459,7 +468,9 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         "input_buffer_wait_ms(avg/max)=%.2f/%.2f "
                         "read_to_queue_ms(avg/max)=%.2f/%.2f input_queue_ms(avg/max)=%.3f/%.3f "
                         "surface_callbacks=%llu surface_interval_ms(avg/min/max)=%.2f/%.2f/%.2f "
-                        "callback_delay_ms(avg/max)=%.2f/%.2f last_render_pts_us=%lld",
+                        "callback_delay_ms(avg/max)=%.2f/%.2f last_render_pts_us=%lld "
+                        "decoder_output_batch_frames(avg/max)=%.2f/%llu "
+                        "decoder_output_batch_pts_span_ms(avg/max)=%.2f/%.2f",
                         hw->channelLabel.c_str(),
                         hw->packetArrivalSamples ? hw->packetArrivalSumNs / 1e6 / hw->packetArrivalSamples : 0.0,
                         hw->packetArrivalSamples ? hw->packetArrivalMinNs / 1e6 : 0.0,
@@ -480,7 +491,11 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         renderSamples ? hw->frameRenderedDeltaMaxNs.load() / 1e6 : 0.0,
                         delaySamples ? hw->callbackDelaySumNs.load() / 1e6 / delaySamples : 0.0,
                         hw->callbackDelayMaxNs.load() / 1e6,
-                        static_cast<long long>(hw->lastFrameRenderedPtsUs.load()));
+                        static_cast<long long>(hw->lastFrameRenderedPtsUs.load()),
+                        hw->outputBatchCount ? static_cast<double>(hw->outputBatchFrames) / hw->outputBatchCount : 0.0,
+                        static_cast<unsigned long long>(hw->outputBatchMaxFrames),
+                        hw->outputBatchPtsSpanSamples ? hw->outputBatchPtsSpanSumUs / 1000.0 / hw->outputBatchPtsSpanSamples : 0.0,
+                        hw->outputBatchPtsSpanMaxUs / 1000.0);
                     writeDebug(timing);
                     hw->lastTimingSummaryNs = nowNs;
                 }
@@ -505,6 +520,17 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
         } else if (status == AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED) {
             progress = true;
         } else if (status == AMEDIACODEC_INFO_TRY_AGAIN_LATER) {
+            if (batchFrames > 0) {
+                hw->outputBatchCount++;
+                hw->outputBatchFrames += batchFrames;
+                hw->outputBatchMaxFrames = std::max(hw->outputBatchMaxFrames, batchFrames);
+                if (batchFirstPtsUs != AV_NOPTS_VALUE && batchLastPtsUs >= batchFirstPtsUs) {
+                    const int64_t spanUs = batchLastPtsUs - batchFirstPtsUs;
+                    hw->outputBatchPtsSpanSamples++;
+                    hw->outputBatchPtsSpanSumUs += spanUs;
+                    hw->outputBatchPtsSpanMaxUs = std::max(hw->outputBatchPtsSpanMaxUs, spanUs);
+                }
+            }
             break;
         } else {
             hw->failureReason = "dequeueOutputBuffer returned " + std::to_string(status);
