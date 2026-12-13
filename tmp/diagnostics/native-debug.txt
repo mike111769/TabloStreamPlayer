@@ -1,225 +1,238 @@
 SESSION BEGIN channel=2.1  KPRCDT1
 HW STREAM channel=2.1  KPRCDT1 codec=mpeg2video width=1920 height=1080 fps=29.970 field_order=0 field_order_known=no time_base=1/90000 bitrate=0
 HW CONFIG channel=2.1  KPRCDT1 width=1920 height=1080 frame_rate=29.970
-HW DETAIL channel=2.1  KPRCDT1 input_index=1 pts_us=2339933 dts_us=2273200 packet_size=115204
-HW DETAIL channel=2.1  KPRCDT1 input_index=2 pts_us=2306567 dts_us=2306567 packet_size=11234
-HW DETAIL channel=2.1  KPRCDT1 input_index=3 pts_us=2406667 dts_us=2339933 packet_size=22195
-HW DETAIL channel=2.1  KPRCDT1 input_index=4 pts_us=2373300 dts_us=2373300 packet_size=1613
-HW DETAIL channel=2.1  KPRCDT1 input_index=5 pts_us=2473400 dts_us=2406667 packet_size=30175
-HW DETAIL channel=2.1  KPRCDT1 input_index=6 pts_us=2440033 dts_us=2440033 packet_size=19098
-HW DETAIL channel=2.1  KPRCDT1 output_index=0 output_pts_us=2339933 dequeue_return_ns=376431602580203
-HW SUMMARY channel=2.1  KPRCDT1 frames=1 pts_delta_ms(avg/min/max)=0.00/0.00/0.00 release_call_delta_ms(avg/min/max)=0.00/0.00/0.00 late=0 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=20.02/-33.37/100.10 input_backward=3 input_gaps_gt100ms=2 raw_pts_backward=3 raw_dts_backward=0 raw_pts_gaps=2 raw_dts_gaps=0 dequeue_wait_avg_max_us=600.1/2530.0
-HW DETAIL channel=2.1  KPRCDT1 output_index=1 output_pts_us=2356616 dequeue_return_ns=376431638334120
-HW DETAIL channel=2.1  KPRCDT1 output_index=2 output_pts_us=2373300 dequeue_return_ns=376431639407870
-HW DETAIL channel=2.1  KPRCDT1 output_index=3 output_pts_us=2389983 dequeue_return_ns=376431641306453
-HW DETAIL channel=2.1  KPRCDT1 output_index=4 output_pts_us=2406667 dequeue_return_ns=376431642573578
-HW DETAIL channel=2.1  KPRCDT1 output_index=5 output_pts_us=2423350 dequeue_return_ns=376431643198078
-HW DETAIL channel=2.1  KPRCDT1 output_index=6 output_pts_us=2440033 dequeue_return_ns=376431643787161
-HW DETAIL channel=2.1  KPRCDT1 output_index=7 output_pts_us=2456716 dequeue_return_ns=376431644463036
-HW DETAIL channel=2.1  KPRCDT1 input_index=7 pts_us=2540133 dts_us=2473400 packet_size=22547
-HW DETAIL channel=2.1  KPRCDT1 input_index=8 pts_us=2506767 dts_us=2506767 packet_size=8744
-HW DETAIL channel=2.1  KPRCDT1 output_index=8 output_pts_us=2473400 dequeue_return_ns=376431791517495
-HW DETAIL channel=2.1  KPRCDT1 output_index=9 output_pts_us=2490083 dequeue_return_ns=376431792776370
-HW DETAIL channel=2.1  KPRCDT1 output_index=10 output_pts_us=2506767 dequeue_return_ns=376431794079828
-HW DETAIL channel=2.1  KPRCDT1 output_index=11 output_pts_us=2523450 dequeue_return_ns=376431795263161
-HW DETAIL channel=2.1  KPRCDT1 input_index=9 pts_us=2640233 dts_us=2540133 packet_size=13022
-HW DETAIL channel=2.1  KPRCDT1 input_index=10 pts_us=2573500 dts_us=2573500 packet_size=2517
-HW DETAIL channel=2.1  KPRCDT1 input_index=11 pts_us=2606867 dts_us=2606867 packet_size=6162
-HW DETAIL channel=2.1  KPRCDT1 input_index=12 pts_us=2706967 dts_us=2640233 packet_size=19166
-HW DETAIL channel=2.1  KPRCDT1 input_index=13 pts_us=2673600 dts_us=2673600 packet_size=7411
-HW DETAIL channel=2.1  KPRCDT1 output_index=12 output_pts_us=2540133 dequeue_return_ns=376431956851412
-HW DETAIL channel=2.1  KPRCDT1 output_index=13 output_pts_us=2556816 dequeue_return_ns=376431958994745
-HW DETAIL channel=2.1  KPRCDT1 output_index=14 output_pts_us=2573500 dequeue_return_ns=376431962456078
-HW DETAIL channel=2.1  KPRCDT1 output_index=15 output_pts_us=2590183 dequeue_return_ns=376431963413870
-HW DETAIL channel=2.1  KPRCDT1 output_index=16 output_pts_us=2606867 dequeue_return_ns=376431964456453
-HW DETAIL channel=2.1  KPRCDT1 output_index=17 output_pts_us=2623550 dequeue_return_ns=376431965231203
-HW DETAIL channel=2.1  KPRCDT1 output_index=18 output_pts_us=2640233 dequeue_return_ns=376431965942995
-HW DETAIL channel=2.1  KPRCDT1 output_index=19 output_pts_us=2656916 dequeue_return_ns=376431966648370
-HW DETAIL channel=2.1  KPRCDT1 input_index=14 pts_us=2807067 dts_us=2706967 packet_size=26583
-HW DETAIL channel=2.1  KPRCDT1 input_index=15 pts_us=2740333 dts_us=2740333 packet_size=2944
-HW DETAIL channel=2.1  KPRCDT1 input_index=16 pts_us=2773700 dts_us=2773700 packet_size=12902
-HW DETAIL channel=2.1  KPRCDT1 output_index=20 output_pts_us=2673600 dequeue_return_ns=376432113940287
-HW DETAIL channel=2.1  KPRCDT1 output_index=21 output_pts_us=2690283 dequeue_return_ns=376432116839412
-HW DETAIL channel=2.1  KPRCDT1 output_index=22 output_pts_us=2706967 dequeue_return_ns=376432118291453
-HW DETAIL channel=2.1  KPRCDT1 output_index=23 output_pts_us=2723650 dequeue_return_ns=376432119255245
-HW SUMMARY channel=2.1  KPRCDT1 frames=171 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.81/0.42/189.61 late=159 very_late_gt20ms=157 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=32.66/-66.73/133.47 input_backward=38 input_gaps_gt100ms=36 raw_pts_backward=38 raw_dts_backward=0 raw_pts_gaps=36 raw_dts_gaps=0 dequeue_wait_avg_max_us=303.7/2546.5
-HW SUMMARY channel=2.1  KPRCDT1 frames=353 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.30/0.39/190.86 late=341 very_late_gt20ms=339 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=73 input_gaps_gt100ms=70 raw_pts_backward=73 raw_dts_backward=0 raw_pts_gaps=70 raw_dts_gaps=0 dequeue_wait_avg_max_us=294.4/3327.2
-HW SUMMARY channel=2.1  KPRCDT1 frames=533 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.11/0.39/190.86 late=521 very_late_gt20ms=519 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.12/-66.73/133.47 input_backward=108 input_gaps_gt100ms=103 raw_pts_backward=108 raw_dts_backward=0 raw_pts_gaps=103 raw_dts_gaps=0 dequeue_wait_avg_max_us=290.5/3327.2
-HW SUMMARY channel=2.1  KPRCDT1 frames=717 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.96/0.39/190.86 late=705 very_late_gt20ms=703 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.19/-66.73/133.47 input_backward=142 input_gaps_gt100ms=137 raw_pts_backward=142 raw_dts_backward=0 raw_pts_gaps=137 raw_dts_gaps=0 dequeue_wait_avg_max_us=312.6/14232.2
-HW SUMMARY channel=2.1  KPRCDT1 frames=897 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.91/0.39/190.86 late=885 very_late_gt20ms=883 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.22/-66.73/133.47 input_backward=174 input_gaps_gt100ms=168 raw_pts_backward=174 raw_dts_backward=0 raw_pts_gaps=168 raw_dts_gaps=0 dequeue_wait_avg_max_us=313.8/14232.2
-HW SUMMARY channel=2.1  KPRCDT1 frames=1077 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.92/0.39/190.86 late=1065 very_late_gt20ms=1063 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.43/-66.73/133.47 input_backward=205 input_gaps_gt100ms=200 raw_pts_backward=205 raw_dts_backward=0 raw_pts_gaps=200 raw_dts_gaps=0 dequeue_wait_avg_max_us=310.3/14232.2
-HW SUMMARY channel=2.1  KPRCDT1 frames=1261 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.83/0.39/190.86 late=1249 very_late_gt20ms=1247 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.26/-66.73/133.47 input_backward=240 input_gaps_gt100ms=234 raw_pts_backward=240 raw_dts_backward=0 raw_pts_gaps=234 raw_dts_gaps=0 dequeue_wait_avg_max_us=317.1/14232.2
-HW SUMMARY channel=2.1  KPRCDT1 frames=1439 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.85/0.39/190.86 late=1427 very_late_gt20ms=1425 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.28/-66.73/133.47 input_backward=273 input_gaps_gt100ms=267 raw_pts_backward=273 raw_dts_backward=0 raw_pts_gaps=267 raw_dts_gaps=0 dequeue_wait_avg_max_us=317.8/14232.2
-HW SUMMARY channel=2.1  KPRCDT1 frames=1623 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.81/0.39/190.86 late=1611 very_late_gt20ms=1609 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.29/-66.73/133.47 input_backward=310 input_gaps_gt100ms=304 raw_pts_backward=310 raw_dts_backward=0 raw_pts_gaps=304 raw_dts_gaps=0 dequeue_wait_avg_max_us=321.4/14232.2
-HW SUMMARY channel=2.1  KPRCDT1 frames=1803 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.85/0.39/190.86 late=1791 very_late_gt20ms=1789 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.29/-66.73/133.47 input_backward=347 input_gaps_gt100ms=340 raw_pts_backward=347 raw_dts_backward=0 raw_pts_gaps=340 raw_dts_gaps=0 dequeue_wait_avg_max_us=316.6/14232.2
-SESSION END channel=2.1  KPRCDT1 input_packets=974 output_frames=1928
+TIMING RENDER_CALLBACK enabled=1 status=0 api=34 symbol=found
+HW DETAIL channel=2.1  KPRCDT1 input_index=1 pts_us=2380833 dts_us=2280733 packet_size=146119
+HW DETAIL channel=2.1  KPRCDT1 input_index=2 pts_us=2314100 dts_us=2314100 packet_size=22187
+HW DETAIL channel=2.1  KPRCDT1 input_index=3 pts_us=2347467 dts_us=2347467 packet_size=21619
+HW DETAIL channel=2.1  KPRCDT1 input_index=4 pts_us=2480933 dts_us=2380833 packet_size=50427
+HW DETAIL channel=2.1  KPRCDT1 input_index=5 pts_us=2414200 dts_us=2414200 packet_size=23887
+HW DETAIL channel=2.1  KPRCDT1 input_index=6 pts_us=2447567 dts_us=2447567 packet_size=22720
+HW DETAIL channel=2.1  KPRCDT1 input_index=7 pts_us=2581033 dts_us=2480933 packet_size=52402
+HW DETAIL channel=2.1  KPRCDT1 output_index=0 output_pts_us=2380833 dequeue_return_ns=377332359306549
+HW SUMMARY channel=2.1  KPRCDT1 frames=1 pts_delta_ms(avg/min/max)=0.00/0.00/0.00 release_call_delta_ms(avg/min/max)=0.00/0.00/0.00 late=0 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=2 input_gaps_gt100ms=2 raw_pts_backward=2 raw_dts_backward=0 raw_pts_gaps=2 raw_dts_gaps=0 dequeue_wait_avg_max_us=392.5/1367.2
+TIMING SUMMARY channel=2.1  KPRCDT1 packet_gap_ms(avg/min/max)=6.11/4.71/9.21 packet_gaps_gt100ms=0 packet_bursts_lt5ms=2 av_read_ms(avg/max)=0.00/0.01 input_buffer_wait_ms(avg/max)=0.18/0.40 read_to_queue_ms(avg/max)=3.95/8.48 input_queue_ms(avg/max)=2.966/7.013 surface_callbacks=0 surface_interval_ms(avg/min/max)=0.00/0.00/0.00 callback_delay_ms(avg/max)=0.00/0.00 last_render_pts_us=-9223372036854775808
+HW DETAIL channel=2.1  KPRCDT1 output_index=1 output_pts_us=2397516 dequeue_return_ns=377332386873799
+HW DETAIL channel=2.1  KPRCDT1 output_index=2 output_pts_us=2414200 dequeue_return_ns=377332387807091
+HW DETAIL channel=2.1  KPRCDT1 output_index=3 output_pts_us=2430883 dequeue_return_ns=377332389578383
+HW DETAIL channel=2.1  KPRCDT1 output_index=4 output_pts_us=2447567 dequeue_return_ns=377332390850258
+HW DETAIL channel=2.1  KPRCDT1 output_index=5 output_pts_us=2464250 dequeue_return_ns=377332391473466
+HW DETAIL channel=2.1  KPRCDT1 output_index=6 output_pts_us=2480933 dequeue_return_ns=377332392088633
+HW DETAIL channel=2.1  KPRCDT1 output_index=7 output_pts_us=2497616 dequeue_return_ns=377332392724841
+HW DETAIL channel=2.1  KPRCDT1 input_index=8 pts_us=2514300 dts_us=2514300 packet_size=21804
+HW DETAIL channel=2.1  KPRCDT1 output_index=8 output_pts_us=2514300 dequeue_return_ns=377332521608299
+HW DETAIL channel=2.1  KPRCDT1 output_index=9 output_pts_us=2530983 dequeue_return_ns=377332525055966
+HW DETAIL channel=2.1  KPRCDT1 input_index=9 pts_us=2547667 dts_us=2547667 packet_size=23463
+HW DETAIL channel=2.1  KPRCDT1 input_index=10 pts_us=2681133 dts_us=2581033 packet_size=54832
+HW DETAIL channel=2.1  KPRCDT1 input_index=11 pts_us=2614400 dts_us=2614400 packet_size=21697
+HW DETAIL channel=2.1  KPRCDT1 output_index=10 output_pts_us=2547667 dequeue_return_ns=377332664194091
+HW DETAIL channel=2.1  KPRCDT1 output_index=11 output_pts_us=2564350 dequeue_return_ns=377332669101299
+HW DETAIL channel=2.1  KPRCDT1 output_index=12 output_pts_us=2581033 dequeue_return_ns=377332675769674
+HW DETAIL channel=2.1  KPRCDT1 output_index=13 output_pts_us=2597716 dequeue_return_ns=377332677660383
+HW DETAIL channel=2.1  KPRCDT1 output_index=14 output_pts_us=2614400 dequeue_return_ns=377332679957091
+HW DETAIL channel=2.1  KPRCDT1 output_index=15 output_pts_us=2631083 dequeue_return_ns=377332680705008
+HW DETAIL channel=2.1  KPRCDT1 input_index=12 pts_us=2647767 dts_us=2647767 packet_size=21910
+HW DETAIL channel=2.1  KPRCDT1 input_index=13 pts_us=2781233 dts_us=2681133 packet_size=51481
+HW DETAIL channel=2.1  KPRCDT1 output_index=16 output_pts_us=2647767 dequeue_return_ns=377332694980174
+HW DETAIL channel=2.1  KPRCDT1 output_index=17 output_pts_us=2664450 dequeue_return_ns=377332696881924
+HW DETAIL channel=2.1  KPRCDT1 input_index=14 pts_us=2714500 dts_us=2714500 packet_size=21137
+HW DETAIL channel=2.1  KPRCDT1 input_index=15 pts_us=2747867 dts_us=2747867 packet_size=21354
+HW DETAIL channel=2.1  KPRCDT1 input_index=16 pts_us=2881333 dts_us=2781233 packet_size=41398
+HW DETAIL channel=2.1  KPRCDT1 output_index=18 output_pts_us=2681133 dequeue_return_ns=377332842034591
+HW DETAIL channel=2.1  KPRCDT1 output_index=19 output_pts_us=2697816 dequeue_return_ns=377332844402966
+HW DETAIL channel=2.1  KPRCDT1 output_index=20 output_pts_us=2714500 dequeue_return_ns=377332846277299
+HW DETAIL channel=2.1  KPRCDT1 output_index=21 output_pts_us=2731183 dequeue_return_ns=377332847531966
+HW DETAIL channel=2.1  KPRCDT1 output_index=22 output_pts_us=2747867 dequeue_return_ns=377332848805091
+HW DETAIL channel=2.1  KPRCDT1 output_index=23 output_pts_us=2764550 dequeue_return_ns=377332850105549
+HW SUMMARY channel=2.1  KPRCDT1 frames=165 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=18.41/0.44/194.49 late=155 very_late_gt20ms=153 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=32.28/-66.73/133.47 input_backward=31 input_gaps_gt100ms=30 raw_pts_backward=31 raw_dts_backward=0 raw_pts_gaps=30 raw_dts_gaps=0 dequeue_wait_avg_max_us=313.7/11004.8
+TIMING SUMMARY channel=2.1  KPRCDT1 packet_gap_ms(avg/min/max)=32.97/3.88/164.32 packet_gaps_gt100ms=13 packet_bursts_lt5ms=8 av_read_ms(avg/max)=1.12/24.96 input_buffer_wait_ms(avg/max)=4.35/45.86 read_to_queue_ms(avg/max)=8.80/47.38 input_queue_ms(avg/max)=1.730/8.658 surface_callbacks=91 surface_interval_ms(avg/min/max)=32.07/16.68/150.15 callback_delay_ms(avg/max)=100.48/212.44 last_render_pts_us=5100216
+HW SUMMARY channel=2.1  KPRCDT1 frames=351 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.24/0.43/202.77 late=341 very_late_gt20ms=339 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=32.83/-66.73/133.47 input_backward=62 input_gaps_gt100ms=61 raw_pts_backward=62 raw_dts_backward=0 raw_pts_gaps=61 raw_dts_gaps=0 dequeue_wait_avg_max_us=306.3/11004.8
+TIMING SUMMARY channel=2.1  KPRCDT1 packet_gap_ms(avg/min/max)=32.68/2.20/177.70 packet_gaps_gt100ms=25 packet_bursts_lt5ms=17 av_read_ms(avg/max)=1.28/24.96 input_buffer_wait_ms(avg/max)=4.38/45.86 read_to_queue_ms(avg/max)=8.92/47.38 input_queue_ms(avg/max)=1.704/8.658 surface_callbacks=184 surface_interval_ms(avg/min/max)=32.36/16.68/150.15 callback_delay_ms(avg/max)=98.91/212.44 last_render_pts_us=8103216
+HW SUMMARY channel=2.1  KPRCDT1 frames=529 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.24/0.42/202.77 late=519 very_late_gt20ms=517 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.00/-66.73/133.47 input_backward=93 input_gaps_gt100ms=92 raw_pts_backward=93 raw_dts_backward=0 raw_pts_gaps=92 raw_dts_gaps=0 dequeue_wait_avg_max_us=313.7/11004.8
+TIMING SUMMARY channel=2.1  KPRCDT1 packet_gap_ms(avg/min/max)=33.27/2.20/205.26 packet_gaps_gt100ms=38 packet_bursts_lt5ms=18 av_read_ms(avg/max)=1.20/29.77 input_buffer_wait_ms(avg/max)=4.38/45.86 read_to_queue_ms(avg/max)=8.94/47.38 input_queue_ms(avg/max)=1.679/8.658 surface_callbacks=282 surface_interval_ms(avg/min/max)=31.88/16.68/166.83 callback_delay_ms(avg/max)=96.58/212.44 last_render_pts_us=11172950
+HW SUMMARY channel=2.1  KPRCDT1 frames=715 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.09/0.42/202.77 late=705 very_late_gt20ms=703 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.09/-66.73/133.47 input_backward=126 input_gaps_gt100ms=125 raw_pts_backward=126 raw_dts_backward=0 raw_pts_gaps=125 raw_dts_gaps=0 dequeue_wait_avg_max_us=317.3/11004.8
+TIMING SUMMARY channel=2.1  KPRCDT1 packet_gap_ms(avg/min/max)=33.28/2.20/205.26 packet_gaps_gt100ms=50 packet_bursts_lt5ms=20 av_read_ms(avg/max)=1.23/30.74 input_buffer_wait_ms(avg/max)=4.56/53.37 read_to_queue_ms(avg/max)=9.11/54.62 input_queue_ms(avg/max)=1.647/8.658 surface_callbacks=378 surface_interval_ms(avg/min/max)=31.95/16.68/166.83 callback_delay_ms(avg/max)=96.03/212.44 last_render_pts_us=14276050
+HW SUMMARY channel=2.1  KPRCDT1 frames=899 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.95/0.42/202.77 late=889 very_late_gt20ms=887 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.15/-66.73/133.47 input_backward=158 input_gaps_gt100ms=157 raw_pts_backward=158 raw_dts_backward=0 raw_pts_gaps=157 raw_dts_gaps=0 dequeue_wait_avg_max_us=312.7/11004.8
+TIMING SUMMARY channel=2.1  KPRCDT1 packet_gap_ms(avg/min/max)=33.09/2.20/205.26 packet_gaps_gt100ms=62 packet_bursts_lt5ms=24 av_read_ms(avg/max)=1.28/32.47 input_buffer_wait_ms(avg/max)=4.62/53.37 read_to_queue_ms(avg/max)=9.15/54.62 input_queue_ms(avg/max)=1.601/8.658 surface_callbacks=468 surface_interval_ms(avg/min/max)=32.08/16.68/166.83 callback_delay_ms(avg/max)=95.12/212.44 last_render_pts_us=17212316
+SESSION END channel=2.1  KPRCDT1 input_packets=528 output_frames=1034
 SESSION BEGIN channel=2.3  KPRCDT3
 HW STREAM channel=2.3  KPRCDT3 codec=mpeg2video width=704 height=480 fps=29.970 field_order=0 field_order_known=no time_base=1/90000 bitrate=0
 HW CONFIG channel=2.3  KPRCDT3 width=704 height=480 frame_rate=29.970
-HW DETAIL channel=2.3  KPRCDT3 input_index=1 pts_us=2264767 dts_us=2164667 packet_size=17665
-HW DETAIL channel=2.3  KPRCDT3 input_index=2 pts_us=2198033 dts_us=2198033 packet_size=1637
-HW DETAIL channel=2.3  KPRCDT3 input_index=3 pts_us=2231400 dts_us=2231400 packet_size=1284
-HW DETAIL channel=2.3  KPRCDT3 input_index=4 pts_us=2364867 dts_us=2264767 packet_size=3902
-HW DETAIL channel=2.3  KPRCDT3 input_index=5 pts_us=2298133 dts_us=2298133 packet_size=1630
-HW DETAIL channel=2.3  KPRCDT3 input_index=6 pts_us=2331500 dts_us=2331500 packet_size=931
-HW DETAIL channel=2.3  KPRCDT3 input_index=7 pts_us=2464967 dts_us=2364867 packet_size=5236
-HW DETAIL channel=2.3  KPRCDT3 input_index=8 pts_us=2398233 dts_us=2398233 packet_size=1429
-HW DETAIL channel=2.3  KPRCDT3 output_index=0 output_pts_us=2264767 dequeue_return_ns=376473758093723
-HW SUMMARY channel=2.3  KPRCDT3 frames=1 pts_delta_ms(avg/min/max)=0.00/0.00/0.00 release_call_delta_ms(avg/min/max)=0.00/0.00/0.00 late=0 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=19.07/-66.73/133.47 input_backward=3 input_gaps_gt100ms=2 raw_pts_backward=3 raw_dts_backward=0 raw_pts_gaps=2 raw_dts_gaps=0 dequeue_wait_avg_max_us=224.9/905.8
-HW DETAIL channel=2.3  KPRCDT3 output_index=1 output_pts_us=2281450 dequeue_return_ns=376473761681265
-HW DETAIL channel=2.3  KPRCDT3 output_index=2 output_pts_us=2298133 dequeue_return_ns=376473763731890
-HW DETAIL channel=2.3  KPRCDT3 output_index=3 output_pts_us=2314816 dequeue_return_ns=376473765953640
-HW DETAIL channel=2.3  KPRCDT3 output_index=4 output_pts_us=2331500 dequeue_return_ns=376473768855182
-HW DETAIL channel=2.3  KPRCDT3 output_index=5 output_pts_us=2348183 dequeue_return_ns=376473769486432
-HW DETAIL channel=2.3  KPRCDT3 output_index=6 output_pts_us=2364867 dequeue_return_ns=376473770178848
-HW DETAIL channel=2.3  KPRCDT3 output_index=7 output_pts_us=2381550 dequeue_return_ns=376473770836057
-HW DETAIL channel=2.3  KPRCDT3 output_index=8 output_pts_us=2398233 dequeue_return_ns=376473911212682
-HW DETAIL channel=2.3  KPRCDT3 output_index=9 output_pts_us=2414916 dequeue_return_ns=376473914179765
-HW DETAIL channel=2.3  KPRCDT3 input_index=9 pts_us=2431600 dts_us=2431600 packet_size=1783
-HW DETAIL channel=2.3  KPRCDT3 input_index=10 pts_us=2565067 dts_us=2464967 packet_size=4974
-HW DETAIL channel=2.3  KPRCDT3 input_index=11 pts_us=2498333 dts_us=2498333 packet_size=1917
-HW DETAIL channel=2.3  KPRCDT3 output_index=10 output_pts_us=2431600 dequeue_return_ns=376473922278807
-HW DETAIL channel=2.3  KPRCDT3 output_index=11 output_pts_us=2448283 dequeue_return_ns=376473923489640
-HW DETAIL channel=2.3  KPRCDT3 output_index=12 output_pts_us=2464967 dequeue_return_ns=376473924350390
-HW DETAIL channel=2.3  KPRCDT3 output_index=13 output_pts_us=2481650 dequeue_return_ns=376473925054057
-HW DETAIL channel=2.3  KPRCDT3 output_index=14 output_pts_us=2498333 dequeue_return_ns=376474066777223
-HW DETAIL channel=2.3  KPRCDT3 output_index=15 output_pts_us=2515016 dequeue_return_ns=376474068583057
-HW DETAIL channel=2.3  KPRCDT3 input_index=12 pts_us=2531700 dts_us=2531700 packet_size=1194
-HW DETAIL channel=2.3  KPRCDT3 input_index=13 pts_us=2665167 dts_us=2565067 packet_size=4968
-HW DETAIL channel=2.3  KPRCDT3 input_index=14 pts_us=2598433 dts_us=2598433 packet_size=1440
-HW DETAIL channel=2.3  KPRCDT3 output_index=16 output_pts_us=2531700 dequeue_return_ns=376474082706182
-HW DETAIL channel=2.3  KPRCDT3 output_index=17 output_pts_us=2548383 dequeue_return_ns=376474084559890
-HW DETAIL channel=2.3  KPRCDT3 output_index=18 output_pts_us=2565067 dequeue_return_ns=376474085750640
-HW DETAIL channel=2.3  KPRCDT3 output_index=19 output_pts_us=2581750 dequeue_return_ns=376474086485598
-HW DETAIL channel=2.3  KPRCDT3 output_index=20 output_pts_us=2598433 dequeue_return_ns=376474087408848
-HW DETAIL channel=2.3  KPRCDT3 output_index=21 output_pts_us=2615116 dequeue_return_ns=376474088258640
-HW DETAIL channel=2.3  KPRCDT3 input_index=15 pts_us=2631800 dts_us=2631800 packet_size=1341
-HW DETAIL channel=2.3  KPRCDT3 input_index=16 pts_us=2765267 dts_us=2665167 packet_size=4246
-HW DETAIL channel=2.3  KPRCDT3 output_index=22 output_pts_us=2631800 dequeue_return_ns=376474229043432
-HW DETAIL channel=2.3  KPRCDT3 output_index=23 output_pts_us=2648483 dequeue_return_ns=376474231006140
-HW SUMMARY channel=2.3  KPRCDT3 frames=167 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=18.54/0.42/173.65 late=141 very_late_gt20ms=136 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=32.29/-66.73/133.47 input_backward=33 input_gaps_gt100ms=32 raw_pts_backward=33 raw_dts_backward=0 raw_pts_gaps=32 raw_dts_gaps=0 dequeue_wait_avg_max_us=304.9/8472.3
-HW SUMMARY channel=2.3  KPRCDT3 frames=351 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.58/0.42/196.96 late=325 very_late_gt20ms=320 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=32.83/-66.73/133.47 input_backward=64 input_gaps_gt100ms=63 raw_pts_backward=64 raw_dts_backward=0 raw_pts_gaps=63 raw_dts_gaps=0 dequeue_wait_avg_max_us=314.1/9801.5
-HW SUMMARY channel=2.3  KPRCDT3 frames=541 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.14/0.41/196.96 late=515 very_late_gt20ms=510 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=96 input_gaps_gt100ms=96 raw_pts_backward=96 raw_dts_backward=0 raw_pts_gaps=96 raw_dts_gaps=0 dequeue_wait_avg_max_us=293.0/9801.5
-HW SUMMARY channel=2.3  KPRCDT3 frames=721 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.17/0.37/196.96 late=695 very_late_gt20ms=690 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=127 input_gaps_gt100ms=127 raw_pts_backward=127 raw_dts_backward=0 raw_pts_gaps=127 raw_dts_gaps=0 dequeue_wait_avg_max_us=295.4/9801.5
-HW SUMMARY channel=2.3  KPRCDT3 frames=911 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.04/0.37/196.96 late=885 very_late_gt20ms=880 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.15/-66.73/133.47 input_backward=159 input_gaps_gt100ms=158 raw_pts_backward=159 raw_dts_backward=0 raw_pts_gaps=158 raw_dts_gaps=0 dequeue_wait_avg_max_us=293.2/9801.5
-HW SUMMARY channel=2.3  KPRCDT3 frames=1091 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.98/0.37/196.96 late=1065 very_late_gt20ms=1060 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=190 input_gaps_gt100ms=189 raw_pts_backward=190 raw_dts_backward=0 raw_pts_gaps=189 raw_dts_gaps=0 dequeue_wait_avg_max_us=294.8/9801.5
-HW SUMMARY channel=2.3  KPRCDT3 frames=1279 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.88/0.37/196.96 late=1253 very_late_gt20ms=1248 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.21/-66.73/133.47 input_backward=224 input_gaps_gt100ms=221 raw_pts_backward=224 raw_dts_backward=0 raw_pts_gaps=221 raw_dts_gaps=0 dequeue_wait_avg_max_us=289.2/9801.5
-SESSION END channel=2.3  KPRCDT3 input_packets=673 output_frames=1326
+TIMING RENDER_CALLBACK enabled=1 status=0 api=34 symbol=found
+HW DETAIL channel=2.3  KPRCDT3 input_index=1 pts_us=2376100 dts_us=2276000 packet_size=32074
+HW DETAIL channel=2.3  KPRCDT3 input_index=2 pts_us=2309367 dts_us=2309367 packet_size=1461
+HW DETAIL channel=2.3  KPRCDT3 input_index=3 pts_us=2342733 dts_us=2342733 packet_size=1398
+HW DETAIL channel=2.3  KPRCDT3 input_index=4 pts_us=2476200 dts_us=2376100 packet_size=5815
+HW DETAIL channel=2.3  KPRCDT3 input_index=5 pts_us=2409467 dts_us=2409467 packet_size=1249
+HW DETAIL channel=2.3  KPRCDT3 input_index=6 pts_us=2442833 dts_us=2442833 packet_size=1219
+HW DETAIL channel=2.3  KPRCDT3 input_index=7 pts_us=2576300 dts_us=2476200 packet_size=6849
+HW DETAIL channel=2.3  KPRCDT3 input_index=8 pts_us=2509567 dts_us=2509567 packet_size=1373
+HW DETAIL channel=2.3  KPRCDT3 output_index=0 output_pts_us=2376100 dequeue_return_ns=377359012042562
+HW SUMMARY channel=2.3  KPRCDT3 frames=1 pts_delta_ms(avg/min/max)=0.00/0.00/0.00 release_call_delta_ms(avg/min/max)=0.00/0.00/0.00 late=0 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=19.07/-66.73/133.47 input_backward=3 input_gaps_gt100ms=2 raw_pts_backward=3 raw_dts_backward=0 raw_pts_gaps=2 raw_dts_gaps=0 dequeue_wait_avg_max_us=217.4/1021.5
+TIMING SUMMARY channel=2.3  KPRCDT3 packet_gap_ms(avg/min/max)=20.17/1.27/135.60 packet_gaps_gt100ms=1 packet_bursts_lt5ms=5 av_read_ms(avg/max)=0.00/0.00 input_buffer_wait_ms(avg/max)=0.15/0.60 read_to_queue_ms(avg/max)=2.07/4.15 input_queue_ms(avg/max)=1.249/3.269 surface_callbacks=0 surface_interval_ms(avg/min/max)=0.00/0.00/0.00 callback_delay_ms(avg/max)=0.00/0.00 last_render_pts_us=-9223372036854775808
+HW DETAIL channel=2.3  KPRCDT3 output_index=1 output_pts_us=2392783 dequeue_return_ns=377359014030479
+HW DETAIL channel=2.3  KPRCDT3 output_index=2 output_pts_us=2409467 dequeue_return_ns=377359016183145
+HW DETAIL channel=2.3  KPRCDT3 output_index=3 output_pts_us=2426150 dequeue_return_ns=377359018010437
+HW DETAIL channel=2.3  KPRCDT3 output_index=4 output_pts_us=2442833 dequeue_return_ns=377359018967437
+HW DETAIL channel=2.3  KPRCDT3 output_index=5 output_pts_us=2459516 dequeue_return_ns=377359019827770
+HW DETAIL channel=2.3  KPRCDT3 output_index=6 output_pts_us=2476200 dequeue_return_ns=377359020688520
+HW DETAIL channel=2.3  KPRCDT3 output_index=7 output_pts_us=2492883 dequeue_return_ns=377359021475229
+HW DETAIL channel=2.3  KPRCDT3 input_index=9 pts_us=2542933 dts_us=2542933 packet_size=1369
+HW DETAIL channel=2.3  KPRCDT3 input_index=10 pts_us=2676400 dts_us=2576300 packet_size=7116
+HW DETAIL channel=2.3  KPRCDT3 input_index=11 pts_us=2609667 dts_us=2609667 packet_size=1457
+HW DETAIL channel=2.3  KPRCDT3 output_index=8 output_pts_us=2509567 dequeue_return_ns=377359029490520
+HW DETAIL channel=2.3  KPRCDT3 output_index=9 output_pts_us=2526250 dequeue_return_ns=377359030319187
+HW DETAIL channel=2.3  KPRCDT3 input_index=12 pts_us=2643033 dts_us=2643033 packet_size=1338
+HW DETAIL channel=2.3  KPRCDT3 input_index=13 pts_us=2776500 dts_us=2676400 packet_size=7856
+HW DETAIL channel=2.3  KPRCDT3 input_index=14 pts_us=2709767 dts_us=2709767 packet_size=1790
+HW DETAIL channel=2.3  KPRCDT3 input_index=15 pts_us=2743133 dts_us=2743133 packet_size=1948
+HW DETAIL channel=2.3  KPRCDT3 input_index=16 pts_us=2843233 dts_us=2776500 packet_size=7805
+HW DETAIL channel=2.3  KPRCDT3 output_index=10 output_pts_us=2542933 dequeue_return_ns=377359310469145
+HW DETAIL channel=2.3  KPRCDT3 output_index=11 output_pts_us=2559616 dequeue_return_ns=377359314423104
+HW DETAIL channel=2.3  KPRCDT3 output_index=12 output_pts_us=2576300 dequeue_return_ns=377359323419395
+HW DETAIL channel=2.3  KPRCDT3 output_index=13 output_pts_us=2592983 dequeue_return_ns=377359324628729
+HW DETAIL channel=2.3  KPRCDT3 output_index=14 output_pts_us=2609667 dequeue_return_ns=377359325817979
+HW DETAIL channel=2.3  KPRCDT3 output_index=15 output_pts_us=2626350 dequeue_return_ns=377359326647187
+HW DETAIL channel=2.3  KPRCDT3 output_index=16 output_pts_us=2643033 dequeue_return_ns=377359327803687
+HW DETAIL channel=2.3  KPRCDT3 output_index=17 output_pts_us=2659716 dequeue_return_ns=377359328764979
+HW DETAIL channel=2.3  KPRCDT3 output_index=18 output_pts_us=2676400 dequeue_return_ns=377359471597312
+HW DETAIL channel=2.3  KPRCDT3 output_index=19 output_pts_us=2693083 dequeue_return_ns=377359474968771
+HW DETAIL channel=2.3  KPRCDT3 output_index=20 output_pts_us=2709767 dequeue_return_ns=377359477528729
+HW DETAIL channel=2.3  KPRCDT3 output_index=21 output_pts_us=2726450 dequeue_return_ns=377359479705729
+HW DETAIL channel=2.3  KPRCDT3 output_index=22 output_pts_us=2743133 dequeue_return_ns=377359487890646
+HW DETAIL channel=2.3  KPRCDT3 output_index=23 output_pts_us=2759816 dequeue_return_ns=377359493146646
+HW SUMMARY channel=2.3  KPRCDT3 frames=179 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.53/0.42/280.15 late=124 very_late_gt20ms=95 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=32.36/-66.73/133.47 input_backward=34 input_gaps_gt100ms=32 raw_pts_backward=34 raw_dts_backward=0 raw_pts_gaps=32 raw_dts_gaps=0 dequeue_wait_avg_max_us=253.5/2117.5
+TIMING SUMMARY channel=2.3  KPRCDT3 packet_gap_ms(avg/min/max)=32.82/1.27/175.37 packet_gaps_gt100ms=16 packet_bursts_lt5ms=36 av_read_ms(avg/max)=0.84/30.57 input_buffer_wait_ms(avg/max)=4.66/42.93 read_to_queue_ms(avg/max)=8.10/44.33 input_queue_ms(avg/max)=1.227/3.494 surface_callbacks=102 surface_interval_ms(avg/min/max)=29.07/16.68/150.15 callback_delay_ms(avg/max)=116.04/229.83 last_render_pts_us=5329050
+HW SUMMARY channel=2.3  KPRCDT3 frames=365 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.86/0.42/280.15 late=274 very_late_gt20ms=214 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=65 input_gaps_gt100ms=64 raw_pts_backward=65 raw_dts_backward=0 raw_pts_gaps=64 raw_dts_gaps=0 dequeue_wait_avg_max_us=277.1/6660.4
+TIMING SUMMARY channel=2.3  KPRCDT3 packet_gap_ms(avg/min/max)=32.48/1.27/184.43 packet_gaps_gt100ms=29 packet_bursts_lt5ms=67 av_read_ms(avg/max)=0.87/30.57 input_buffer_wait_ms(avg/max)=5.23/43.85 read_to_queue_ms(avg/max)=8.91/47.81 input_queue_ms(avg/max)=1.424/7.598 surface_callbacks=190 surface_interval_ms(avg/min/max)=30.63/16.68/150.15 callback_delay_ms(avg/max)=115.05/238.28 last_render_pts_us=8165216
+HW SUMMARY channel=2.3  KPRCDT3 frames=545 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.81/0.42/280.15 late=394 very_late_gt20ms=305 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=97 input_gaps_gt100ms=96 raw_pts_backward=97 raw_dts_backward=0 raw_pts_gaps=96 raw_dts_gaps=0 dequeue_wait_avg_max_us=282.6/7258.5
+TIMING SUMMARY channel=2.3  KPRCDT3 packet_gap_ms(avg/min/max)=32.73/1.27/187.73 packet_gaps_gt100ms=43 packet_bursts_lt5ms=94 av_read_ms(avg/max)=0.89/30.57 input_buffer_wait_ms(avg/max)=5.24/43.88 read_to_queue_ms(avg/max)=8.89/47.81 input_queue_ms(avg/max)=1.396/7.598 surface_callbacks=290 surface_interval_ms(avg/min/max)=30.77/16.68/150.15 callback_delay_ms(avg/max)=116.55/244.88 last_render_pts_us=11268316
+HW SUMMARY channel=2.3  KPRCDT3 frames=721 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.87/0.42/280.15 late=533 very_late_gt20ms=415 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=137 input_gaps_gt100ms=134 raw_pts_backward=137 raw_dts_backward=0 raw_pts_gaps=134 raw_dts_gaps=0 dequeue_wait_avg_max_us=291.6/7258.5
+TIMING SUMMARY channel=2.3  KPRCDT3 packet_gap_ms(avg/min/max)=33.25/1.27/187.73 packet_gaps_gt100ms=57 packet_bursts_lt5ms=126 av_read_ms(avg/max)=0.86/30.57 input_buffer_wait_ms(avg/max)=5.19/44.20 read_to_queue_ms(avg/max)=8.94/47.81 input_queue_ms(avg/max)=1.383/7.598 surface_callbacks=389 surface_interval_ms(avg/min/max)=30.79/16.68/150.15 callback_delay_ms(avg/max)=117.22/244.88 last_render_pts_us=14338050
+HW SUMMARY channel=2.3  KPRCDT3 frames=905 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.78/0.42/280.15 late=670 very_late_gt20ms=522 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.15/-66.73/133.47 input_backward=182 input_gaps_gt100ms=177 raw_pts_backward=182 raw_dts_backward=0 raw_pts_gaps=177 raw_dts_gaps=0 dequeue_wait_avg_max_us=281.3/7258.5
+TIMING SUMMARY channel=2.3  KPRCDT3 packet_gap_ms(avg/min/max)=33.08/1.27/187.73 packet_gaps_gt100ms=70 packet_bursts_lt5ms=161 av_read_ms(avg/max)=0.84/30.57 input_buffer_wait_ms(avg/max)=5.38/48.22 read_to_queue_ms(avg/max)=9.06/49.38 input_queue_ms(avg/max)=1.357/7.699 surface_callbacks=485 surface_interval_ms(avg/min/max)=30.85/16.68/166.83 callback_delay_ms(avg/max)=116.66/244.88 last_render_pts_us=17307683
+HW SUMMARY channel=2.3  KPRCDT3 frames=1087 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.77/0.39/280.15 late=787 very_late_gt20ms=610 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.31/-66.73/133.47 input_backward=222 input_gaps_gt100ms=217 raw_pts_backward=222 raw_dts_backward=0 raw_pts_gaps=217 raw_dts_gaps=0 dequeue_wait_avg_max_us=281.4/7258.5
+TIMING SUMMARY channel=2.3  KPRCDT3 packet_gap_ms(avg/min/max)=33.35/1.27/194.06 packet_gaps_gt100ms=83 packet_bursts_lt5ms=196 av_read_ms(avg/max)=0.84/30.57 input_buffer_wait_ms(avg/max)=5.73/52.82 read_to_queue_ms(avg/max)=9.35/54.12 input_queue_ms(avg/max)=1.319/7.699 surface_callbacks=587 surface_interval_ms(avg/min/max)=30.75/16.68/166.83 callback_delay_ms(avg/max)=117.34/245.26 last_render_pts_us=20377416
+SESSION END channel=2.3  KPRCDT3 input_packets=615 output_frames=1208
 SESSION BEGIN channel=11.1  KHOUDT1
 HW STREAM channel=11.1  KHOUDT1 codec=mpeg2video width=1920 height=1080 fps=29.970 field_order=0 field_order_known=no time_base=1/90000 bitrate=0
 HW CONFIG channel=11.1  KHOUDT1 width=1920 height=1080 frame_rate=29.970
-HW DETAIL channel=11.1  KHOUDT1 input_index=1 pts_us=2359800 dts_us=2293067 packet_size=104316
-HW DETAIL channel=11.1  KHOUDT1 input_index=2 pts_us=2326433 dts_us=2326433 packet_size=96496
-HW DETAIL channel=11.1  KHOUDT1 input_index=3 pts_us=2426533 dts_us=2359800 packet_size=34190
-HW DETAIL channel=11.1  KHOUDT1 input_index=4 pts_us=2393167 dts_us=2393167 packet_size=13885
-HW DETAIL channel=11.1  KHOUDT1 input_index=5 pts_us=2493267 dts_us=2426533 packet_size=40537
-HW DETAIL channel=11.1  KHOUDT1 input_index=6 pts_us=2459900 dts_us=2459900 packet_size=18280
-HW DETAIL channel=11.1  KHOUDT1 input_index=7 pts_us=2560000 dts_us=2493267 packet_size=48048
-HW DETAIL channel=11.1  KHOUDT1 output_index=0 output_pts_us=2359800 dequeue_return_ns=376509800060240
-HW SUMMARY channel=11.1  KHOUDT1 frames=1 pts_delta_ms(avg/min/max)=0.00/0.00/0.00 release_call_delta_ms(avg/min/max)=0.00/0.00/0.00 late=0 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-33.37/100.10 input_backward=3 input_gaps_gt100ms=3 raw_pts_backward=3 raw_dts_backward=0 raw_pts_gaps=3 raw_dts_gaps=0 dequeue_wait_avg_max_us=312.2/1848.5
-HW DETAIL channel=11.1  KHOUDT1 output_index=1 output_pts_us=2376483 dequeue_return_ns=376509801904324
-HW DETAIL channel=11.1  KHOUDT1 output_index=2 output_pts_us=2393167 dequeue_return_ns=376509804846949
-HW DETAIL channel=11.1  KHOUDT1 output_index=3 output_pts_us=2409850 dequeue_return_ns=376509807279074
-HW DETAIL channel=11.1  KHOUDT1 output_index=4 output_pts_us=2426533 dequeue_return_ns=376509808218365
-HW DETAIL channel=11.1  KHOUDT1 output_index=5 output_pts_us=2443216 dequeue_return_ns=376509808959449
-HW DETAIL channel=11.1  KHOUDT1 output_index=6 output_pts_us=2459900 dequeue_return_ns=376509809845490
-HW DETAIL channel=11.1  KHOUDT1 output_index=7 output_pts_us=2476583 dequeue_return_ns=376509810507824
-HW DETAIL channel=11.1  KHOUDT1 input_index=8 pts_us=2526633 dts_us=2526633 packet_size=21569
-HW DETAIL channel=11.1  KHOUDT1 input_index=9 pts_us=2626733 dts_us=2560000 packet_size=58096
-HW DETAIL channel=11.1  KHOUDT1 input_index=10 pts_us=2593367 dts_us=2593367 packet_size=23778
-HW DETAIL channel=11.1  KHOUDT1 input_index=11 pts_us=2693467 dts_us=2626733 packet_size=53019
-HW DETAIL channel=11.1  KHOUDT1 input_index=12 pts_us=2660100 dts_us=2660100 packet_size=24957
-HW DETAIL channel=11.1  KHOUDT1 output_index=8 output_pts_us=2493267 dequeue_return_ns=376509831253157
-HW DETAIL channel=11.1  KHOUDT1 output_index=9 output_pts_us=2509950 dequeue_return_ns=376509833006490
-HW DETAIL channel=11.1  KHOUDT1 output_index=10 output_pts_us=2526633 dequeue_return_ns=376509959863490
-HW DETAIL channel=11.1  KHOUDT1 output_index=11 output_pts_us=2543316 dequeue_return_ns=376509961148865
-HW DETAIL channel=11.1  KHOUDT1 output_index=12 output_pts_us=2560000 dequeue_return_ns=376509961866907
-HW DETAIL channel=11.1  KHOUDT1 output_index=13 output_pts_us=2576683 dequeue_return_ns=376509963561740
-HW DETAIL channel=11.1  KHOUDT1 input_index=13 pts_us=2760200 dts_us=2693467 packet_size=50950
-HW DETAIL channel=11.1  KHOUDT1 input_index=14 pts_us=2726833 dts_us=2726833 packet_size=23223
-HW DETAIL channel=11.1  KHOUDT1 input_index=15 pts_us=2860300 dts_us=2760200 packet_size=48491
-HW DETAIL channel=11.1  KHOUDT1 input_index=16 pts_us=2793567 dts_us=2793567 packet_size=24335
-HW DETAIL channel=11.1  KHOUDT1 output_index=14 output_pts_us=2593367 dequeue_return_ns=376510119764157
-HW DETAIL channel=11.1  KHOUDT1 output_index=15 output_pts_us=2610050 dequeue_return_ns=376510121997157
-HW DETAIL channel=11.1  KHOUDT1 output_index=16 output_pts_us=2626733 dequeue_return_ns=376510123405282
-HW DETAIL channel=11.1  KHOUDT1 output_index=17 output_pts_us=2643416 dequeue_return_ns=376510124206157
-HW DETAIL channel=11.1  KHOUDT1 output_index=18 output_pts_us=2660100 dequeue_return_ns=376510124929157
-HW DETAIL channel=11.1  KHOUDT1 output_index=19 output_pts_us=2676783 dequeue_return_ns=376510125542907
-HW DETAIL channel=11.1  KHOUDT1 output_index=20 output_pts_us=2693467 dequeue_return_ns=376510126136449
-HW DETAIL channel=11.1  KHOUDT1 output_index=21 output_pts_us=2710150 dequeue_return_ns=376510126785407
-HW DETAIL channel=11.1  KHOUDT1 output_index=22 output_pts_us=2726833 dequeue_return_ns=376510320286866
-HW DETAIL channel=11.1  KHOUDT1 output_index=23 output_pts_us=2743516 dequeue_return_ns=376510322016449
-HW SUMMARY channel=11.1  KHOUDT1 frames=179 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.31/0.43/193.50 late=51 very_late_gt20ms=29 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=36 input_gaps_gt100ms=36 raw_pts_backward=36 raw_dts_backward=0 raw_pts_gaps=36 raw_dts_gaps=0 dequeue_wait_avg_max_us=281.7/4207.9
-HW SUMMARY channel=11.1  KHOUDT1 frames=366 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.66/0.43/193.50 late=103 very_late_gt20ms=58 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.02/-66.73/133.47 input_backward=70 input_gaps_gt100ms=69 raw_pts_backward=70 raw_dts_backward=0 raw_pts_gaps=69 raw_dts_gaps=0 dequeue_wait_avg_max_us=305.1/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=547 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.85/0.43/193.50 late=150 very_late_gt20ms=86 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.13/-66.73/133.47 input_backward=104 input_gaps_gt100ms=102 raw_pts_backward=104 raw_dts_backward=0 raw_pts_gaps=102 raw_dts_gaps=0 dequeue_wait_avg_max_us=295.1/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=727 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.81/0.43/193.50 late=193 very_late_gt20ms=109 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=136 input_gaps_gt100ms=134 raw_pts_backward=136 raw_dts_backward=0 raw_pts_gaps=134 raw_dts_gaps=0 dequeue_wait_avg_max_us=285.7/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=905 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.82/0.39/197.04 late=258 very_late_gt20ms=151 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=169 input_gaps_gt100ms=167 raw_pts_backward=169 raw_dts_backward=0 raw_pts_gaps=167 raw_dts_gaps=0 dequeue_wait_avg_max_us=288.5/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=1091 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.75/0.39/197.04 late=307 very_late_gt20ms=181 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=203 input_gaps_gt100ms=201 raw_pts_backward=203 raw_dts_backward=0 raw_pts_gaps=201 raw_dts_gaps=0 dequeue_wait_avg_max_us=282.0/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=1276 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.68/0.39/197.04 late=361 very_late_gt20ms=213 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.26/-66.73/133.47 input_backward=238 input_gaps_gt100ms=235 raw_pts_backward=238 raw_dts_backward=0 raw_pts_gaps=235 raw_dts_gaps=0 dequeue_wait_avg_max_us=279.1/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=1453 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.72/0.39/197.04 late=419 very_late_gt20ms=248 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.41/-66.73/133.47 input_backward=270 input_gaps_gt100ms=268 raw_pts_backward=270 raw_dts_backward=0 raw_pts_gaps=268 raw_dts_gaps=0 dequeue_wait_avg_max_us=277.5/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=1635 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.73/0.39/197.04 late=469 very_late_gt20ms=279 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.41/-66.73/133.47 input_backward=302 input_gaps_gt100ms=300 raw_pts_backward=302 raw_dts_backward=0 raw_pts_gaps=300 raw_dts_gaps=0 dequeue_wait_avg_max_us=279.1/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=1815 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.74/0.39/197.04 late=536 very_late_gt20ms=319 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.29/-66.73/133.47 input_backward=333 input_gaps_gt100ms=330 raw_pts_backward=333 raw_dts_backward=0 raw_pts_gaps=330 raw_dts_gaps=0 dequeue_wait_avg_max_us=279.3/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=1997 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.79/0.39/281.47 late=582 very_late_gt20ms=345 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.40/-66.73/133.47 input_backward=362 input_gaps_gt100ms=360 raw_pts_backward=362 raw_dts_backward=0 raw_pts_gaps=360 raw_dts_gaps=0 dequeue_wait_avg_max_us=280.5/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=2187 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.71/0.39/281.47 late=652 very_late_gt20ms=389 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.31/-66.73/133.47 input_backward=396 input_gaps_gt100ms=392 raw_pts_backward=396 raw_dts_backward=0 raw_pts_gaps=392 raw_dts_gaps=0 dequeue_wait_avg_max_us=280.5/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=2369 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.73/0.39/281.47 late=697 very_late_gt20ms=414 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.31/-66.73/133.47 input_backward=426 input_gaps_gt100ms=420 raw_pts_backward=426 raw_dts_backward=0 raw_pts_gaps=420 raw_dts_gaps=0 dequeue_wait_avg_max_us=280.5/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=2555 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.70/0.39/281.47 late=756 very_late_gt20ms=445 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.39/-66.73/133.47 input_backward=458 input_gaps_gt100ms=451 raw_pts_backward=458 raw_dts_backward=0 raw_pts_gaps=451 raw_dts_gaps=0 dequeue_wait_avg_max_us=280.8/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=2733 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.71/0.35/281.47 late=803 very_late_gt20ms=469 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.32/-66.73/133.47 input_backward=488 input_gaps_gt100ms=480 raw_pts_backward=488 raw_dts_backward=0 raw_pts_gaps=480 raw_dts_gaps=0 dequeue_wait_avg_max_us=279.3/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=2909 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.76/0.35/281.47 late=851 very_late_gt20ms=497 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.39/-66.73/133.47 input_backward=517 input_gaps_gt100ms=510 raw_pts_backward=517 raw_dts_backward=0 raw_pts_gaps=510 raw_dts_gaps=0 dequeue_wait_avg_max_us=276.2/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=3101 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.71/0.34/281.47 late=920 very_late_gt20ms=544 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.32/-66.73/133.47 input_backward=549 input_gaps_gt100ms=541 raw_pts_backward=549 raw_dts_backward=0 raw_pts_gaps=541 raw_dts_gaps=0 dequeue_wait_avg_max_us=275.5/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=3285 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.69/0.34/281.47 late=974 very_late_gt20ms=574 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.33/-66.73/133.47 input_backward=580 input_gaps_gt100ms=572 raw_pts_backward=580 raw_dts_backward=0 raw_pts_gaps=572 raw_dts_gaps=0 dequeue_wait_avg_max_us=275.5/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=3469 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.71/0.34/281.47 late=1020 very_late_gt20ms=599 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.33/-66.73/133.47 input_backward=611 input_gaps_gt100ms=602 raw_pts_backward=611 raw_dts_backward=0 raw_pts_gaps=602 raw_dts_gaps=0 dequeue_wait_avg_max_us=274.3/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=3657 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.71/0.34/281.47 late=1063 very_late_gt20ms=622 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.38/-66.73/133.47 input_backward=646 input_gaps_gt100ms=638 raw_pts_backward=646 raw_dts_backward=0 raw_pts_gaps=638 raw_dts_gaps=0 dequeue_wait_avg_max_us=275.6/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=3845 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.69/0.34/281.47 late=1128 very_late_gt20ms=661 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.33/-66.73/133.47 input_backward=680 input_gaps_gt100ms=671 raw_pts_backward=680 raw_dts_backward=0 raw_pts_gaps=671 raw_dts_gaps=0 dequeue_wait_avg_max_us=275.6/6120.2
-HW SUMMARY channel=11.1  KHOUDT1 frames=4021 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.71/0.34/281.47 late=1185 very_late_gt20ms=693 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.37/-66.73/133.47 input_backward=716 input_gaps_gt100ms=707 raw_pts_backward=716 raw_dts_backward=0 raw_pts_gaps=707 raw_dts_gaps=0 dequeue_wait_avg_max_us=275.9/6120.2
-SESSION END channel=11.1  KHOUDT1 input_packets=2096 output_frames=4172
+TIMING RENDER_CALLBACK enabled=1 status=0 api=34 symbol=found
+HW DETAIL channel=11.1  KHOUDT1 input_index=1 pts_us=1966300 dts_us=1932933 packet_size=96175
+HW DETAIL channel=11.1  KHOUDT1 input_index=2 pts_us=2033033 dts_us=1966300 packet_size=55480
+HW DETAIL channel=11.1  KHOUDT1 input_index=3 pts_us=1999667 dts_us=1999667 packet_size=33137
+HW DETAIL channel=11.1  KHOUDT1 input_index=4 pts_us=2099767 dts_us=2033033 packet_size=50952
+HW DETAIL channel=11.1  KHOUDT1 input_index=5 pts_us=2066400 dts_us=2066400 packet_size=24505
+HW DETAIL channel=11.1  KHOUDT1 input_index=6 pts_us=2166500 dts_us=2099767 packet_size=51035
+HW DETAIL channel=11.1  KHOUDT1 input_index=7 pts_us=2133133 dts_us=2133133 packet_size=24122
+HW DETAIL channel=11.1  KHOUDT1 output_index=0 output_pts_us=1966300 dequeue_return_ns=377392937868536
+HW SUMMARY channel=11.1  KHOUDT1 frames=1 pts_delta_ms(avg/min/max)=0.00/0.00/0.00 release_call_delta_ms(avg/min/max)=0.00/0.00/0.00 late=0 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=27.81/-33.37/100.10 input_backward=3 input_gaps_gt100ms=2 raw_pts_backward=3 raw_dts_backward=0 raw_pts_gaps=2 raw_dts_gaps=0 dequeue_wait_avg_max_us=352.8/1209.3
+TIMING SUMMARY channel=11.1  KHOUDT1 packet_gap_ms(avg/min/max)=23.14/4.35/126.45 packet_gaps_gt100ms=1 packet_bursts_lt5ms=2 av_read_ms(avg/max)=0.01/0.01 input_buffer_wait_ms(avg/max)=0.19/0.63 read_to_queue_ms(avg/max)=2.82/5.98 input_queue_ms(avg/max)=1.799/5.416 surface_callbacks=0 surface_interval_ms(avg/min/max)=0.00/0.00/0.00 callback_delay_ms(avg/max)=0.00/0.00 last_render_pts_us=-9223372036854775808
+HW DETAIL channel=11.1  KHOUDT1 output_index=1 output_pts_us=1982983 dequeue_return_ns=377392940851078
+HW DETAIL channel=11.1  KHOUDT1 output_index=2 output_pts_us=1999667 dequeue_return_ns=377392942644578
+HW DETAIL channel=11.1  KHOUDT1 output_index=3 output_pts_us=2016350 dequeue_return_ns=377392944527661
+HW DETAIL channel=11.1  KHOUDT1 output_index=4 output_pts_us=2033033 dequeue_return_ns=377392945589245
+HW DETAIL channel=11.1  KHOUDT1 output_index=5 output_pts_us=2049716 dequeue_return_ns=377392946458495
+HW DETAIL channel=11.1  KHOUDT1 output_index=6 output_pts_us=2066400 dequeue_return_ns=377392947150911
+HW DETAIL channel=11.1  KHOUDT1 output_index=7 output_pts_us=2083083 dequeue_return_ns=377392947748828
+HW DETAIL channel=11.1  KHOUDT1 input_index=8 pts_us=2233233 dts_us=2166500 packet_size=40698
+HW DETAIL channel=11.1  KHOUDT1 input_index=9 pts_us=2199867 dts_us=2199867 packet_size=26068
+HW DETAIL channel=11.1  KHOUDT1 input_index=10 pts_us=2299967 dts_us=2233233 packet_size=40285
+HW DETAIL channel=11.1  KHOUDT1 input_index=11 pts_us=2266600 dts_us=2266600 packet_size=24876
+HW DETAIL channel=11.1  KHOUDT1 input_index=12 pts_us=2366700 dts_us=2299967 packet_size=45332
+HW DETAIL channel=11.1  KHOUDT1 output_index=8 output_pts_us=2099767 dequeue_return_ns=377392970146078
+HW DETAIL channel=11.1  KHOUDT1 output_index=9 output_pts_us=2116450 dequeue_return_ns=377392971362161
+HW DETAIL channel=11.1  KHOUDT1 output_index=10 output_pts_us=2133133 dequeue_return_ns=377393096150245
+HW DETAIL channel=11.1  KHOUDT1 output_index=11 output_pts_us=2149816 dequeue_return_ns=377393102965037
+HW DETAIL channel=11.1  KHOUDT1 output_index=12 output_pts_us=2166500 dequeue_return_ns=377393104093162
+HW DETAIL channel=11.1  KHOUDT1 output_index=13 output_pts_us=2183183 dequeue_return_ns=377393105085745
+HW DETAIL channel=11.1  KHOUDT1 input_index=13 pts_us=2333333 dts_us=2333333 packet_size=22468
+HW DETAIL channel=11.1  KHOUDT1 input_index=14 pts_us=2433433 dts_us=2366700 packet_size=32586
+HW DETAIL channel=11.1  KHOUDT1 input_index=15 pts_us=2400067 dts_us=2400067 packet_size=14255
+HW DETAIL channel=11.1  KHOUDT1 input_index=16 pts_us=2500167 dts_us=2433433 packet_size=30567
+HW DETAIL channel=11.1  KHOUDT1 output_index=14 output_pts_us=2199867 dequeue_return_ns=377393135806078
+HW DETAIL channel=11.1  KHOUDT1 output_index=15 output_pts_us=2216550 dequeue_return_ns=377393137269745
+HW DETAIL channel=11.1  KHOUDT1 output_index=16 output_pts_us=2233233 dequeue_return_ns=377393185739412
+HW DETAIL channel=11.1  KHOUDT1 output_index=17 output_pts_us=2249916 dequeue_return_ns=377393187875162
+HW DETAIL channel=11.1  KHOUDT1 output_index=18 output_pts_us=2266600 dequeue_return_ns=377393192457287
+HW DETAIL channel=11.1  KHOUDT1 output_index=19 output_pts_us=2283283 dequeue_return_ns=377393193258912
+HW DETAIL channel=11.1  KHOUDT1 output_index=20 output_pts_us=2299967 dequeue_return_ns=377393235626162
+HW DETAIL channel=11.1  KHOUDT1 output_index=21 output_pts_us=2316650 dequeue_return_ns=377393237259370
+HW DETAIL channel=11.1  KHOUDT1 output_index=22 output_pts_us=2333333 dequeue_return_ns=377393290413412
+HW DETAIL channel=11.1  KHOUDT1 output_index=23 output_pts_us=2350016 dequeue_return_ns=377393291835578
+HW SUMMARY channel=11.1  KHOUDT1 frames=179 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=17.07/0.44/168.63 late=16 very_late_gt20ms=4 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.71/-33.37/100.10 input_backward=46 input_gaps_gt100ms=42 raw_pts_backward=46 raw_dts_backward=0 raw_pts_gaps=42 raw_dts_gaps=0 dequeue_wait_avg_max_us=284.3/2207.5
+TIMING SUMMARY channel=11.1  KHOUDT1 packet_gap_ms(avg/min/max)=32.67/3.83/168.31 packet_gaps_gt100ms=11 packet_bursts_lt5ms=9 av_read_ms(avg/max)=0.80/19.09 input_buffer_wait_ms(avg/max)=9.07/49.84 read_to_queue_ms(avg/max)=12.62/51.41 input_queue_ms(avg/max)=1.557/7.300 surface_callbacks=148 surface_interval_ms(avg/min/max)=18.84/16.68/83.42 callback_delay_ms(avg/max)=138.51/264.49 last_render_pts_us=4735733
+HW SUMMARY channel=11.1  KHOUDT1 frames=365 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.64/0.42/168.63 late=36 very_late_gt20ms=7 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.19/-66.73/133.47 input_backward=90 input_gaps_gt100ms=84 raw_pts_backward=90 raw_dts_backward=0 raw_pts_gaps=84 raw_dts_gaps=0 dequeue_wait_avg_max_us=289.7/4703.0
+TIMING SUMMARY channel=11.1  KHOUDT1 packet_gap_ms(avg/min/max)=32.36/3.83/168.31 packet_gaps_gt100ms=21 packet_bursts_lt5ms=13 av_read_ms(avg/max)=0.87/29.07 input_buffer_wait_ms(avg/max)=8.93/49.84 read_to_queue_ms(avg/max)=12.57/51.41 input_queue_ms(avg/max)=1.587/7.300 surface_callbacks=313 surface_interval_ms(avg/min/max)=18.93/16.68/83.42 callback_delay_ms(avg/max)=137.54/264.49 last_render_pts_us=7872200
+HW SUMMARY channel=11.1  KHOUDT1 frames=543 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.79/0.42/168.63 late=51 very_late_gt20ms=8 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.25/-66.73/133.47 input_backward=125 input_gaps_gt100ms=117 raw_pts_backward=125 raw_dts_backward=0 raw_pts_gaps=117 raw_dts_gaps=0 dequeue_wait_avg_max_us=283.0/5184.8
+TIMING SUMMARY channel=11.1  KHOUDT1 packet_gap_ms(avg/min/max)=33.08/3.83/168.31 packet_gaps_gt100ms=33 packet_bursts_lt5ms=21 av_read_ms(avg/max)=0.93/32.09 input_buffer_wait_ms(avg/max)=8.47/60.80 read_to_queue_ms(avg/max)=12.03/63.11 input_queue_ms(avg/max)=1.539/7.300 surface_callbacks=474 surface_interval_ms(avg/min/max)=18.87/16.68/83.42 callback_delay_ms(avg/max)=139.56/264.49 last_render_pts_us=10891883
+HW SUMMARY channel=11.1  KHOUDT1 frames=725 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.81/0.42/168.63 late=65 very_late_gt20ms=9 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.55/-66.73/133.47 input_backward=157 input_gaps_gt100ms=148 raw_pts_backward=157 raw_dts_backward=0 raw_pts_gaps=148 raw_dts_gaps=0 dequeue_wait_avg_max_us=276.4/5184.8
+TIMING SUMMARY channel=11.1  KHOUDT1 packet_gap_ms(avg/min/max)=33.25/1.88/190.83 packet_gaps_gt100ms=44 packet_bursts_lt5ms=29 av_read_ms(avg/max)=0.92/32.62 input_buffer_wait_ms(avg/max)=8.70/60.80 read_to_queue_ms(avg/max)=12.20/63.11 input_queue_ms(avg/max)=1.505/7.300 surface_callbacks=630 surface_interval_ms(avg/min/max)=18.83/16.68/83.42 callback_delay_ms(avg/max)=138.86/264.49 last_render_pts_us=13794783
+HW SUMMARY channel=11.1  KHOUDT1 frames=911 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.75/0.42/170.86 late=86 very_late_gt20ms=16 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.51/-66.73/133.47 input_backward=190 input_gaps_gt100ms=181 raw_pts_backward=190 raw_dts_backward=0 raw_pts_gaps=181 raw_dts_gaps=0 dequeue_wait_avg_max_us=287.1/7403.3
+TIMING SUMMARY channel=11.1  KHOUDT1 packet_gap_ms(avg/min/max)=33.19/1.88/190.83 packet_gaps_gt100ms=54 packet_bursts_lt5ms=33 av_read_ms(avg/max)=0.94/32.62 input_buffer_wait_ms(avg/max)=8.74/65.45 read_to_queue_ms(avg/max)=12.39/67.55 input_queue_ms(avg/max)=1.559/9.615 surface_callbacks=791 surface_interval_ms(avg/min/max)=18.92/16.68/100.10 callback_delay_ms(avg/max)=138.99/264.49 last_render_pts_us=16914567
+HW SUMMARY channel=11.1  KHOUDT1 frames=1095 pts_delta_ms(avg/min/max)=16.68/16.68/16.68 release_call_delta_ms(avg/min/max)=16.70/0.42/170.86 late=98 very_late_gt20ms=19 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=33.49/-66.73/133.47 input_backward=226 input_gaps_gt100ms=217 raw_pts_backward=226 raw_dts_backward=0 raw_pts_gaps=217 raw_dts_gaps=0 dequeue_wait_avg_max_us=282.5/7403.3
+TIMING SUMMARY channel=11.1  KHOUDT1 packet_gap_ms(avg/min/max)=33.04/1.88/190.83 packet_gaps_gt100ms=62 packet_bursts_lt5ms=37 av_read_ms(avg/max)=0.88/32.62 input_buffer_wait_ms(avg/max)=9.33/65.45 read_to_queue_ms(avg/max)=12.90/67.55 input_queue_ms(avg/max)=1.562/9.615 surface_callbacks=964 surface_interval_ms(avg/min/max)=18.80/16.68/100.10 callback_delay_ms(avg/max)=138.55/264.49 last_render_pts_us=20067716
+SESSION END channel=11.1  KHOUDT1 input_packets=631 output_frames=1244
 SESSION BEGIN channel=26.1  KRIVDT1
 HW STREAM channel=26.1  KRIVDT1 codec=mpeg2video width=1280 height=720 fps=59.940 field_order=0 field_order_known=no time_base=1/90000 bitrate=0
 HW CONFIG channel=26.1  KRIVDT1 width=1280 height=720 frame_rate=59.940
-HW DETAIL channel=26.1  KRIVDT1 input_index=1 pts_us=2378622 dts_us=2328567 packet_size=80939
-HW DETAIL channel=26.1  KRIVDT1 input_index=2 pts_us=2345256 dts_us=2345256 packet_size=13457
-HW DETAIL channel=26.1  KRIVDT1 input_index=3 pts_us=2361933 dts_us=2361933 packet_size=12406
-HW DETAIL channel=26.1  KRIVDT1 input_index=4 pts_us=2428667 dts_us=2378622 packet_size=34612
-HW DETAIL channel=26.1  KRIVDT1 input_index=5 pts_us=2395300 dts_us=2395300 packet_size=11303
-HW DETAIL channel=26.1  KRIVDT1 input_index=6 pts_us=2411989 dts_us=2411989 packet_size=14476
-HW DETAIL channel=26.1  KRIVDT1 input_index=7 pts_us=2478722 dts_us=2428667 packet_size=36004
-HW DETAIL channel=26.1  KRIVDT1 input_index=8 pts_us=2445356 dts_us=2445356 packet_size=15434
-HW DETAIL channel=26.1  KRIVDT1 input_index=9 pts_us=2462033 dts_us=2462033 packet_size=14894
-HW DETAIL channel=26.1  KRIVDT1 output_index=0 output_pts_us=2378622 dequeue_return_ns=376597871059991
-HW SUMMARY channel=26.1  KRIVDT1 frames=1 pts_delta_ms(avg/min/max)=0.00/0.00/0.00 release_call_delta_ms(avg/min/max)=0.00/0.00/0.00 late=0 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=10.43/-33.37/66.73 input_backward=3 input_gaps_gt100ms=0 raw_pts_backward=3 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=424.8/2989.4
-HW DETAIL channel=26.1  KRIVDT1 input_index=10 pts_us=2528767 dts_us=2478722 packet_size=32132
-HW DETAIL channel=26.1  KRIVDT1 output_index=1 output_pts_us=2395300 dequeue_return_ns=376597875883907
-HW DETAIL channel=26.1  KRIVDT1 output_index=2 output_pts_us=2411989 dequeue_return_ns=376597877752824
-HW DETAIL channel=26.1  KRIVDT1 output_index=3 output_pts_us=2428667 dequeue_return_ns=376597881807199
-HW DETAIL channel=26.1  KRIVDT1 input_index=11 pts_us=2495400 dts_us=2495400 packet_size=12480
-HW DETAIL channel=26.1  KRIVDT1 input_index=12 pts_us=2512089 dts_us=2512089 packet_size=12748
-HW DETAIL channel=26.1  KRIVDT1 output_index=4 output_pts_us=2445356 dequeue_return_ns=376597889390366
-HW DETAIL channel=26.1  KRIVDT1 output_index=5 output_pts_us=2462033 dequeue_return_ns=376597890270699
-HW DETAIL channel=26.1  KRIVDT1 output_index=6 output_pts_us=2478722 dequeue_return_ns=376597890938991
-HW DETAIL channel=26.1  KRIVDT1 input_index=13 pts_us=2578822 dts_us=2528767 packet_size=34117
-HW DETAIL channel=26.1  KRIVDT1 output_index=7 output_pts_us=2495400 dequeue_return_ns=376597895617949
-HW DETAIL channel=26.1  KRIVDT1 output_index=8 output_pts_us=2512089 dequeue_return_ns=376597896633241
-HW DETAIL channel=26.1  KRIVDT1 input_index=14 pts_us=2545456 dts_us=2545456 packet_size=12319
-HW DETAIL channel=26.1  KRIVDT1 output_index=9 output_pts_us=2528767 dequeue_return_ns=376597900626824
-HW DETAIL channel=26.1  KRIVDT1 input_index=15 pts_us=2562133 dts_us=2562133 packet_size=11807
-HW DETAIL channel=26.1  KRIVDT1 input_index=16 pts_us=2612189 dts_us=2578822 packet_size=26372
-HW DETAIL channel=26.1  KRIVDT1 output_index=10 output_pts_us=2545456 dequeue_return_ns=376598035677116
-HW DETAIL channel=26.1  KRIVDT1 output_index=11 output_pts_us=2562133 dequeue_return_ns=376598036978699
-HW DETAIL channel=26.1  KRIVDT1 output_index=12 output_pts_us=2578822 dequeue_return_ns=376598037718241
-HW DETAIL channel=26.1  KRIVDT1 output_index=13 output_pts_us=2595500 dequeue_return_ns=376598038807907
-HW DETAIL channel=26.1  KRIVDT1 output_index=14 output_pts_us=2612189 dequeue_return_ns=376598062397574
-HW DETAIL channel=26.1  KRIVDT1 output_index=15 output_pts_us=2628867 dequeue_return_ns=376598063257699
-HW DETAIL channel=26.1  KRIVDT1 output_index=16 output_pts_us=2645556 dequeue_return_ns=376598090993449
-HW DETAIL channel=26.1  KRIVDT1 output_index=17 output_pts_us=2662233 dequeue_return_ns=376598094692324
-HW DETAIL channel=26.1  KRIVDT1 output_index=18 output_pts_us=2678922 dequeue_return_ns=376598234982408
-HW DETAIL channel=26.1  KRIVDT1 output_index=19 output_pts_us=2695600 dequeue_return_ns=376598236918741
-HW DETAIL channel=26.1  KRIVDT1 output_index=20 output_pts_us=2712289 dequeue_return_ns=376598238132616
-HW DETAIL channel=26.1  KRIVDT1 output_index=21 output_pts_us=2728967 dequeue_return_ns=376598238998616
-HW DETAIL channel=26.1  KRIVDT1 output_index=22 output_pts_us=2745656 dequeue_return_ns=376598239678699
-HW DETAIL channel=26.1  KRIVDT1 output_index=23 output_pts_us=2762333 dequeue_return_ns=376598240408658
-HW SUMMARY channel=26.1  KRIVDT1 frames=185 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.43/0.42/143.74 late=12 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.68/-33.37/66.73 input_backward=65 input_gaps_gt100ms=0 raw_pts_backward=65 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=224.9/2989.4
-HW SUMMARY channel=26.1  KRIVDT1 frames=360 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.89/0.42/166.70 late=33 very_late_gt20ms=8 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.55/-33.37/66.73 input_backward=131 input_gaps_gt100ms=0 raw_pts_backward=131 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=233.6/4166.7
-HW SUMMARY channel=26.1  KRIVDT1 frames=548 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.57/0.42/166.70 late=50 very_late_gt20ms=10 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.68/-33.37/66.73 input_backward=195 input_gaps_gt100ms=0 raw_pts_backward=195 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=231.3/4406.6
-HW SUMMARY channel=26.1  KRIVDT1 frames=726 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.75/0.42/166.70 late=65 very_late_gt20ms=10 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.68/-33.37/66.73 input_backward=254 input_gaps_gt100ms=0 raw_pts_backward=254 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=225.8/4477.7
-HW SUMMARY channel=26.1  KRIVDT1 frames=911 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.81/0.42/176.65 late=87 very_late_gt20ms=13 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.68/-33.37/66.73 input_backward=316 input_gaps_gt100ms=0 raw_pts_backward=316 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=229.8/5860.2
-HW SUMMARY channel=26.1  KRIVDT1 frames=1100 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.65/0.42/176.65 late=105 very_late_gt20ms=16 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.68/-33.37/66.73 input_backward=379 input_gaps_gt100ms=0 raw_pts_backward=379 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=231.1/5860.2
-SESSION END channel=26.1  KRIVDT1 input_packets=1237 output_frames=1227
+TIMING RENDER_CALLBACK enabled=1 status=0 api=34 symbol=found
+HW DETAIL channel=26.1  KRIVDT1 input_index=1 pts_us=2337856 dts_us=2287800 packet_size=80266
+HW DETAIL channel=26.1  KRIVDT1 input_index=2 pts_us=2304489 dts_us=2304489 packet_size=13979
+HW DETAIL channel=26.1  KRIVDT1 input_index=3 pts_us=2321167 dts_us=2321167 packet_size=14891
+HW DETAIL channel=26.1  KRIVDT1 input_index=4 pts_us=2387900 dts_us=2337856 packet_size=33236
+HW DETAIL channel=26.1  KRIVDT1 input_index=5 pts_us=2354533 dts_us=2354533 packet_size=12594
+HW DETAIL channel=26.1  KRIVDT1 input_index=6 pts_us=2371222 dts_us=2371222 packet_size=11975
+HW DETAIL channel=26.1  KRIVDT1 input_index=7 pts_us=2437956 dts_us=2387900 packet_size=37913
+HW DETAIL channel=26.1  KRIVDT1 input_index=8 pts_us=2404589 dts_us=2404589 packet_size=13898
+HW DETAIL channel=26.1  KRIVDT1 input_index=9 pts_us=2421267 dts_us=2421267 packet_size=13887
+HW DETAIL channel=26.1  KRIVDT1 output_index=0 output_pts_us=2337856 dequeue_return_ns=377431767017513
+HW SUMMARY channel=26.1  KRIVDT1 frames=1 pts_delta_ms(avg/min/max)=0.00/0.00/0.00 release_call_delta_ms(avg/min/max)=0.00/0.00/0.00 late=0 very_late_gt20ms=0 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=10.43/-33.37/66.73 input_backward=3 input_gaps_gt100ms=0 raw_pts_backward=3 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=294.7/2281.7
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=4.04/1.75/6.87 packet_gaps_gt100ms=0 packet_bursts_lt5ms=6 av_read_ms(avg/max)=0.00/0.00 input_buffer_wait_ms(avg/max)=0.87/7.06 read_to_queue_ms(avg/max)=3.18/8.56 input_queue_ms(avg/max)=1.519/4.096 surface_callbacks=0 surface_interval_ms(avg/min/max)=0.00/0.00/0.00 callback_delay_ms(avg/max)=0.00/0.00 last_render_pts_us=-9223372036854775808
+HW DETAIL channel=26.1  KRIVDT1 input_index=10 pts_us=2488000 dts_us=2437956 packet_size=45976
+HW DETAIL channel=26.1  KRIVDT1 output_index=1 output_pts_us=2354533 dequeue_return_ns=377431776189847
+HW DETAIL channel=26.1  KRIVDT1 output_index=2 output_pts_us=2371222 dequeue_return_ns=377431777392388
+HW DETAIL channel=26.1  KRIVDT1 input_index=11 pts_us=2454633 dts_us=2454633 packet_size=15800
+HW DETAIL channel=26.1  KRIVDT1 output_index=3 output_pts_us=2387900 dequeue_return_ns=377431782867888
+HW DETAIL channel=26.1  KRIVDT1 output_index=4 output_pts_us=2404589 dequeue_return_ns=377431785165555
+HW DETAIL channel=26.1  KRIVDT1 input_index=12 pts_us=2471322 dts_us=2471322 packet_size=16072
+HW DETAIL channel=26.1  KRIVDT1 output_index=5 output_pts_us=2421267 dequeue_return_ns=377431787786680
+HW DETAIL channel=26.1  KRIVDT1 output_index=6 output_pts_us=2437956 dequeue_return_ns=377431789848388
+HW DETAIL channel=26.1  KRIVDT1 input_index=13 pts_us=2538056 dts_us=2488000 packet_size=39965
+HW DETAIL channel=26.1  KRIVDT1 output_index=7 output_pts_us=2454633 dequeue_return_ns=377431795117722
+HW DETAIL channel=26.1  KRIVDT1 input_index=14 pts_us=2504689 dts_us=2504689 packet_size=14884
+HW DETAIL channel=26.1  KRIVDT1 output_index=8 output_pts_us=2471322 dequeue_return_ns=377431800368180
+HW DETAIL channel=26.1  KRIVDT1 output_index=9 output_pts_us=2488000 dequeue_return_ns=377431801607222
+HW DETAIL channel=26.1  KRIVDT1 input_index=15 pts_us=2521367 dts_us=2521367 packet_size=14811
+HW DETAIL channel=26.1  KRIVDT1 input_index=16 pts_us=2588100 dts_us=2538056 packet_size=40219
+HW DETAIL channel=26.1  KRIVDT1 output_index=10 output_pts_us=2504689 dequeue_return_ns=377431927892597
+HW DETAIL channel=26.1  KRIVDT1 output_index=11 output_pts_us=2521367 dequeue_return_ns=377431928852013
+HW DETAIL channel=26.1  KRIVDT1 output_index=12 output_pts_us=2538056 dequeue_return_ns=377431929629013
+HW DETAIL channel=26.1  KRIVDT1 output_index=13 output_pts_us=2554733 dequeue_return_ns=377431939963847
+HW DETAIL channel=26.1  KRIVDT1 output_index=14 output_pts_us=2571422 dequeue_return_ns=377431941676680
+HW DETAIL channel=26.1  KRIVDT1 output_index=15 output_pts_us=2588100 dequeue_return_ns=377431958031013
+HW DETAIL channel=26.1  KRIVDT1 output_index=16 output_pts_us=2604789 dequeue_return_ns=377431963022305
+HW DETAIL channel=26.1  KRIVDT1 output_index=17 output_pts_us=2621467 dequeue_return_ns=377432106995722
+HW DETAIL channel=26.1  KRIVDT1 output_index=18 output_pts_us=2638156 dequeue_return_ns=377432109286222
+HW DETAIL channel=26.1  KRIVDT1 output_index=19 output_pts_us=2654833 dequeue_return_ns=377432110610513
+HW DETAIL channel=26.1  KRIVDT1 output_index=20 output_pts_us=2671522 dequeue_return_ns=377432111443513
+HW DETAIL channel=26.1  KRIVDT1 output_index=21 output_pts_us=2688200 dequeue_return_ns=377432112195055
+HW DETAIL channel=26.1  KRIVDT1 output_index=22 output_pts_us=2704889 dequeue_return_ns=377432113299013
+HW DETAIL channel=26.1  KRIVDT1 output_index=23 output_pts_us=2721567 dequeue_return_ns=377432114322430
+HW SUMMARY channel=26.1  KRIVDT1 frames=182 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=17.02/0.43/152.38 late=18 very_late_gt20ms=2 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.42/-33.37/66.73 input_backward=67 input_gaps_gt100ms=0 raw_pts_backward=67 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=228.2/2489.5
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=16.35/1.13/141.17 packet_gaps_gt100ms=16 packet_bursts_lt5ms=97 av_read_ms(avg/max)=0.51/23.65 input_buffer_wait_ms(avg/max)=0.60/24.96 read_to_queue_ms(avg/max)=2.87/26.68 input_queue_ms(avg/max)=1.098/4.704 surface_callbacks=136 surface_interval_ms(avg/min/max)=20.39/16.68/66.73 callback_delay_ms(avg/max)=147.13/242.64 last_render_pts_us=5107289
+HW SUMMARY channel=26.1  KRIVDT1 frames=367 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.89/0.43/171.18 late=38 very_late_gt20ms=10 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.55/-33.37/66.73 input_backward=129 input_gaps_gt100ms=0 raw_pts_backward=129 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=227.7/5624.5
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=16.50/1.13/158.89 packet_gaps_gt100ms=32 packet_bursts_lt5ms=194 av_read_ms(avg/max)=0.55/23.65 input_buffer_wait_ms(avg/max)=0.58/25.77 read_to_queue_ms(avg/max)=2.90/27.68 input_queue_ms(avg/max)=1.112/5.016 surface_callbacks=294 surface_interval_ms(avg/min/max)=20.44/16.68/66.73 callback_delay_ms(avg/max)=149.31/263.49 last_render_pts_us=8343856
+HW SUMMARY channel=26.1  KRIVDT1 frames=555 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.79/0.43/180.96 late=69 very_late_gt20ms=22 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.59/-33.37/66.73 input_backward=192 input_gaps_gt100ms=0 raw_pts_backward=192 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=232.4/5624.5
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=16.53/1.13/178.63 packet_gaps_gt100ms=48 packet_bursts_lt5ms=298 av_read_ms(avg/max)=0.63/33.17 input_buffer_wait_ms(avg/max)=0.52/25.77 read_to_queue_ms(avg/max)=2.89/27.68 input_queue_ms(avg/max)=1.110/5.016 surface_callbacks=439 surface_interval_ms(avg/min/max)=20.84/16.68/116.78 callback_delay_ms(avg/max)=148.46/280.01 last_render_pts_us=11480322
+HW SUMMARY channel=26.1  KRIVDT1 frames=736 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.76/0.43/180.96 late=93 very_late_gt20ms=35 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.62/-33.37/66.73 input_backward=252 input_gaps_gt100ms=0 raw_pts_backward=252 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=235.8/5624.5
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=16.59/1.13/178.63 packet_gaps_gt100ms=63 packet_bursts_lt5ms=388 av_read_ms(avg/max)=0.64/33.17 input_buffer_wait_ms(avg/max)=0.51/25.77 read_to_queue_ms(avg/max)=2.92/27.68 input_queue_ms(avg/max)=1.123/6.439 surface_callbacks=574 surface_interval_ms(avg/min/max)=20.93/16.68/116.78 callback_delay_ms(avg/max)=148.75/280.01 last_render_pts_us=14349856
+HW SUMMARY channel=26.1  KRIVDT1 frames=917 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.77/0.43/180.96 late=121 very_late_gt20ms=47 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.68/-33.37/66.73 input_backward=312 input_gaps_gt100ms=0 raw_pts_backward=312 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=235.0/5624.5
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=16.62/1.06/178.63 packet_gaps_gt100ms=78 packet_bursts_lt5ms=488 av_read_ms(avg/max)=0.64/33.17 input_buffer_wait_ms(avg/max)=0.55/25.77 read_to_queue_ms(avg/max)=2.95/27.68 input_queue_ms(avg/max)=1.108/6.439 surface_callbacks=720 surface_interval_ms(avg/min/max)=20.95/16.68/116.78 callback_delay_ms(avg/max)=148.87/280.01 last_render_pts_us=17419589
+HW SUMMARY channel=26.1  KRIVDT1 frames=1106 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.63/0.43/180.96 late=137 very_late_gt20ms=51 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.64/-33.37/66.73 input_backward=374 input_gaps_gt100ms=0 raw_pts_backward=374 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=233.9/5624.5
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=16.57/1.06/178.63 packet_gaps_gt100ms=93 packet_bursts_lt5ms=571 av_read_ms(avg/max)=0.63/33.17 input_buffer_wait_ms(avg/max)=0.55/27.68 read_to_queue_ms(avg/max)=2.96/29.18 input_queue_ms(avg/max)=1.112/6.439 surface_callbacks=875 surface_interval_ms(avg/min/max)=20.83/16.68/116.78 callback_delay_ms(avg/max)=148.74/280.01 last_render_pts_us=20556056
+HW SUMMARY channel=26.1  KRIVDT1 frames=1285 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.73/0.42/180.96 late=162 very_late_gt20ms=57 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.64/-33.37/66.73 input_backward=438 input_gaps_gt100ms=0 raw_pts_backward=438 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=231.2/5624.5
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=16.63/1.06/178.63 packet_gaps_gt100ms=109 packet_bursts_lt5ms=665 av_read_ms(avg/max)=0.64/33.17 input_buffer_wait_ms(avg/max)=0.55/27.68 read_to_queue_ms(avg/max)=2.96/29.18 input_queue_ms(avg/max)=1.116/8.693 surface_callbacks=1020 surface_interval_ms(avg/min/max)=20.89/16.68/116.78 callback_delay_ms(avg/max)=149.14/280.01 last_render_pts_us=23642467
+HW SUMMARY channel=26.1  KRIVDT1 frames=1470 pts_delta_ms(avg/min/max)=16.68/16.68/16.69 release_call_delta_ms(avg/min/max)=16.67/0.42/180.96 late=187 very_late_gt20ms=65 pts_gaps_gt100ms=0 pts_backward=0 reanchors=0 missing_pts=0 input_pts_delta_ms(avg/min/max)=16.65/-33.37/66.73 input_backward=498 input_gaps_gt100ms=0 raw_pts_backward=498 raw_dts_backward=0 raw_pts_gaps=0 raw_dts_gaps=0 dequeue_wait_avg_max_us=231.7/5624.5
+TIMING SUMMARY channel=26.1  KRIVDT1 packet_gap_ms(avg/min/max)=16.64/1.06/178.63 packet_gaps_gt100ms=124 packet_bursts_lt5ms=755 av_read_ms(avg/max)=0.65/33.17 input_buffer_wait_ms(avg/max)=0.54/27.68 read_to_queue_ms(avg/max)=2.97/29.18 input_queue_ms(avg/max)=1.124/8.693 surface_callbacks=1166 surface_interval_ms(avg/min/max)=20.86/16.68/116.78 callback_delay_ms(avg/max)=149.48/280.01 last_render_pts_us=26662156
+SESSION END channel=26.1  KRIVDT1 input_packets=1581 output_frames=1570
