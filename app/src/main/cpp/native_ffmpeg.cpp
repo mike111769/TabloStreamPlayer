@@ -266,32 +266,80 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
             const int64_t ptsUs = info.presentationTimeUs;
 
             if (nowNs > 0 && ptsUs >= 0) {
-                // Schedule Surface output against the monotonic clock using source PTS.
-                const int64_t ptsDeltaUs = hw->presentationBaseSet
-                    ? ptsUs - hw->lastPresentationTimeUs : 0;
-                if (!hw->presentationBaseSet || ptsDeltaUs < 0 || ptsDeltaUs > 2000000) {
+                const int64_t ptsDeltaUs = hw->lastOutputPtsUs != AV_NOPTS_VALUE
+                    ? ptsUs - hw->lastOutputPtsUs : 0;
+                if (hw->lastOutputPtsUs != AV_NOPTS_VALUE) {
+                    hw->outputPtsSamples++;
+                    hw->outputPtsSumUs += ptsDeltaUs;
+                    if (hw->outputPtsSamples == 1) {
+                        hw->outputPtsMinUs = hw->outputPtsMaxUs = ptsDeltaUs;
+                    } else {
+                        hw->outputPtsMinUs = std::min(hw->outputPtsMinUs, ptsDeltaUs);
+                        hw->outputPtsMaxUs = std::max(hw->outputPtsMaxUs, ptsDeltaUs);
+                    }
+                    if (ptsDeltaUs < 0) hw->outputPtsBackward++;
+                    if (ptsDeltaUs > 100000) hw->outputPtsGaps++;
+                }
+                if (hw->lastReleaseNs > 0) {
+                    const int64_t releaseDeltaNs = nowNs - hw->lastReleaseNs;
+                    hw->releaseSamples++;
+                    hw->releaseSumNs += releaseDeltaNs;
+                    if (hw->releaseSamples == 1) {
+                        hw->releaseMinNs = hw->releaseMaxNs = releaseDeltaNs;
+                    } else {
+                        hw->releaseMinNs = std::min(hw->releaseMinNs, releaseDeltaNs);
+                        hw->releaseMaxNs = std::max(hw->releaseMaxNs, releaseDeltaNs);
+                    }
+                }
+                const bool discontinuity = !hw->presentationBaseSet ||
+                    ptsDeltaUs < 0 || ptsDeltaUs > 2000000;
+                if (discontinuity) {
                     hw->firstPresentationTimeUs = ptsUs;
                     hw->presentationStartNs = nowNs + 50000000LL;
                     hw->presentationBaseSet = true;
-                    if (hw->rendered > 0) {
-                        writeDebug("HARDWARE PRESENTATION CLOCK: re-anchored after timestamp discontinuity");
-                    }
+                    if (hw->rendered > 0) hw->reanchors++;
                 }
-
                 const int64_t scheduledNs = hw->presentationStartNs +
                     (ptsUs - hw->firstPresentationTimeUs) * 1000LL;
+                const int64_t latenessNs = nowNs - scheduledNs;
+                if (latenessNs > 0) {
+                    hw->lateFrames++;
+                    if (latenessNs > 20000000LL) hw->veryLateFrames++;
+                }
                 released = AMediaCodec_releaseOutputBufferAtTime(
                     hw->codec, static_cast<size_t>(status), scheduledNs);
+                hw->lastOutputPtsUs = ptsUs;
                 hw->lastPresentationTimeUs = ptsUs;
+                hw->lastReleaseNs = nowNs;
                 hw->scheduled++;
-                if (hw->scheduled == 1) {
-                    char msg[192];
+                if (hw->lastSummaryNs == 0 ||
+                    nowNs - hw->lastSummaryNs >= 3000000000LL) {
+                    char msg[768];
                     snprintf(msg, sizeof(msg),
-                        "HARDWARE PRESENTATION: timestamp scheduling active, first_pts_us=%lld",
-                        static_cast<long long>(ptsUs));
+                        "HW SUMMARY channel=%s frames=%llu "
+                        "pts_delta_ms(avg/min/max)=%.2f/%.2f/%.2f "
+                        "release_call_delta_ms(avg/min/max)=%.2f/%.2f/%.2f "
+                        "late=%llu very_late_gt20ms=%llu pts_gaps_gt100ms=%llu "
+                        "pts_backward=%llu reanchors=%llu missing_pts=%llu",
+                        hw->channelLabel.c_str(),
+                        static_cast<unsigned long long>(hw->scheduled),
+                        hw->outputPtsSamples ? hw->outputPtsSumUs / 1000.0 / hw->outputPtsSamples : 0.0,
+                        hw->outputPtsSamples ? hw->outputPtsMinUs / 1000.0 : 0.0,
+                        hw->outputPtsSamples ? hw->outputPtsMaxUs / 1000.0 : 0.0,
+                        hw->releaseSamples ? hw->releaseSumNs / 1000000.0 / hw->releaseSamples : 0.0,
+                        hw->releaseSamples ? hw->releaseMinNs / 1000000.0 : 0.0,
+                        hw->releaseSamples ? hw->releaseMaxNs / 1000000.0 : 0.0,
+                        static_cast<unsigned long long>(hw->lateFrames),
+                        static_cast<unsigned long long>(hw->veryLateFrames),
+                        static_cast<unsigned long long>(hw->outputPtsGaps),
+                        static_cast<unsigned long long>(hw->outputPtsBackward),
+                        static_cast<unsigned long long>(hw->reanchors),
+                        static_cast<unsigned long long>(hw->missingPts));
                     writeDebug(msg);
+                    hw->lastSummaryNs = nowNs;
                 }
             } else {
+                hw->missingPts++;
                 released = AMediaCodec_releaseOutputBuffer(
                     hw->codec, static_cast<size_t>(status), true);
             }
