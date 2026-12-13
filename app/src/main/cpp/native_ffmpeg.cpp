@@ -9,6 +9,7 @@
 #include <vector>
 #include <cstdint>
 #include <time.h>
+#include <limits>
 
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -224,6 +225,19 @@ struct HardwareMpeg2Decoder {
     int64_t lastPresentationTimeUs = 0;
     int64_t presentationStartNs = 0;
     uint64_t scheduled = 0;
+    std::string channelLabel;
+    int64_t lastInputPtsUs = AV_NOPTS_VALUE;
+    uint64_t inputPtsSamples = 0;
+    int64_t inputPtsSumUs = 0, inputPtsMinUs = 0, inputPtsMaxUs = 0;
+    uint64_t inputPtsBackward = 0, inputPtsGaps = 0;
+    int64_t lastOutputPtsUs = AV_NOPTS_VALUE;
+    int64_t lastReleaseNs = 0;
+    uint64_t outputPtsSamples = 0, releaseSamples = 0;
+    int64_t outputPtsSumUs = 0, outputPtsMinUs = 0, outputPtsMaxUs = 0;
+    int64_t releaseSumNs = 0, releaseMinNs = 0, releaseMaxNs = 0;
+    uint64_t lateFrames = 0, veryLateFrames = 0, outputPtsBackward = 0;
+    uint64_t outputPtsGaps = 0, reanchors = 0, missingPts = 0;
+    int64_t lastSummaryNs = 0;
 };
 
 static int64_t monotonicTimeNs() {
@@ -430,6 +444,11 @@ static void drainDecoder(
 }
 
 static void writeDebug(const char *message) {
+    if (!message ||
+        (strncmp(message, "SESSION ", 8) != 0 &&
+         strncmp(message, "HW STREAM ", 10) != 0 &&
+         strncmp(message, "HW SUMMARY ", 11) != 0 &&
+         strncmp(message, "HW INPUT ", 9) != 0)) return;
     FILE *file = fopen(
         "/data/user/0/com.tablostream.player.alpha/files/diagnostics/native-debug.txt",
         "a"
@@ -443,6 +462,7 @@ static void writeDebug(const char *message) {
 
 static std::string nativePlayback(
     const std::string &url,
+    const std::string &channelLabel,
     ANativeWindow *window,
     JNIEnv *env,
     jint deinterlaceMode,
@@ -476,7 +496,12 @@ static std::string nativePlayback(
     playbackMetrics = PlaybackMetrics{};
     playbackMetrics.started = std::chrono::steady_clock::now();
     playbackMetrics.lastReport = playbackMetrics.started;
-    writeDebug("nativePlayback: entered - timing instrumentation enabled");
+    hardwareDecoder.channelLabel = channelLabel;
+    {
+        char session[256];
+        snprintf(session, sizeof(session), "SESSION BEGIN channel=%s", channelLabel.c_str());
+        writeDebug(session);
+    }
     stopRequested.store(false);
 
     TimeoutState timeout {
@@ -634,6 +659,19 @@ static std::string nativePlayback(
         }
 
         AVStream *stream = format->streams[index];
+        AVRational guessedFps = av_guess_frame_rate(format, stream, nullptr);
+        {
+            char streamInfo[384];
+            snprintf(streamInfo, sizeof(streamInfo),
+                "HW STREAM channel=%s codec=%s width=%d height=%d fps=%.3f "
+                "field_order=%d time_base=%d/%d bitrate=%lld",
+                channelLabel.c_str(), avcodec_get_name(stream->codecpar->codec_id),
+                stream->codecpar->width, stream->codecpar->height,
+                guessedFps.den ? av_q2d(guessedFps) : 0.0,
+                stream->codecpar->field_order, stream->time_base.num, stream->time_base.den,
+                static_cast<long long>(stream->codecpar->bit_rate));
+            writeDebug(streamInfo);
+        }
         const AVCodec *codec =
             avcodec_find_decoder(stream->codecpar->codec_id);
 
@@ -949,6 +987,15 @@ static std::string nativePlayback(
     }
 
 cleanup:
+    {
+        char session[256];
+        snprintf(session, sizeof(session),
+            "SESSION END channel=%s input_packets=%llu output_frames=%llu",
+            channelLabel.c_str(),
+            static_cast<unsigned long long>(hardwareDecoder.submitted),
+            static_cast<unsigned long long>(hardwareDecoder.rendered));
+        writeDebug(session);
+    }
     stopHardwareDecoder(&hardwareDecoder);
     if (audioOutputClass && audioReleaseMethod) {
         env->CallStaticVoidMethod(
@@ -1195,7 +1242,7 @@ cleanup:
 extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_tablostream_player_NativeFfmpeg_play(
-    JNIEnv *env, jobject, jstring playlistUrl, jobject surface,
+    JNIEnv *env, jobject, jstring playlistUrl, jstring channelName, jobject surface,
     jint deinterlaceMode, jint decoderMode
 ) {
     __android_log_print(
@@ -1209,10 +1256,14 @@ Java_com_tablostream_player_NativeFfmpeg_play(
     std::string url(chars);
     env->ReleaseStringUTFChars(playlistUrl, chars);
 
+    const char *channelChars = env->GetStringUTFChars(channelName, nullptr);
+    std::string channelLabel = channelChars ? channelChars : "UNKNOWN";
+    if (channelChars) env->ReleaseStringUTFChars(channelName, channelChars);
+
     ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
     if (!window) return env->NewStringUTF("Could not access Android video surface.");
 
-    std::string result = nativePlayback(url, window, env, deinterlaceMode, decoderMode);
+    std::string result = nativePlayback(url, channelLabel, window, env, deinterlaceMode, decoderMode);
     ANativeWindow_release(window);
     return env->NewStringUTF(result.c_str());
 }
