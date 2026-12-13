@@ -244,6 +244,7 @@ struct Mpeg2StreamInspector {
     int pictureStructure = 0;
     bool topFieldFirst = false, repeatFirstField = false, progressiveFrame = false;
     uint64_t sequenceHeaders = 0, sequenceExtensions = 0, pictureExtensions = 0;
+    uint64_t reports = 0;
 };
 
 static const char *mpeg2FrameRateName(int code) {
@@ -354,8 +355,7 @@ static void inspectMpeg2Packet(Mpeg2StreamInspector *info,
         static_cast<unsigned long long>(info->sequenceHeaders),
         static_cast<unsigned long long>(info->sequenceExtensions),
         static_cast<unsigned long long>(info->pictureExtensions));
-    static std::atomic<uint64_t> reportCount{0};
-    if (reportCount.fetch_add(1) < 8) writeDebug(msg);
+    if (info->reports++ < 8) writeDebug(msg);
 }
 
 struct HardwareMpeg2Decoder {
