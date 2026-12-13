@@ -1,5 +1,6 @@
 #include <jni.h>
 #include <android/log.h>
+#include <android/api-level.h>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -245,6 +246,27 @@ struct HardwareMpeg2Decoder {
     uint64_t lateFrames = 0, veryLateFrames = 0, outputPtsBackward = 0;
     uint64_t outputPtsGaps = 0, reanchors = 0, missingPts = 0;
     int64_t lastSummaryNs = 0;
+    int64_t lastTimingSummaryNs = 0;
+    int64_t lastVideoPacketArrivalNs = 0;
+    uint64_t packetArrivalSamples = 0, packetReadSamples = 0;
+    int64_t packetArrivalSumNs = 0, packetArrivalMinNs = 0, packetArrivalMaxNs = 0;
+    int64_t packetReadSumNs = 0, packetReadMaxNs = 0;
+    uint64_t packetGapsOver100ms = 0, packetBurstsUnder5ms = 0;
+    uint64_t inputBufferWaitSamples = 0, inputQueueSamples = 0, readToQueueSamples = 0;
+    int64_t inputBufferWaitSumNs = 0, inputBufferWaitMaxNs = 0;
+    int64_t inputQueueSumNs = 0, inputQueueMaxNs = 0;
+    int64_t readToQueueSumNs = 0, readToQueueMaxNs = 0;
+    bool renderCallbackRegistered = false;
+    std::atomic<uint64_t> frameRenderedCallbacks{0};
+    std::atomic<uint64_t> frameRenderedDeltaSamples{0};
+    std::atomic<int64_t> lastFrameRenderedSystemNs{0};
+    std::atomic<int64_t> frameRenderedDeltaSumNs{0};
+    std::atomic<int64_t> frameRenderedDeltaMinNs{INT64_MAX};
+    std::atomic<int64_t> frameRenderedDeltaMaxNs{0};
+    std::atomic<int64_t> lastFrameRenderedPtsUs{AV_NOPTS_VALUE};
+    std::atomic<uint64_t> callbackDelaySamples{0};
+    std::atomic<int64_t> callbackDelaySumNs{0};
+    std::atomic<int64_t> callbackDelayMaxNs{0};
 };
 
 static int64_t monotonicTimeNs() {
@@ -253,8 +275,46 @@ static int64_t monotonicTimeNs() {
     return static_cast<int64_t>(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
 }
 
+static void updateAtomicMin(std::atomic<int64_t> &target, int64_t value) {
+    int64_t current = target.load();
+    while (value < current && !target.compare_exchange_weak(current, value)) {}
+}
+
+static void updateAtomicMax(std::atomic<int64_t> &target, int64_t value) {
+    int64_t current = target.load();
+    while (value > current && !target.compare_exchange_weak(current, value)) {}
+}
+
+static void onHardwareFrameRendered(
+    AMediaCodec *, void *userdata, int64_t mediaTimeUs, int64_t systemNano
+) {
+    auto *hw = static_cast<HardwareMpeg2Decoder *>(userdata);
+    if (!hw || systemNano <= 0) return;
+    hw->frameRenderedCallbacks.fetch_add(1);
+    hw->lastFrameRenderedPtsUs.store(mediaTimeUs);
+    const int64_t previous = hw->lastFrameRenderedSystemNs.exchange(systemNano);
+    if (previous > 0 && systemNano >= previous) {
+        const int64_t delta = systemNano - previous;
+        hw->frameRenderedDeltaSamples.fetch_add(1);
+        hw->frameRenderedDeltaSumNs.fetch_add(delta);
+        updateAtomicMin(hw->frameRenderedDeltaMinNs, delta);
+        updateAtomicMax(hw->frameRenderedDeltaMaxNs, delta);
+    }
+    const int64_t callbackNow = monotonicTimeNs();
+    if (callbackNow >= systemNano) {
+        const int64_t delay = callbackNow - systemNano;
+        hw->callbackDelaySamples.fetch_add(1);
+        hw->callbackDelaySumNs.fetch_add(delay);
+        updateAtomicMax(hw->callbackDelayMaxNs, delay);
+    }
+}
+
 static void stopHardwareDecoder(HardwareMpeg2Decoder *hw) {
     if (!hw || !hw->codec) return;
+    if (hw->renderCallbackRegistered) {
+        AMediaCodec_setOnFrameRenderedCallback(hw->codec, nullptr, nullptr);
+        hw->renderCallbackRegistered = false;
+    }
     if (hw->active) AMediaCodec_stop(hw->codec);
     AMediaCodec_delete(hw->codec);
     hw->codec = nullptr;
@@ -378,6 +438,44 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                     writeDebug(msg);
                     hw->lastSummaryNs = nowNs;
                 }
+                if (hw->lastTimingSummaryNs == 0 ||
+                    nowNs - hw->lastTimingSummaryNs >= 3000000000LL) {
+                    const uint64_t renderedCount = hw->frameRenderedCallbacks.load();
+                    const uint64_t renderSamples = hw->frameRenderedDeltaSamples.load();
+                    const uint64_t delaySamples = hw->callbackDelaySamples.load();
+                    char timing[1200];
+                    snprintf(timing, sizeof(timing),
+                        "TIMING SUMMARY channel=%s packet_gap_ms(avg/min/max)=%.2f/%.2f/%.2f "
+                        "packet_gaps_gt100ms=%llu packet_bursts_lt5ms=%llu "
+                        "av_read_ms(avg/max)=%.2f/%.2f "
+                        "input_buffer_wait_ms(avg/max)=%.2f/%.2f "
+                        "read_to_queue_ms(avg/max)=%.2f/%.2f input_queue_ms(avg/max)=%.3f/%.3f "
+                        "surface_callbacks=%llu surface_interval_ms(avg/min/max)=%.2f/%.2f/%.2f "
+                        "callback_delay_ms(avg/max)=%.2f/%.2f last_render_pts_us=%lld",
+                        hw->channelLabel.c_str(),
+                        hw->packetArrivalSamples ? hw->packetArrivalSumNs / 1e6 / hw->packetArrivalSamples : 0.0,
+                        hw->packetArrivalSamples ? hw->packetArrivalMinNs / 1e6 : 0.0,
+                        hw->packetArrivalSamples ? hw->packetArrivalMaxNs / 1e6 : 0.0,
+                        static_cast<unsigned long long>(hw->packetGapsOver100ms),
+                        static_cast<unsigned long long>(hw->packetBurstsUnder5ms),
+                        hw->packetReadSamples ? hw->packetReadSumNs / 1e6 / hw->packetReadSamples : 0.0,
+                        hw->packetReadMaxNs / 1e6,
+                        hw->inputBufferWaitSamples ? hw->inputBufferWaitSumNs / 1e6 / hw->inputBufferWaitSamples : 0.0,
+                        hw->inputBufferWaitMaxNs / 1e6,
+                        hw->readToQueueSamples ? hw->readToQueueSumNs / 1e6 / hw->readToQueueSamples : 0.0,
+                        hw->readToQueueMaxNs / 1e6,
+                        hw->inputQueueSamples ? hw->inputQueueSumNs / 1e6 / hw->inputQueueSamples : 0.0,
+                        hw->inputQueueMaxNs / 1e6,
+                        static_cast<unsigned long long>(renderedCount),
+                        renderSamples ? hw->frameRenderedDeltaSumNs.load() / 1e6 / renderSamples : 0.0,
+                        renderSamples ? hw->frameRenderedDeltaMinNs.load() / 1e6 : 0.0,
+                        renderSamples ? hw->frameRenderedDeltaMaxNs.load() / 1e6 : 0.0,
+                        delaySamples ? hw->callbackDelaySumNs.load() / 1e6 / delaySamples : 0.0,
+                        hw->callbackDelayMaxNs.load() / 1e6,
+                        static_cast<long long>(hw->lastFrameRenderedPtsUs.load()));
+                    writeDebug(timing);
+                    hw->lastTimingSummaryNs = nowNs;
+                }
             } else {
                 hw->missingPts++;
                 released = AMediaCodec_releaseOutputBuffer(
@@ -457,6 +555,19 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
         return false;
     }
     hw->active = true;
+    if (android_get_device_api_level() >= 33) {
+        media_status_t callbackStatus = AMediaCodec_setOnFrameRenderedCallback(
+            hw->codec, onHardwareFrameRendered, hw);
+        hw->renderCallbackRegistered = callbackStatus == AMEDIA_OK;
+        char callbackInfo[160];
+        snprintf(callbackInfo, sizeof(callbackInfo),
+            "TIMING RENDER_CALLBACK enabled=%d status=%d api=%d",
+            hw->renderCallbackRegistered ? 1 : 0,
+            static_cast<int>(callbackStatus), android_get_device_api_level());
+        writeDebug(callbackInfo);
+    } else {
+        writeDebug("TIMING RENDER_CALLBACK unavailable: Android API below 33");
+    }
     hw->submitted = hw->rendered = 0;
     hw->started = std::chrono::steady_clock::now();
     char msg[256];
@@ -466,14 +577,43 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
     return true;
 }
 
-static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packet, AVRational timeBase) {
+static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packet, AVRational timeBase, int64_t packetArrivalNs, int64_t packetReadDurationNs) {
     if (!hw || !hw->active || !packet || packet->size <= 0) {
         if (hw) hw->failureReason = "invalid packet or inactive hardware decoder";
         return false;
     }
+    if (packetArrivalNs > 0) {
+        if (hw->lastVideoPacketArrivalNs > 0) {
+            const int64_t delta = packetArrivalNs - hw->lastVideoPacketArrivalNs;
+            hw->packetArrivalSamples++;
+            hw->packetArrivalSumNs += delta;
+            if (hw->packetArrivalSamples == 1) {
+                hw->packetArrivalMinNs = hw->packetArrivalMaxNs = delta;
+            } else {
+                hw->packetArrivalMinNs = std::min(hw->packetArrivalMinNs, delta);
+                hw->packetArrivalMaxNs = std::max(hw->packetArrivalMaxNs, delta);
+            }
+            if (delta > 100000000LL) hw->packetGapsOver100ms++;
+            if (delta < 5000000LL) hw->packetBurstsUnder5ms++;
+        }
+        hw->lastVideoPacketArrivalNs = packetArrivalNs;
+    }
+    if (packetReadDurationNs >= 0) {
+        hw->packetReadSamples++;
+        hw->packetReadSumNs += packetReadDurationNs;
+        hw->packetReadMaxNs = std::max(hw->packetReadMaxNs, packetReadDurationNs);
+    }
     drainHardwareDecoder(hw);
     if (!hw->failureReason.empty()) return false;
+    const int64_t inputWaitStartNs = monotonicTimeNs();
     ssize_t inputIndex = AMediaCodec_dequeueInputBuffer(hw->codec, 100000);
+    const int64_t inputWaitEndNs = monotonicTimeNs();
+    if (inputWaitStartNs > 0 && inputWaitEndNs >= inputWaitStartNs) {
+        const int64_t waitNs = inputWaitEndNs - inputWaitStartNs;
+        hw->inputBufferWaitSamples++;
+        hw->inputBufferWaitSumNs += waitNs;
+        hw->inputBufferWaitMaxNs = std::max(hw->inputBufferWaitMaxNs, waitNs);
+    }
     if (inputIndex < 0) {
         hw->failureReason = "dequeueInputBuffer returned " + std::to_string(inputIndex);
         return false;
@@ -536,7 +676,21 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
         if (inputDeltaUs > 100000) hw->inputPtsGaps++;
     }
     hw->lastInputPtsUs = ptsUs;
+    const int64_t queueStartNs = monotonicTimeNs();
     media_status_t queued = AMediaCodec_queueInputBuffer(hw->codec, static_cast<size_t>(inputIndex), 0, static_cast<size_t>(packet->size), ptsUs, 0);
+    const int64_t queueEndNs = monotonicTimeNs();
+    if (queueStartNs > 0 && queueEndNs >= queueStartNs) {
+        const int64_t queueNs = queueEndNs - queueStartNs;
+        hw->inputQueueSamples++;
+        hw->inputQueueSumNs += queueNs;
+        hw->inputQueueMaxNs = std::max(hw->inputQueueMaxNs, queueNs);
+    }
+    if (packetArrivalNs > 0 && queueEndNs >= packetArrivalNs) {
+        const int64_t elapsedNs = queueEndNs - packetArrivalNs;
+        hw->readToQueueSamples++;
+        hw->readToQueueSumNs += elapsedNs;
+        hw->readToQueueMaxNs = std::max(hw->readToQueueMaxNs, elapsedNs);
+    }
     if (queued != AMEDIA_OK) {
         hw->failureReason = "queueInputBuffer failed: " + std::to_string(queued);
         return false;
@@ -590,7 +744,8 @@ static void writeDebug(const char *message) {
          strncmp(message, "HW STREAM ", 10) != 0 &&
          strncmp(message, "HW SUMMARY ", 11) != 0 &&
          strncmp(message, "HW DETAIL ", 10) != 0 &&
-         strncmp(message, "HW CONFIG ", 10) != 0)) return;
+         strncmp(message, "HW CONFIG ", 10) != 0 &&
+         strncmp(message, "TIMING ", 7) != 0)) return;
     static std::atomic<bool> initialized(false);
     const bool firstWrite = !initialized.exchange(true);
     FILE *file = fopen(
@@ -967,11 +1122,16 @@ static std::string nativePlayback(
                                     " | Automatic (interlaced only)");
 
         while (!stopRequested.load()) {
+            const int64_t packetReadStartNs = monotonicTimeNs();
             int r = av_read_frame(format, packet);
+            const int64_t packetArrivalNs = monotonicTimeNs();
+            const int64_t packetReadDurationNs =
+                packetReadStartNs > 0 && packetArrivalNs >= packetReadStartNs
+                    ? packetArrivalNs - packetReadStartNs : -1;
             if (r < 0) break;
 
             if (packet->stream_index == index) {
-                if (useHardwareDecoder && !submitHardwarePacket(&hardwareDecoder, packet, stream->time_base)) {
+                if (useHardwareDecoder && !submitHardwarePacket(&hardwareDecoder, packet, stream->time_base, packetArrivalNs, packetReadDurationNs)) {
                     std::string failure = "HARDWARE MPEG-2 DECODING FAILED: " +
                         (hardwareDecoder.failureReason.empty() ? "unknown MediaCodec failure" : hardwareDecoder.failureReason);
                     writeDebug(failure.c_str());
