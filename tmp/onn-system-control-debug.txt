@@ -1,0 +1,44 @@
+===== SYSTEM CONTROL SERVICE INIT =====
+on early-boot
+    start system_control
+
+on post-fs-data
+    mkdir  /mnt/vendor/param/pq
+    mkdir  /mnt/vendor/param/logo
+    chmod 0755 /mnt/vendor/param/pq
+    chmod 0755 /mnt/vendor/param/logo
+
+service system_control /vendor/bin/systemcontrol
+    user root
+    group system root media audio
+    interface vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl default
+    interface vendor.amlogic.hardware.systemcontrol@1.1::ISystemControl default
+
+===== SYSTEM CONTROL PROCESS EXECUTABLE =====
+/vendor/bin/systemcontrol 
+
+===== SYSTEM CONTROL HAL DEBUG =====
+vendor.amlogic.hardware.systemcontrol@1.1::ISystemControl/default does not exist, or no permission to connect.
+
+===== FULL SYSTEM CONTROL LIBRARY DEINTERLACE STRINGS =====
+_ZN7android19SystemControlClient9readSysfsERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEERS7_
+_ZN7android19SystemControlClient10writeSysfsERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEES9_
+_ZN7android19SystemControlClient10writeSysfsERKNSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEPKci
+
+===== VENDOR SYSTEM CONTROL FILES =====
+-????????? ? ?    ?     ?                                      ?                ? screencontrol
+-????????? ? ?    ?     ?                                      ?                ? systemcontrol
+-????????? ? ?    ?    ?  ?                ? android.hardware.audio.service-droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.bluetooth@1.1-service-droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.dumpstate-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.graphics.composer@3.2-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.health@2.1-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.memtrack-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.oemlock@1.0-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.power.aidl-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.thermal-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.tv.hdmi.cec-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.tv.hdmi.connection-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.usb-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.usb.gadget-service.droidlogic
+-????????? ? ?    ?    ?  ?                ? android.hardware.wifi-service.droidlogic
