@@ -1,0 +1,162 @@
+===== SYSTEM CONTROL LIBRARY STRINGS =====
+--- /vendor/lib/libsystemcontrolservice.so ---
+_ZN7android19SystemControlClient16getVideo3DFormatEv
+_ZN7android19SystemControlClient19setVideoScreenColorEi
+_ZN7android19SystemControlClient23setVideoScreenColorByVTEiii
+--- /vendor/lib/vendor.amlogic.hardware.systemcontrol@1.0.so ---
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl22_hidl_getVideo3DFormatEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorENSt3__18functionIFvNS3_6ResultEiEEE
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl25_hidl_setVideoScreenColorEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEi
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl29_hidl_setVideoScreenColorByVTEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEiii
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl16getVideo3DFormatENSt3__18functionIFvNS3_6ResultEiEEE
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl19setVideoScreenColorEi
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl23setVideoScreenColorByVTEiii
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl22_hidl_getVideo3DFormatEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl25_hidl_setVideoScreenColorEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl29_hidl_setVideoScreenColorByVTEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+HIDL::ISystemControl::getVideo3DFormat::server
+HIDL::ISystemControl::setVideoScreenColorByVT::passthrough
+getVideo3DFormat: _hidl_cb not called, but must be called once.
+getVideo3DFormat: _hidl_cb called a second time, but must be called once.
+HIDL::ISystemControl::setVideoScreenColor::passthrough
+HIDL::ISystemControl::getVideo3DFormat::passthrough
+HIDL::ISystemControl::setVideoScreenColor::server
+HIDL::ISystemControl::setVideoScreenColorByVT::server
+HIDL::ISystemControl::setVideoScreenColorByVT::client
+HIDL::ISystemControl::getVideo3DFormat::client
+HIDL::ISystemControl::setVideoScreenColor::client
+--- /vendor/lib/vendor.amlogic.hardware.systemcontrol@1.1.so ---
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_117BpHwSystemControl16getVideo3DFormatENSt3__18functionIFvNS2_4V1_06ResultEiEEE
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl22_hidl_getVideo3DFormatEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorENSt3__18functionIFvNS3_6ResultEiEEE
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_117BpHwSystemControl19setVideoScreenColorEi
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl25_hidl_setVideoScreenColorEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEi
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_117BpHwSystemControl23setVideoScreenColorByVTEiii
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl29_hidl_setVideoScreenColorByVTEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEiii
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl22_hidl_getVideo3DFormatEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl25_hidl_setVideoScreenColorEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+_ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl29_hidl_setVideoScreenColorByVTEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+HIDL::ISystemControl::setVideoScreenColorByVT::passthrough
+HIDL::ISystemControl::setVideoScreenColor::passthrough
+HIDL::ISystemControl::getVideo3DFormat::passthrough
+
+===== SYSTEM CONTROL LIBRARY SYMBOLS =====
+--- /vendor/lib/libsystemcontrolservice.so ---
+   183: 0000d1e9   120 FUNC    GLOBAL DEFAULT   14 _ZN7android19SystemControlClient16getVideo3DFormatEv
+   200: 000118a9    76 FUNC    GLOBAL DEFAULT   14 _ZN7android19SystemControlClient19setVideoScreenColorEi
+   250: 000118f5    84 FUNC    GLOBAL DEFAULT   14 _ZN7android19SystemControlClient23setVideoScreenColorByVTEiii
+--- /vendor/lib/vendor.amlogic.hardware.systemcontrol@1.0.so ---
+   230: 00061a51   532 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl29_hidl_setVideoScreenColorByVTEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEiii
+   265: 00046e91   404 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl22_hidl_getVideo3DFormatEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorENSt3__18functionIFvNS3_6ResultEiEEE
+   369: 0006aed5   288 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl22_hidl_getVideo3DFormatEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   385: 00079db5   308 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl29_hidl_setVideoScreenColorByVTEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   455: 00063a15   136 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl16getVideo3DFormatENSt3__18functionIFvNS3_6ResultEiEEE
+   467: 00065d51    30 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl19setVideoScreenColorEi
+   600: 00061859   504 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl25_hidl_setVideoScreenColorEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEi
+   997: 00079cad   264 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl25_hidl_setVideoScreenColorEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+  1108: 00065d6f    42 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl23setVideoScreenColorByVTEiii
+--- /vendor/lib/vendor.amlogic.hardware.systemcontrol@1.1.so ---
+   104: 00000000     0 FUNC    GLOBAL DEFAULT  UND _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl22_hidl_getVideo3DFormatEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorENSt3__18functionIFvNS3_6ResultEiEEE
+   319: 00000000     0 FUNC    GLOBAL DEFAULT  UND _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl25_hidl_setVideoScreenColorEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEi
+   320: 00000000     0 FUNC    GLOBAL DEFAULT  UND _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BpHwSystemControl29_hidl_setVideoScreenColorByVTEPN7android8hardware10IInterfaceEPNS6_7details16HidlInstrumentorEiii
+   419: 00000000     0 FUNC    GLOBAL DEFAULT  UND _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl22_hidl_getVideo3DFormatEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   634: 00000000     0 FUNC    GLOBAL DEFAULT  UND _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl25_hidl_setVideoScreenColorEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   635: 00000000     0 FUNC    GLOBAL DEFAULT  UND _ZN6vendor7amlogic8hardware13systemcontrol4V1_017BnHwSystemControl29_hidl_setVideoScreenColorByVTEPN7android4hidl4base4V1_08BnHwBaseERKNS5_8hardware6ParcelEPSC_NSt3__18functionIFvRSC_EEE
+   750: 0003b755    48 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_117BpHwSystemControl23setVideoScreenColorByVTEiii
+   920: 00038fed   144 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_117BpHwSystemControl16getVideo3DFormatENSt3__18functionIFvNS2_4V1_06ResultEiEEE
+  1030: 0003b731    36 FUNC    GLOBAL DEFAULT   14 _ZN6vendor7amlogic8hardware13systemcontrol4V1_117BpHwSystemControl19setVideoScreenColorEi
+
+===== VINTF SYSTEM CONTROL DECLARATIONS =====
+/vendor/etc/vintf/manifest.xml-32-    <hal format="hidl">
+/vendor/etc/vintf/manifest.xml-33-        <name>vendor.amlogic.hardware.systemcontrol</name>
+/vendor/etc/vintf/manifest.xml-34-        <transport>hwbinder</transport>
+/vendor/etc/vintf/manifest.xml:35:        <fqname>@1.1::ISystemControl/default</fqname>
+/vendor/etc/vintf/manifest.xml-36-    </hal>
+/vendor/etc/vintf/manifest.xml-37-    <sepolicy>
+/vendor/etc/vintf/manifest.xml-38-        <version>34.0</version>
+
+===== SYSTEM CONTROL RELATED FILES =====
+/vendor/etc/init/systemcontrol.rc
+/vendor/lib/libsystemcontrolservice.so
+/vendor/lib/vendor.amlogic.hardware.systemcontrol@1.0.so
+/vendor/lib/vendor.amlogic.hardware.systemcontrol@1.1.so
+
+===== LSHAL OPTIONS =====
+lshal: List and debug HIDL HALs.
+   (for AIDL HALs, see `dumpsys`)
+
+commands:
+    list         List HIDL HALs.
+    debug        Debug a specified HIDL HAL.
+    help         Print help message.
+    wait         Wait for HIDL HAL to start if it is not already started.
+If no command is specified, `list` is the default.
+
+list:
+    lshal
+    lshal list
+        List all hals with default ordering and columns (`lshal list -Vliepc`)
+    lshal list [-h|--help]
+        -h, --help: Print help message for list (`lshal help list`)
+    lshal [list] [OPTIONS...]
+        -i, --interface: print the instance name column
+        -l, --released: print the 'is released?' column
+            (Y=released, N=unreleased, ?=unknown)
+        -t, --transport: print the transport mode column
+        -r, --arch: print the bitness column
+        -s, --hash: print hash of the interface
+        -p, --pid: print the server PID, or server cmdline if -m is set
+        -a, --address: print the server object address column
+        -c, --clients: print the client PIDs, or client cmdlines if -m is set
+        -e, --threads: print currently used/available threads
+            (note, available threads created lazily)
+        -m, --cmdline: print cmdline instead of PIDs
+        -d[=<arg>], --debug[=<arg>]: Emit debug info from
+            IBase::debug with empty options. Cannot be used with --neat.
+            Writes to specified file if 'arg' is provided, otherwise stdout.
+        -V, --vintf: print VINTF info. This column contains a comma-separated list of:
+                - DM: if the HIDL HAL is in the device manifest
+                - DC: if the HIDL HAL is in the device compatibility matrix
+                - FM: if the HIDL HAL is in the framework manifest
+                - FC: if the HIDL HAL is in the framework compatibility matrix
+                - X: if the HIDL HAL is in none of the above lists
+        -S, --service-status: print service status column. Possible values are:
+                - alive: alive and running hwbinder service;
+                - registered;dead: registered to hwservicemanager but is not responsive;
+                - declared: only declared in VINTF manifest but is not registered to hwservicemanager;
+                - N/A: no information for passthrough HALs.
+        -A, --all: print all columns
+        --init-vintf: form a skeleton HAL manifest to specified file,
+            or stdout if no file specified.
+        --init-vintf-partition=<arg>: Specify the partition of the HAL manifest
+            generated by --init-vintf.
+            Valid values are 'system', 'vendor', and 'odm'. Default is 'vendor'.
+        --sort=<arg>: sort by a column. 'arg' can be (i|interface) or (p|pid).
+        --neat: output is machine parsable (no explanatory text).
+            Cannot be used with --debug.
+        --types=<arg>: comma-separated list of one or more sections.
+            The output is restricted to the selected section(s). Valid options
+            are: (b|binderized), (c|passthrough_clients), (l|passthrough_libs), (v|vintf), (z|lazy), and (a|all).
+            Default is `b,c,l`.
+
+debug:
+    lshal debug [-E] <interface> [options [options [...]]] 
+        Print debug information of a specified interface.
+        -E: excludes debug output if HIDL HAL is actually a subclass.
+        <interface>: Format is `android.hardware.foo@1.0::IFoo/default`.
+            If instance name is missing `default` is used.
+        options: space separated options to IBase::debug.
+
+help:
+    lshal -h
+    lshal --help
+    lshal help
+        Print this help message
+    lshal help list
+        Print help message for list
+    lshal help debug
+        Print help message for debug
+    lshal help help
+        Print help message for help
+    lshal help wait
+        Print help message for wait
+
+wait:
