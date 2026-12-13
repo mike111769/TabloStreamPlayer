@@ -217,6 +217,7 @@ struct HardwareMpeg2Decoder {
     uint64_t rendered = 0;
     std::string codecName;
     std::string failureReason;
+    std::chrono::steady_clock::time_point started{};
 };
 
 static void stopHardwareDecoder(HardwareMpeg2Decoder *hw) {
@@ -244,9 +245,8 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
             progress = true;
         } else if (status == AMEDIACODEC_INFO_OUTPUT_FORMAT_CHANGED) {
             AMediaFormat *out = AMediaCodec_getOutputFormat(hw->codec);
-            char *description = out ? AMediaFormat_toString(out) : nullptr;
+            const char *description = out ? AMediaFormat_toString(out) : nullptr;
             writeDebug(description ? description : "HARDWARE OUTPUT FORMAT CHANGED");
-            free(description);
             if (out) AMediaFormat_delete(out);
             progress = true;
         } else if (status == AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED) {
@@ -302,6 +302,7 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
     }
     hw->active = true;
     hw->submitted = hw->rendered = 0;
+    hw->started = std::chrono::steady_clock::now();
     char msg[256];
     snprintf(msg, sizeof(msg), "HARDWARE DECODER ACTIVE: %s %dx%d",
         hw->codecName.c_str(), width, height);
@@ -748,6 +749,18 @@ static std::string nativePlayback(
                     useHardwareDecoder = false;
                 }
                 if (useHardwareDecoder) {
+                    const auto hardwareElapsed = std::chrono::steady_clock::now() - hardwareDecoder.started;
+                    if (hardwareOnly && hardwareDecoder.rendered == 0 &&
+                        hardwareDecoder.submitted >= 30 &&
+                        hardwareElapsed >= std::chrono::seconds(8)) {
+                        report = "HARDWARE MPEG-2 TIMEOUT: no output frames after " +
+                            std::to_string(hardwareDecoder.submitted) +
+                            " input packets (" +
+                            std::to_string(std::chrono::duration_cast<std::chrono::seconds>(hardwareElapsed).count()) +
+                            " seconds).";
+                        writeDebug(report.c_str());
+                        break;
+                    }
                     static auto lastHardwareReport = std::chrono::steady_clock::time_point{};
                     auto now = std::chrono::steady_clock::now();
                     if (lastHardwareReport.time_since_epoch().count() == 0 ||
