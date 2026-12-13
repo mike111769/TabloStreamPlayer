@@ -321,7 +321,9 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         "pts_delta_ms(avg/min/max)=%.2f/%.2f/%.2f "
                         "release_call_delta_ms(avg/min/max)=%.2f/%.2f/%.2f "
                         "late=%llu very_late_gt20ms=%llu pts_gaps_gt100ms=%llu "
-                        "pts_backward=%llu reanchors=%llu missing_pts=%llu",
+                        "pts_backward=%llu reanchors=%llu missing_pts=%llu "
+                        "input_pts_delta_ms(avg/min/max)=%.2f/%.2f/%.2f "
+                        "input_backward=%llu input_gaps_gt100ms=%llu",
                         hw->channelLabel.c_str(),
                         static_cast<unsigned long long>(hw->scheduled),
                         hw->outputPtsSamples ? hw->outputPtsSumUs / 1000.0 / hw->outputPtsSamples : 0.0,
@@ -335,7 +337,12 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         static_cast<unsigned long long>(hw->outputPtsGaps),
                         static_cast<unsigned long long>(hw->outputPtsBackward),
                         static_cast<unsigned long long>(hw->reanchors),
-                        static_cast<unsigned long long>(hw->missingPts));
+                        static_cast<unsigned long long>(hw->missingPts),
+                        hw->inputPtsSamples ? hw->inputPtsSumUs / 1000.0 / hw->inputPtsSamples : 0.0,
+                        hw->inputPtsSamples ? hw->inputPtsMinUs / 1000.0 : 0.0,
+                        hw->inputPtsSamples ? hw->inputPtsMaxUs / 1000.0 : 0.0,
+                        static_cast<unsigned long long>(hw->inputPtsBackward),
+                        static_cast<unsigned long long>(hw->inputPtsGaps));
                     writeDebug(msg);
                     hw->lastSummaryNs = nowNs;
                 }
@@ -444,6 +451,20 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
     memcpy(input, packet->data, static_cast<size_t>(packet->size));
     int64_t stamp = packet->pts != AV_NOPTS_VALUE ? packet->pts : packet->dts;
     int64_t ptsUs = stamp != AV_NOPTS_VALUE ? av_rescale_q(stamp, timeBase, AVRational{1, 1000000}) : static_cast<int64_t>(hw->submitted) * 33333;
+    if (hw->lastInputPtsUs != AV_NOPTS_VALUE) {
+        const int64_t inputDeltaUs = ptsUs - hw->lastInputPtsUs;
+        hw->inputPtsSamples++;
+        hw->inputPtsSumUs += inputDeltaUs;
+        if (hw->inputPtsSamples == 1) {
+            hw->inputPtsMinUs = hw->inputPtsMaxUs = inputDeltaUs;
+        } else {
+            hw->inputPtsMinUs = std::min(hw->inputPtsMinUs, inputDeltaUs);
+            hw->inputPtsMaxUs = std::max(hw->inputPtsMaxUs, inputDeltaUs);
+        }
+        if (inputDeltaUs < 0) hw->inputPtsBackward++;
+        if (inputDeltaUs > 100000) hw->inputPtsGaps++;
+    }
+    hw->lastInputPtsUs = ptsUs;
     media_status_t queued = AMediaCodec_queueInputBuffer(hw->codec, static_cast<size_t>(inputIndex), 0, static_cast<size_t>(packet->size), ptsUs, 0);
     if (queued != AMEDIA_OK) {
         hw->failureReason = "queueInputBuffer failed: " + std::to_string(queued);
