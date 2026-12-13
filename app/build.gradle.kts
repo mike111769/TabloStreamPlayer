@@ -6,7 +6,7 @@ android {
     namespace = "com.tablostream.player"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.tablostream.player"
+        applicationId = "com.tablostream.player.alpha"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
@@ -40,7 +40,7 @@ android {
     }
 }
 dependencies {
-    implementation(files("libs/ffmpeg-kit.aar"))
+    implementation(files("libs/ffmpeg-kit-yadif-alpha.aar"))
     implementation("com.arthenica:smart-exception-java:0.2.1")
     implementation("androidx.media3:media3-exoplayer:1.7.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.7.1")

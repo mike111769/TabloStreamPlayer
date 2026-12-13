@@ -1,0 +1,620 @@
+#include <jni.h>
+#include <android/log.h>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <chrono>
+#include <cerrno>
+#include <atomic>
+
+#include <android/native_window.h>
+#include <android/native_window_jni.h>
+
+extern "C" {
+#include "libavcodec/avcodec.h"
+#include "libavformat/avformat.h"
+#include "libavfilter/avfilter.h"
+#include "libavfilter/buffersrc.h"
+#include "libavfilter/buffersink.h"
+#include "libavutil/avutil.h"
+#include "libavutil/error.h"
+#include "libavutil/dict.h"
+#include "libavutil/mathematics.h"
+#include "libswscale/swscale.h"
+}
+
+static std::atomic<bool> stopRequested(false);
+
+struct TimeoutState {
+    std::chrono::steady_clock::time_point deadline;
+};
+
+static int interruptCallback(void *opaque) {
+    auto *state = static_cast<TimeoutState *>(opaque);
+    return stopRequested.load() ||
+        std::chrono::steady_clock::now() >= state->deadline;
+}
+
+static bool renderFrame(
+    ANativeWindow *window,
+    AVFrame *frame,
+    SwsContext **scaleContext
+) {
+    if (!window || !frame) return false;
+
+    ANativeWindow_setBuffersGeometry(
+        window, frame->width, frame->height, WINDOW_FORMAT_RGBA_8888);
+
+    ANativeWindow_Buffer buffer;
+    if (ANativeWindow_lock(window, &buffer, nullptr) != 0) return false;
+
+    *scaleContext = sws_getCachedContext(
+        *scaleContext,
+        frame->width, frame->height,
+        static_cast<AVPixelFormat>(frame->format),
+        frame->width, frame->height,
+        AV_PIX_FMT_RGBA,
+        SWS_BILINEAR,
+        nullptr, nullptr, nullptr
+    );
+
+    if (!*scaleContext) {
+        ANativeWindow_unlockAndPost(window);
+        return false;
+    }
+
+    uint8_t *dest[4] = {
+        static_cast<uint8_t *>(buffer.bits), nullptr, nullptr, nullptr
+    };
+    int lines[4] = { buffer.stride * 4, 0, 0, 0 };
+
+    sws_scale(
+        *scaleContext,
+        frame->data,
+        frame->linesize,
+        0,
+        frame->height,
+        dest,
+        lines
+    );
+
+    ANativeWindow_unlockAndPost(window);
+    return true;
+}
+
+static void drainFilter(
+    AVFilterContext *sink,
+    ANativeWindow *window,
+    SwsContext **scaleContext,
+    AVFrame *filtered
+) {
+    while (av_buffersink_get_frame(sink, filtered) >= 0) {
+        renderFrame(window, filtered, scaleContext);
+        av_frame_unref(filtered);
+        if (stopRequested.load()) break;
+    }
+}
+
+static void drainDecoder(
+    AVCodecContext *decoder,
+    AVFilterContext *source,
+    AVFilterContext *sink,
+    ANativeWindow *window,
+    SwsContext **scaleContext,
+    AVFrame *decoded,
+    AVFrame *filtered
+) {
+    while (avcodec_receive_frame(decoder, decoded) >= 0) {
+        if (av_buffersrc_add_frame_flags(
+                source, decoded, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0) {
+            drainFilter(sink, window, scaleContext, filtered);
+        }
+        av_frame_unref(decoded);
+        if (stopRequested.load()) break;
+    }
+}
+
+static void writeDebug(const char *message) {
+    FILE *file = fopen(
+        "/data/user/0/com.tablostream.player.alpha/files/diagnostics/native-debug.txt",
+        "a"
+    );
+    if (file) {
+        fprintf(file, "%s\n", message);
+        fflush(file);
+        fclose(file);
+    }
+}
+
+static std::string nativePlayback(
+    const std::string &url,
+    ANativeWindow *window
+) {
+    AVFormatContext *format = nullptr;
+    AVCodecContext *decoder = nullptr;
+    AVPacket *packet = nullptr;
+    AVFrame *decoded = nullptr;
+    AVFrame *filtered = nullptr;
+    AVFilterGraph *graph = nullptr;
+    AVFilterContext *source = nullptr;
+    AVFilterContext *deinterlace = nullptr;
+    AVFilterContext *sink = nullptr;
+    SwsContext *scale = nullptr;
+    std::string report = "Native playback stopped.";
+
+    writeDebug("nativePlayback: entered");
+    stopRequested.store(false);
+
+    TimeoutState timeout {
+        std::chrono::steady_clock::now() + std::chrono::hours(24)
+    };
+
+    format = avformat_alloc_context();
+    if (!format) {
+        report = "Could not allocate FFmpeg format context.";
+        goto cleanup;
+    }
+
+    format->interrupt_callback.callback = interruptCallback;
+    format->interrupt_callback.opaque = &timeout;
+
+    {
+        AVDictionary *options = nullptr;
+        av_dict_set(&options, "rw_timeout", "20000000", 0);
+        int r = avformat_open_input(&format, url.c_str(), nullptr, &options);
+        av_dict_free(&options);
+        if (r < 0) {
+            char error[AV_ERROR_MAX_STRING_SIZE] = {};
+            av_strerror(r, error, sizeof(error));
+            report = std::string("Could not open Tablo stream: ") + error;
+            goto cleanup;
+        }
+    }
+
+    if (avformat_find_stream_info(format, nullptr) < 0) {
+        report = "Could not read Tablo stream information.";
+        goto cleanup;
+    }
+
+    __android_log_print(
+        ANDROID_LOG_INFO, "TabloFFmpeg",
+        "STREAM INVENTORY: %u streams", format->nb_streams
+    );
+
+    for (unsigned int i = 0; i < format->nb_streams; ++i) {
+        AVStream *item = format->streams[i];
+        AVCodecParameters *par = item->codecpar;
+        const AVCodec *available = avcodec_find_decoder(par->codec_id);
+        const char *type = av_get_media_type_string(par->codec_type);
+
+        __android_log_print(
+            ANDROID_LOG_INFO, "TabloFFmpeg",
+            "STREAM[%u]: type=%s codec=%s id=%d decoder=%s "
+            "sample_rate=%d channels=%d bitrate=%lld time_base=%d/%d",
+            i,
+            type ? type : "unknown",
+            avcodec_get_name(par->codec_id),
+            par->codec_id,
+            available ? available->name : "UNAVAILABLE",
+            par->sample_rate,
+            par->ch_layout.nb_channels,
+            static_cast<long long>(par->bit_rate),
+            item->time_base.num,
+            item->time_base.den
+        );
+
+        char streamInfo[512];
+        snprintf(
+            streamInfo, sizeof(streamInfo),
+            "STREAM[%u]: type=%s codec=%s id=%d decoder=%s "
+            "sample_rate=%d channels=%d bitrate=%lld time_base=%d/%d",
+            i,
+            type ? type : "unknown",
+            avcodec_get_name(par->codec_id),
+            par->codec_id,
+            available ? available->name : "UNAVAILABLE",
+            par->sample_rate,
+            par->ch_layout.nb_channels,
+            static_cast<long long>(par->bit_rate),
+            item->time_base.num,
+            item->time_base.den
+        );
+        writeDebug(streamInfo);
+    }
+
+    {
+        int index = av_find_best_stream(
+            format, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+        if (index < 0) {
+            report = "No video stream was found.";
+            goto cleanup;
+        }
+
+        AVStream *stream = format->streams[index];
+        const AVCodec *codec =
+            avcodec_find_decoder(stream->codecpar->codec_id);
+
+        if (!codec) {
+            report = "The video decoder is unavailable.";
+            goto cleanup;
+        }
+
+        decoder = avcodec_alloc_context3(codec);
+        if (!decoder ||
+            avcodec_parameters_to_context(decoder, stream->codecpar) < 0) {
+            report = "Could not initialize the video decoder.";
+            goto cleanup;
+        }
+
+        // Request four-way MPEG-2 slice threading.
+        decoder->thread_count = 4;
+        decoder->thread_type = FF_THREAD_SLICE;
+
+        if (avcodec_open2(decoder, codec, nullptr) < 0) {
+            report = "Could not initialize the video decoder.";
+            goto cleanup;
+        }
+
+        __android_log_print(
+            ANDROID_LOG_INFO, "TabloFFmpeg",
+            "DECODER: name=%s codec_id=%d threads=%d thread_type=0x%x active_type=0x%x",
+            codec->name, decoder->codec_id, decoder->thread_count,
+            decoder->thread_type, decoder->active_thread_type
+        );
+        char decoderInfo[256];
+        snprintf(decoderInfo, sizeof(decoderInfo),
+            "DECODER: name=%s id=%d threads=%d thread_type=0x%x active_type=0x%x capabilities=0x%x",
+            codec->name, decoder->codec_id, decoder->thread_count,
+            decoder->thread_type, decoder->active_thread_type,
+            codec->capabilities);
+        writeDebug(decoderInfo);
+
+        graph = avfilter_graph_alloc();
+        if (!graph) {
+            report = "Could not allocate the deinterlacing filter.";
+            goto cleanup;
+        }
+
+        AVRational fps = av_guess_frame_rate(format, stream, nullptr);
+        AVRational sar = stream->sample_aspect_ratio.num
+            ? stream->sample_aspect_ratio : AVRational{1, 1};
+
+        char args[512];
+        std::snprintf(
+            args, sizeof(args),
+            "video_size=%dx%d:pix_fmt=%d:time_base=%d/%d:"
+            "pixel_aspect=%d/%d:frame_rate=%d/%d",
+            decoder->width, decoder->height, decoder->pix_fmt,
+            stream->time_base.num, stream->time_base.den,
+            sar.num, sar.den,
+            fps.num ? fps.num : 30000, fps.den ? fps.den : 1001
+        );
+
+        if (avfilter_graph_create_filter(
+                &source, avfilter_get_by_name("buffer"),
+                "input", args, nullptr, graph) < 0 ||
+            avfilter_graph_create_filter(
+                &deinterlace, avfilter_get_by_name("yadif"),
+                "yadif", "mode=send_frame:parity=auto:deint=interlaced",
+                nullptr, graph) < 0 ||
+            avfilter_graph_create_filter(
+                &sink, avfilter_get_by_name("buffersink"),
+                "output", nullptr, nullptr, graph) < 0) {
+            report = "Could not create the BWDIF video filter.";
+            goto cleanup;
+        }
+
+        if (avfilter_link(source, 0, deinterlace, 0) < 0 ||
+            avfilter_link(deinterlace, 0, sink, 0) < 0 ||
+            avfilter_graph_config(graph, nullptr) < 0) {
+            report = "Could not configure BWDIF deinterlacing.";
+            goto cleanup;
+        }
+
+        __android_log_print(
+            ANDROID_LOG_INFO, "TabloFFmpeg",
+            "FILTER GRAPH: threads=%d thread_type=0x%x",
+            graph->nb_threads, graph->thread_type
+        );
+        char filterInfo[160];
+        snprintf(filterInfo, sizeof(filterInfo),
+            "FILTER GRAPH: threads=%d thread_type=0x%x",
+            graph->nb_threads, graph->thread_type);
+        writeDebug(filterInfo);
+
+        packet = av_packet_alloc();
+        decoded = av_frame_alloc();
+        filtered = av_frame_alloc();
+
+        if (!packet || !decoded || !filtered) {
+            report = "Could not allocate video frame buffers.";
+            goto cleanup;
+        }
+
+        report = std::string("Playing native FFmpeg video: ") +
+            avcodec_get_name(codec->id) + " " +
+            std::to_string(decoder->width) + "x" +
+            std::to_string(decoder->height);
+
+        while (!stopRequested.load()) {
+            int r = av_read_frame(format, packet);
+            if (r < 0) break;
+
+            if (packet->stream_index == index) {
+                r = avcodec_send_packet(decoder, packet);
+                if (r >= 0) {
+                    drainDecoder(
+                        decoder, source, sink, window, &scale,
+                        decoded, filtered);
+                }
+            }
+            av_packet_unref(packet);
+        }
+    }
+
+cleanup:
+    stopRequested.store(false);
+    if (scale) sws_freeContext(scale);
+    av_packet_free(&packet);
+    av_frame_free(&decoded);
+    av_frame_free(&filtered);
+    avcodec_free_context(&decoder);
+    if (graph) avfilter_graph_free(&graph);
+    avformat_close_input(&format);
+    return report;
+}
+
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_com_tablostream_player_NativeFfmpeg_versionReport(
+        JNIEnv *env, jobject) {
+
+    char report[1024];
+
+    std::snprintf(report, sizeof(report),
+        "Native FFmpeg JNI loaded successfully\n\n"
+        "Architecture: ARMv7 NEON\n"
+        "avcodec:  %d\n"
+        "avformat: %d\n"
+        "avfilter: %d\n"
+        "avutil:   %d\n"
+        "swscale:  %d\n\n"
+        "MPEG-2 decoder: %s\n"
+        "BWDIF filter:   %s\n"
+        "YADIF filter:   %s",
+        AV_VERSION_MAJOR(avcodec_version()),
+        AV_VERSION_MAJOR(avformat_version()),
+        AV_VERSION_MAJOR(avfilter_version()),
+        AV_VERSION_MAJOR(avutil_version()),
+        AV_VERSION_MAJOR(swscale_version()),
+        avcodec_find_decoder(AV_CODEC_ID_MPEG2VIDEO) ? "available" : "NOT FOUND",
+        avfilter_get_by_name("bwdif") ? "available" : "NOT FOUND",
+        avfilter_get_by_name("yadif") ? "available" : "NOT FOUND"
+    );
+
+    return env->NewStringUTF(report);
+}
+
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_com_tablostream_player_NativeFfmpeg_decodeTest(
+        JNIEnv *env, jobject, jstring playlistUrl, jint maxFrames) {
+
+    const char *urlChars = env->GetStringUTFChars(playlistUrl, nullptr);
+    if (!urlChars) return env->NewStringUTF("Could not read playlist URL.");
+
+    std::string url(urlChars);
+    env->ReleaseStringUTFChars(playlistUrl, urlChars);
+
+    AVFormatContext *format = nullptr;
+    AVCodecContext *decoderContext = nullptr;
+    AVPacket *packet = nullptr;
+    AVFrame *frame = nullptr;
+    AVDictionary *options = nullptr;
+
+    int videoIndex = -1;
+    int decodedFrames = 0;
+    int result = 0;
+    int lastError = 0;
+    char report[2048] = {};
+    char errorText[AV_ERROR_MAX_STRING_SIZE] = {};
+
+    TimeoutState timeout {
+        std::chrono::steady_clock::now() + std::chrono::seconds(25)
+    };
+
+    avformat_network_init();
+
+    format = avformat_alloc_context();
+    if (!format) {
+        std::snprintf(report, sizeof(report), "FFmpeg could not allocate a format context.");
+        goto cleanup;
+    }
+
+    format->interrupt_callback.callback = interruptCallback;
+    format->interrupt_callback.opaque = &timeout;
+
+    av_dict_set(&options, "rw_timeout", "20000000", 0);
+
+    result = avformat_open_input(&format, url.c_str(), nullptr, &options);
+    av_dict_free(&options);
+
+    if (result < 0) {
+        av_strerror(result, errorText, sizeof(errorText));
+        std::snprintf(report, sizeof(report),
+            "NATIVE STREAM TEST FAILED\n\n"
+            "FFmpeg could not open the Tablo playlist.\n"
+            "Error: %s (%d)", errorText, result);
+        goto cleanup;
+    }
+
+    result = avformat_find_stream_info(format, nullptr);
+    if (result < 0) {
+        av_strerror(result, errorText, sizeof(errorText));
+        std::snprintf(report, sizeof(report),
+            "STREAM OPENED, BUT STREAM INFO FAILED\n\nError: %s", errorText);
+        goto cleanup;
+    }
+
+    videoIndex = av_find_best_stream(
+        format, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
+
+    if (videoIndex < 0) {
+        std::snprintf(report, sizeof(report),
+            "Playlist opened, but FFmpeg found no video stream.");
+        goto cleanup;
+    }
+
+    {
+        AVStream *stream = format->streams[videoIndex];
+        const AVCodec *codec = avcodec_find_decoder(stream->codecpar->codec_id);
+
+        if (!codec) {
+            std::snprintf(report, sizeof(report),
+                "Video stream found, but its decoder is unavailable.");
+            goto cleanup;
+        }
+
+        decoderContext = avcodec_alloc_context3(codec);
+        if (!decoderContext) {
+            std::snprintf(report, sizeof(report),
+                "Could not allocate MPEG-2 decoder context.");
+            goto cleanup;
+        }
+
+        result = avcodec_parameters_to_context(
+            decoderContext, stream->codecpar);
+
+        if (result < 0 || avcodec_open2(decoderContext, codec, nullptr) < 0) {
+            std::snprintf(report, sizeof(report),
+                "Video decoder was found but could not be opened.");
+            goto cleanup;
+        }
+
+        packet = av_packet_alloc();
+        frame = av_frame_alloc();
+
+        if (!packet || !frame) {
+            std::snprintf(report, sizeof(report),
+                "Could not allocate video packet/frame buffers.");
+            goto cleanup;
+        }
+
+        const int frameLimit = maxFrames > 0 ? maxFrames : 12;
+
+        while (decodedFrames < frameLimit &&
+               std::chrono::steady_clock::now() < timeout.deadline) {
+
+            result = av_read_frame(format, packet);
+            if (result < 0) {
+                lastError = result;
+                break;
+            }
+
+            if (packet->stream_index == videoIndex) {
+                result = avcodec_send_packet(decoderContext, packet);
+
+                if (result >= 0) {
+                    while (decodedFrames < frameLimit) {
+                        result = avcodec_receive_frame(decoderContext, frame);
+
+                        if (result == AVERROR(EAGAIN) || result == AVERROR_EOF)
+                            break;
+
+                        if (result < 0) {
+                            lastError = result;
+                            break;
+                        }
+
+                        decodedFrames++;
+                        av_frame_unref(frame);
+                    }
+                } else if (result != AVERROR(EAGAIN)) {
+                    lastError = result;
+                }
+            }
+
+            av_packet_unref(packet);
+
+            if (lastError < 0) break;
+        }
+
+        AVRational fps = av_guess_frame_rate(format, stream, nullptr);
+        const char *codecName = avcodec_get_name(stream->codecpar->codec_id);
+
+        if (decodedFrames > 0) {
+            std::snprintf(report, sizeof(report),
+                "NATIVE FFMPEG DECODE SUCCESS!\n\n"
+                "Stream opened: YES\n"
+                "Video codec: %s\n"
+                "Resolution: %d x %d\n"
+                "Frame rate: %.3f fps\n"
+                "Decoded frames: %d\n"
+                "Field order: %d\n\n"
+                "FFmpeg successfully decoded real Tablo video frames.\n"
+                "Next: native deinterlacing and Android display.",
+                codecName,
+                stream->codecpar->width,
+                stream->codecpar->height,
+                fps.den ? av_q2d(fps) : 0.0,
+                decodedFrames,
+                stream->codecpar->field_order);
+        } else {
+            if (lastError < 0)
+                av_strerror(lastError, errorText, sizeof(errorText));
+
+            std::snprintf(report, sizeof(report),
+                "STREAM OPENED, BUT NO VIDEO FRAMES DECODED\n\n"
+                "Video codec: %s\n"
+                "Resolution: %d x %d\n"
+                "Error: %s\n"
+                "We need to investigate the stream/decode path.",
+                codecName,
+                stream->codecpar->width,
+                stream->codecpar->height,
+                lastError < 0 ? errorText : "No frames received before timeout/end.");
+        }
+    }
+
+cleanup:
+    av_dict_free(&options);
+    av_packet_free(&packet);
+    av_frame_free(&frame);
+    avcodec_free_context(&decoderContext);
+    avformat_close_input(&format);
+
+    return env->NewStringUTF(report);
+}
+
+
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_com_tablostream_player_NativeFfmpeg_play(
+    JNIEnv *env, jobject, jstring playlistUrl, jobject surface
+) {
+    __android_log_print(
+        ANDROID_LOG_INFO, "TabloFFmpeg",
+        "JNI PLAY: native playback function entered"
+    );
+
+    const char *chars = env->GetStringUTFChars(playlistUrl, nullptr);
+    if (!chars) return env->NewStringUTF("Could not read playlist URL.");
+
+    std::string url(chars);
+    env->ReleaseStringUTFChars(playlistUrl, chars);
+
+    ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
+    if (!window) return env->NewStringUTF("Could not access Android video surface.");
+
+    std::string result = nativePlayback(url, window);
+    ANativeWindow_release(window);
+    return env->NewStringUTF(result.c_str());
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_tablostream_player_NativeFfmpeg_stopPlayback(
+    JNIEnv *, jobject
+) {
+    stopRequested.store(true);
+}

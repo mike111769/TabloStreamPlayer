@@ -6,6 +6,8 @@
 #include <chrono>
 #include <cerrno>
 #include <atomic>
+#include <vector>
+#include <cstdint>
 
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -20,10 +22,34 @@ extern "C" {
 #include "libavutil/error.h"
 #include "libavutil/dict.h"
 #include "libavutil/mathematics.h"
+#include "libavutil/channel_layout.h"
+#include "libavutil/samplefmt.h"
 #include "libswscale/swscale.h"
+#include "libswresample/swresample.h"
 }
 
 static std::atomic<bool> stopRequested(false);
+
+struct PlaybackMetrics {
+    std::chrono::steady_clock::time_point started{};
+    std::chrono::steady_clock::time_point lastReport{};
+    std::chrono::steady_clock::time_point lastRender{};
+    int64_t lastPts = AV_NOPTS_VALUE;
+    AVRational lastTimeBase{0, 1};
+    uint64_t rendered = 0;
+    uint64_t decoded = 0;
+    double renderMs = 0;
+    double lockMs = 0;
+    double convertMs = 0;
+    double postMs = 0;
+    double decodeDrainMs = 0;
+    double lastWallDeltaMs = 0;
+    double lastPtsDeltaMs = 0;
+    double audioHeadMs = 0;
+};
+
+static PlaybackMetrics playbackMetrics;
+static void writeDebug(const char *message);
 
 struct TimeoutState {
     std::chrono::steady_clock::time_point deadline;
@@ -46,7 +72,10 @@ static bool renderFrame(
         window, frame->width, frame->height, WINDOW_FORMAT_RGBA_8888);
 
     ANativeWindow_Buffer buffer;
+
+    auto lockStart = std::chrono::steady_clock::now();
     if (ANativeWindow_lock(window, &buffer, nullptr) != 0) return false;
+    auto lockEnd = std::chrono::steady_clock::now();
 
     *scaleContext = sws_getCachedContext(
         *scaleContext,
@@ -68,6 +97,7 @@ static bool renderFrame(
     };
     int lines[4] = { buffer.stride * 4, 0, 0, 0 };
 
+    auto convertStart = std::chrono::steady_clock::now();
     sws_scale(
         *scaleContext,
         frame->data,
@@ -77,8 +107,24 @@ static bool renderFrame(
         dest,
         lines
     );
+    auto convertEnd = std::chrono::steady_clock::now();
 
     ANativeWindow_unlockAndPost(window);
+    auto postEnd = std::chrono::steady_clock::now();
+
+    playbackMetrics.lockMs +=
+        std::chrono::duration<double, std::milli>(
+            lockEnd - lockStart).count();
+    playbackMetrics.convertMs +=
+        std::chrono::duration<double, std::milli>(
+            convertEnd - convertStart).count();
+    playbackMetrics.postMs +=
+        std::chrono::duration<double, std::milli>(
+            postEnd - convertEnd).count();
+    playbackMetrics.renderMs +=
+        std::chrono::duration<double, std::milli>(
+            postEnd - lockStart).count();
+
     return true;
 }
 
@@ -89,7 +135,74 @@ static void drainFilter(
     AVFrame *filtered
 ) {
     while (av_buffersink_get_frame(sink, filtered) >= 0) {
-        renderFrame(window, filtered, scaleContext);
+        auto now = std::chrono::steady_clock::now();
+        AVRational timeBase = av_buffersink_get_time_base(sink);
+
+        if (playbackMetrics.lastRender.time_since_epoch().count() != 0) {
+            playbackMetrics.lastWallDeltaMs =
+                std::chrono::duration<double, std::milli>(
+                    now - playbackMetrics.lastRender).count();
+        }
+
+        if (filtered->pts != AV_NOPTS_VALUE &&
+            playbackMetrics.lastPts != AV_NOPTS_VALUE &&
+            timeBase.num > 0 && timeBase.den > 0) {
+            int64_t delta = filtered->pts - playbackMetrics.lastPts;
+            playbackMetrics.lastPtsDeltaMs =
+                delta * av_q2d(timeBase) * 1000.0;
+        }
+
+        if (renderFrame(window, filtered, scaleContext)) {
+            playbackMetrics.rendered++;
+            playbackMetrics.lastRender =
+                std::chrono::steady_clock::now();
+        }
+
+        if (filtered->pts != AV_NOPTS_VALUE) {
+            playbackMetrics.lastPts = filtered->pts;
+            playbackMetrics.lastTimeBase = timeBase;
+        }
+
+        auto reportNow = std::chrono::steady_clock::now();
+        if (reportNow - playbackMetrics.lastReport >=
+            std::chrono::seconds(2)) {
+            double elapsed = std::chrono::duration<double>(
+                reportNow - playbackMetrics.started).count();
+            double interval = std::chrono::duration<double>(
+                reportNow - playbackMetrics.lastReport).count();
+
+            char info[512];
+            snprintf(info, sizeof(info),
+                "PLAYBACK METRICS: frames=%llu fps=%.2f "
+                "decode_drain_avg=%.2fms render_avg=%.2fms "
+                "lock_avg=%.2fms convert_avg=%.2fms post_avg=%.2fms "
+                "wall_delta=%.2fms pts_delta=%.2fms audio_head=%.1fms",
+                static_cast<unsigned long long>(
+                    playbackMetrics.rendered),
+                elapsed > 0 ? playbackMetrics.rendered / elapsed : 0,
+                playbackMetrics.decoded
+                    ? playbackMetrics.decodeDrainMs /
+                        playbackMetrics.decoded : 0,
+                playbackMetrics.rendered
+                    ? playbackMetrics.renderMs /
+                        playbackMetrics.rendered : 0,
+                playbackMetrics.rendered
+                    ? playbackMetrics.lockMs /
+                        playbackMetrics.rendered : 0,
+                playbackMetrics.rendered
+                    ? playbackMetrics.convertMs /
+                        playbackMetrics.rendered : 0,
+                playbackMetrics.rendered
+                    ? playbackMetrics.postMs /
+                        playbackMetrics.rendered : 0,
+                playbackMetrics.lastWallDeltaMs,
+                playbackMetrics.lastPtsDeltaMs,
+                playbackMetrics.audioHeadMs
+            );
+            writeDebug(info);
+            playbackMetrics.lastReport = reportNow;
+        }
+
         av_frame_unref(filtered);
         if (stopRequested.load()) break;
     }
@@ -105,10 +218,18 @@ static void drainDecoder(
     AVFrame *filtered
 ) {
     while (avcodec_receive_frame(decoder, decoded) >= 0) {
+        auto drainStart = std::chrono::steady_clock::now();
+        playbackMetrics.decoded++;
+
         if (av_buffersrc_add_frame_flags(
                 source, decoded, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0) {
             drainFilter(sink, window, scaleContext, filtered);
         }
+
+        playbackMetrics.decodeDrainMs +=
+            std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - drainStart).count();
+
         av_frame_unref(decoded);
         if (stopRequested.load()) break;
     }
@@ -116,7 +237,7 @@ static void drainDecoder(
 
 static void writeDebug(const char *message) {
     FILE *file = fopen(
-        "/data/user/0/com.tablostream.player/files/native-debug.txt",
+        "/data/user/0/com.tablostream.player.alpha/files/diagnostics/native-debug.txt",
         "a"
     );
     if (file) {
@@ -128,7 +249,8 @@ static void writeDebug(const char *message) {
 
 static std::string nativePlayback(
     const std::string &url,
-    ANativeWindow *window
+    ANativeWindow *window,
+    JNIEnv *env
 ) {
     AVFormatContext *format = nullptr;
     AVCodecContext *decoder = nullptr;
@@ -140,9 +262,24 @@ static std::string nativePlayback(
     AVFilterContext *deinterlace = nullptr;
     AVFilterContext *sink = nullptr;
     SwsContext *scale = nullptr;
+    AVCodecContext *audioDecoder = nullptr;
+    AVFrame *audioFrame = nullptr;
+    SwrContext *audioResampler = nullptr;
+    int audioIndex = -1;
+    bool audioFrameLogged = false;
+    bool audioOutputReady = false;
+    jclass audioOutputClass = nullptr;
+    jmethodID audioCreateMethod = nullptr;
+    jmethodID audioPlayMethod = nullptr;
+    jmethodID audioWriteMethod = nullptr;
+    jmethodID audioReleaseMethod = nullptr;
+    jmethodID audioHeadMethod = nullptr;
     std::string report = "Native playback stopped.";
 
-    writeDebug("nativePlayback: entered");
+    playbackMetrics = PlaybackMetrics{};
+    playbackMetrics.started = std::chrono::steady_clock::now();
+    playbackMetrics.lastReport = playbackMetrics.started;
+    writeDebug("nativePlayback: entered - timing instrumentation enabled");
     stopRequested.store(false);
 
     TimeoutState timeout {
@@ -174,6 +311,121 @@ static std::string nativePlayback(
     if (avformat_find_stream_info(format, nullptr) < 0) {
         report = "Could not read Tablo stream information.";
         goto cleanup;
+    }
+
+    __android_log_print(
+        ANDROID_LOG_INFO, "TabloFFmpeg",
+        "STREAM INVENTORY: %u streams", format->nb_streams
+    );
+
+    for (unsigned int i = 0; i < format->nb_streams; ++i) {
+        AVStream *item = format->streams[i];
+        AVCodecParameters *par = item->codecpar;
+        const AVCodec *available = avcodec_find_decoder(par->codec_id);
+        const char *type = av_get_media_type_string(par->codec_type);
+
+        __android_log_print(
+            ANDROID_LOG_INFO, "TabloFFmpeg",
+            "STREAM[%u]: type=%s codec=%s id=%d decoder=%s "
+            "sample_rate=%d channels=%d bitrate=%lld time_base=%d/%d",
+            i,
+            type ? type : "unknown",
+            avcodec_get_name(par->codec_id),
+            par->codec_id,
+            available ? available->name : "UNAVAILABLE",
+            par->sample_rate,
+            par->ch_layout.nb_channels,
+            static_cast<long long>(par->bit_rate),
+            item->time_base.num,
+            item->time_base.den
+        );
+
+        char streamInfo[512];
+        snprintf(
+            streamInfo, sizeof(streamInfo),
+            "STREAM[%u]: type=%s codec=%s id=%d decoder=%s "
+            "sample_rate=%d channels=%d bitrate=%lld time_base=%d/%d",
+            i,
+            type ? type : "unknown",
+            avcodec_get_name(par->codec_id),
+            par->codec_id,
+            available ? available->name : "UNAVAILABLE",
+            par->sample_rate,
+            par->ch_layout.nb_channels,
+            static_cast<long long>(par->bit_rate),
+            item->time_base.num,
+            item->time_base.den
+        );
+        writeDebug(streamInfo);
+    }
+
+    audioIndex = av_find_best_stream(
+        format, AVMEDIA_TYPE_AUDIO, -1, -1, nullptr, 0);
+
+    if (audioIndex >= 0) {
+        AVStream *audioStream = format->streams[audioIndex];
+        const AVCodec *audioCodec =
+            avcodec_find_decoder(audioStream->codecpar->codec_id);
+
+        if (audioCodec) {
+            audioDecoder = avcodec_alloc_context3(audioCodec);
+            if (audioDecoder &&
+                avcodec_parameters_to_context(
+                    audioDecoder, audioStream->codecpar) >= 0 &&
+                avcodec_open2(audioDecoder, audioCodec, nullptr) >= 0) {
+                char info[192];
+                snprintf(info, sizeof(info),
+                    "AUDIO DECODER READY: %s rate=%d channels=%d",
+                    audioCodec->name, audioDecoder->sample_rate,
+                    audioDecoder->ch_layout.nb_channels);
+                writeDebug(info);
+
+                audioOutputClass = env->FindClass(
+                    "com/tablostream/player/NativeAudioOutput");
+                if (audioOutputClass) {
+                    audioCreateMethod = env->GetStaticMethodID(
+                        audioOutputClass, "create", "(I)Z");
+                    audioPlayMethod = env->GetStaticMethodID(
+                        audioOutputClass, "play", "()V");
+                    audioWriteMethod = env->GetStaticMethodID(
+                        audioOutputClass, "write", "([BII)I");
+                    audioReleaseMethod = env->GetStaticMethodID(
+                        audioOutputClass, "release", "()V");
+                    audioHeadMethod = env->GetStaticMethodID(
+                        audioOutputClass, "playbackHeadPosition", "()I");
+
+                    if (audioCreateMethod && audioPlayMethod &&
+                        audioWriteMethod && audioReleaseMethod) {
+                        audioOutputReady =
+                            env->CallStaticBooleanMethod(
+                                audioOutputClass,
+                                audioCreateMethod, 48000) == JNI_TRUE;
+                        if (audioOutputReady) {
+                            env->CallStaticVoidMethod(
+                                audioOutputClass, audioPlayMethod);
+                            writeDebug(
+                                "AUDIO OUTPUT READY: stereo 48000 Hz PCM");
+                        } else {
+                            writeDebug(
+                                "AUDIO OUTPUT: AudioTrack creation failed");
+                        }
+                    } else {
+                        writeDebug(
+                            "AUDIO OUTPUT: Kotlin method lookup failed");
+                    }
+                } else {
+                    writeDebug(
+                        "AUDIO OUTPUT: Kotlin class lookup failed");
+                }
+            } else {
+                writeDebug("AUDIO DECODER: initialization failed");
+                avcodec_free_context(&audioDecoder);
+            }
+        } else {
+            writeDebug("AUDIO DECODER: codec unavailable");
+        }
+    } else {
+        writeDebug("AUDIO DECODER: no audio stream found");
     }
 
     {
@@ -279,8 +531,10 @@ static std::string nativePlayback(
         packet = av_packet_alloc();
         decoded = av_frame_alloc();
         filtered = av_frame_alloc();
+        audioFrame = audioDecoder ? av_frame_alloc() : nullptr;
 
-        if (!packet || !decoded || !filtered) {
+        if (!packet || !decoded || !filtered ||
+            (audioDecoder && !audioFrame)) {
             report = "Could not allocate video frame buffers.";
             goto cleanup;
         }
@@ -301,13 +555,137 @@ static std::string nativePlayback(
                         decoder, source, sink, window, &scale,
                         decoded, filtered);
                 }
+            } else if (packet->stream_index == audioIndex &&
+                       audioDecoder && audioFrame) {
+                r = avcodec_send_packet(audioDecoder, packet);
+                if (r >= 0) {
+                    while (avcodec_receive_frame(
+                               audioDecoder, audioFrame) >= 0) {
+                        if (!audioFrameLogged) {
+                            char info[192];
+                            snprintf(info, sizeof(info),
+                                "AUDIO DECODED: rate=%d channels=%d "
+                                "format=%d samples=%d",
+                                audioFrame->sample_rate,
+                                audioFrame->ch_layout.nb_channels,
+                                audioFrame->format,
+                                audioFrame->nb_samples);
+                            writeDebug(info);
+                            audioFrameLogged = true;
+                        }
+
+                        if (audioOutputReady && !audioResampler) {
+                            AVChannelLayout outputLayout = {};
+                            av_channel_layout_default(&outputLayout, 2);
+                            const AVChannelLayout *inputLayout =
+                                audioFrame->ch_layout.nb_channels > 0
+                                    ? &audioFrame->ch_layout
+                                    : &audioDecoder->ch_layout;
+                            int inputRate = audioFrame->sample_rate > 0
+                                ? audioFrame->sample_rate
+                                : audioDecoder->sample_rate;
+
+                            int setupResult = swr_alloc_set_opts2(
+                                &audioResampler,
+                                &outputLayout, AV_SAMPLE_FMT_S16, 48000,
+                                inputLayout,
+                                static_cast<AVSampleFormat>(
+                                    audioFrame->format),
+                                inputRate, 0, nullptr);
+                            av_channel_layout_uninit(&outputLayout);
+
+                            if (setupResult >= 0 && audioResampler &&
+                                swr_init(audioResampler) >= 0) {
+                                writeDebug(
+                                    "AUDIO RESAMPLER READY: 5.1 to stereo");
+                            } else {
+                                writeDebug(
+                                    "AUDIO RESAMPLER: initialization failed");
+                                swr_free(&audioResampler);
+                            }
+                        }
+
+                        if (audioOutputReady && audioResampler) {
+                            int inputRate = audioFrame->sample_rate > 0
+                                ? audioFrame->sample_rate
+                                : audioDecoder->sample_rate;
+                            int64_t delay = swr_get_delay(
+                                audioResampler, inputRate);
+                            int capacity = static_cast<int>(av_rescale_rnd(
+                                delay + audioFrame->nb_samples,
+                                48000, inputRate, AV_ROUND_UP));
+
+                            if (capacity > 0 && capacity <= 32768) {
+                                std::vector<uint8_t> pcm(
+                                    static_cast<size_t>(capacity) * 4);
+                                uint8_t *outputPlanes[1] = {pcm.data()};
+                                int converted = swr_convert(
+                                    audioResampler, outputPlanes, capacity,
+                                    audioFrame->extended_data,
+                                    audioFrame->nb_samples);
+
+                                if (converted > 0) {
+                                    jint byteCount = converted * 4;
+                                    jbyteArray bytes = env->NewByteArray(
+                                        byteCount);
+                                    if (bytes) {
+                                        env->SetByteArrayRegion(
+                                            bytes, 0, byteCount,
+                                            reinterpret_cast<const jbyte *>(
+                                                pcm.data()));
+                                        jint offset = 0;
+                                        while (offset < byteCount &&
+                                               !stopRequested.load()) {
+                                            jint written =
+                                                env->CallStaticIntMethod(
+                                                    audioOutputClass,
+                                                    audioWriteMethod,
+                                                    bytes, offset,
+                                                    byteCount - offset);
+                                            if (written <= 0) break;
+                                            offset += written;
+                                        }
+                                        env->DeleteLocalRef(bytes);
+                                    }
+                                }
+                            }
+                        }
+
+                        if (audioOutputReady && audioHeadMethod) {
+                            static auto lastAudioClockQuery =
+                                std::chrono::steady_clock::time_point{};
+                            auto clockNow = std::chrono::steady_clock::now();
+
+                            if (lastAudioClockQuery.time_since_epoch().count() == 0 ||
+                                clockNow - lastAudioClockQuery >=
+                                    std::chrono::milliseconds(500)) {
+                                jint head = env->CallStaticIntMethod(
+                                    audioOutputClass, audioHeadMethod);
+                                playbackMetrics.audioHeadMs =
+                                    static_cast<uint32_t>(head) *
+                                    1000.0 / 48000.0;
+                                lastAudioClockQuery = clockNow;
+                            }
+                        }
+
+                        av_frame_unref(audioFrame);
+                    }
+                }
             }
             av_packet_unref(packet);
         }
     }
 
 cleanup:
+    if (audioOutputClass && audioReleaseMethod) {
+        env->CallStaticVoidMethod(
+            audioOutputClass, audioReleaseMethod);
+    }
+    if (audioOutputClass) env->DeleteLocalRef(audioOutputClass);
+    swr_free(&audioResampler);
     stopRequested.store(false);
+    av_frame_free(&audioFrame);
+    avcodec_free_context(&audioDecoder);
     if (scale) sws_freeContext(scale);
     av_packet_free(&packet);
     av_frame_free(&decoded);
@@ -560,7 +938,7 @@ Java_com_tablostream_player_NativeFfmpeg_play(
     ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
     if (!window) return env->NewStringUTF("Could not access Android video surface.");
 
-    std::string result = nativePlayback(url, window);
+    std::string result = nativePlayback(url, window, env);
     ANativeWindow_release(window);
     return env->NewStringUTF(result.c_str());
 }
