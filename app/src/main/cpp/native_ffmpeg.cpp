@@ -415,6 +415,10 @@ struct HardwareMpeg2Decoder {
     std::atomic<uint64_t> callbackDelaySamples{0};
     std::atomic<int64_t> callbackDelaySumNs{0};
     std::atomic<int64_t> callbackDelayMaxNs{0};
+    uint64_t audioClockAgeSamples = 0;
+    int64_t audioClockAgeSumNs = 0;
+    int64_t audioClockAgeMinNs = INT64_MAX;
+    int64_t audioClockAgeMaxNs = 0;
 };
 
 static int64_t monotonicTimeNs() {
@@ -542,6 +546,12 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                     masterSampleNs > 0;
                 int64_t scheduledNs = 0;
                 if (audioMasterReady) {
+                    // Record how old the sampled AudioTrack clock is when each video frame is scheduled.
+                    const int64_t clockAgeNs = std::max<int64_t>(0, nowNs - masterSampleNs);
+                    hw->audioClockAgeSamples++;
+                    hw->audioClockAgeSumNs += clockAgeNs;
+                    hw->audioClockAgeMinNs = std::min(hw->audioClockAgeMinNs, clockAgeNs);
+                    hw->audioClockAgeMaxNs = std::max(hw->audioClockAgeMaxNs, clockAgeNs);
                     // Map video PTS onto the AudioTrack playback clock.
                     scheduledNs = masterSampleNs +
                         (ptsUs - masterPtsUs) * 1000LL;
@@ -626,7 +636,8 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         "surface_callbacks=%llu surface_interval_ms(avg/min/max)=%.2f/%.2f/%.2f "
                         "callback_delay_ms(avg/max)=%.2f/%.2f last_render_pts_us=%lld "
                         "decoder_output_batch_frames(avg/max)=%.2f/%llu "
-                        "decoder_output_batch_pts_span_ms(avg/max)=%.2f/%.2f",
+                        "decoder_output_batch_pts_span_ms(avg/max)=%.2f/%.2f "
+                        "audio_clock_age_ms(avg/min/max)=%.2f/%.2f/%.2f",
                         hw->channelLabel.c_str(),
                         hw->packetArrivalSamples ? hw->packetArrivalSumNs / 1e6 / hw->packetArrivalSamples : 0.0,
                         hw->packetArrivalSamples ? hw->packetArrivalMinNs / 1e6 : 0.0,
@@ -651,7 +662,10 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         hw->outputBatchCount ? static_cast<double>(hw->outputBatchFrames) / hw->outputBatchCount : 0.0,
                         static_cast<unsigned long long>(hw->outputBatchMaxFrames),
                         hw->outputBatchPtsSpanSamples ? hw->outputBatchPtsSpanSumUs / 1000.0 / hw->outputBatchPtsSpanSamples : 0.0,
-                        hw->outputBatchPtsSpanMaxUs / 1000.0);
+                        hw->outputBatchPtsSpanMaxUs / 1000.0,
+                        hw->audioClockAgeSamples ? hw->audioClockAgeSumNs / 1e6 / hw->audioClockAgeSamples : 0.0,
+                        hw->audioClockAgeSamples ? hw->audioClockAgeMinNs / 1e6 : 0.0,
+                        hw->audioClockAgeMaxNs / 1e6);
                     writeDebug(timing);
                     hw->lastTimingSummaryNs = nowNs;
                 }
@@ -996,6 +1010,7 @@ static std::string nativePlayback(
     jmethodID audioWriteMethod = nullptr;
     jmethodID audioReleaseMethod = nullptr;
     jmethodID audioHeadMethod = nullptr;
+    jmethodID audioDiagnosticsMethod = nullptr;
     std::string report = "Native playback stopped.";
 
     playbackMetrics = PlaybackMetrics{};
@@ -1122,6 +1137,8 @@ static std::string nativePlayback(
                         audioOutputClass, "release", "()V");
                     audioHeadMethod = env->GetStaticMethodID(
                         audioOutputClass, "playbackHeadPosition", "()I");
+                    audioDiagnosticsMethod = env->GetStaticMethodID(
+                        audioOutputClass, "diagnostics", "()Ljava/lang/String;");
 
                     if (audioCreateMethod && audioPlayMethod &&
                         audioWriteMethod && audioReleaseMethod) {
@@ -1520,6 +1537,24 @@ static std::string nativePlayback(
                                     audioMasterSampleNs.store(monotonicTimeNs());
                                 }
                                 lastAudioClockQuery = clockNow;
+                            }
+                            static auto lastAudioDiagnostics = std::chrono::steady_clock::time_point{};
+                            if (audioDiagnosticsMethod &&
+                                (lastAudioDiagnostics.time_since_epoch().count() == 0 ||
+                                 clockNow - lastAudioDiagnostics >= std::chrono::milliseconds(250))) {
+                                jstring snapshot = static_cast<jstring>(
+                                    env->CallStaticObjectMethod(audioOutputClass, audioDiagnosticsMethod));
+                                if (snapshot) {
+                                    const char *text = env->GetStringUTFChars(snapshot, nullptr);
+                                    if (text) {
+                                        char audioInfo[768];
+                                        snprintf(audioInfo, sizeof(audioInfo), "AUDIO TRACK %s", text);
+                                        writeDebug(audioInfo);
+                                        env->ReleaseStringUTFChars(snapshot, text);
+                                    }
+                                    env->DeleteLocalRef(snapshot);
+                                }
+                                lastAudioDiagnostics = clockNow;
                             }
                         }
 
