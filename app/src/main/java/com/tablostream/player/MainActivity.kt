@@ -129,8 +129,8 @@ class MainActivity : Activity() {
     }
 
     private fun showPlaybackSettings() {
-        val choices = arrayOf("Off", "YADIF (FFmpeg)")
-        val selected = playbackPrefs.getInt("deinterlace_mode", 1).coerceIn(0, 1)
+        val choices = arrayOf("Automatic", "Off", "YADIF (FFmpeg)")
+        val selected = playbackPrefs.getInt("deinterlace_mode", 0).coerceIn(0, 2)
         android.app.AlertDialog.Builder(this)
             .setTitle("Deinterlacing")
             .setSingleChoiceItems(choices, selected) { dialog, which ->
