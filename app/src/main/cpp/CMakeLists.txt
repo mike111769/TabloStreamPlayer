@@ -27,4 +27,5 @@ target_link_options(tabloffmpeg PRIVATE
 
 find_library(log-lib log)
 find_library(android-lib android)
-target_link_libraries(tabloffmpeg PRIVATE ${log-lib} ${android-lib})
+find_library(mediandk-lib mediandk)
+target_link_libraries(tabloffmpeg PRIVATE ${log-lib} ${android-lib} ${mediandk-lib})
