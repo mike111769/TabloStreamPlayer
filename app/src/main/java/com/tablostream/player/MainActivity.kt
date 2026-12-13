@@ -115,11 +115,6 @@ class MainActivity : Activity() {
             setOnClickListener { showPlaybackSettings() }
         }
         root.addView(playbackSettings)
-        val codecInventory = Button(this).apply {
-            text = "Inspect Android video codecs"
-            setOnClickListener { showAndroidCodecInventory() }
-        }
-        root.addView(codecInventory)
         val nativeTest = Button(this).apply {
             text = "Test Native FFmpeg"
             setOnClickListener {
@@ -205,7 +200,7 @@ class MainActivity : Activity() {
         val choices = arrayOf("Automatic", "Off", "YADIF (FFmpeg)")
         val selected = playbackPrefs.getInt("deinterlace_mode_v2", 0).coerceIn(0, 2)
         android.app.AlertDialog.Builder(this)
-            .setTitle("Deinterlacing")
+            .setTitle("Playback Settings")
             .setSingleChoiceItems(choices, selected) { dialog, which ->
                 playbackPrefs.edit().putInt("deinterlace_mode_v2", which).apply()
                 dialog.dismiss()
@@ -214,6 +209,10 @@ class MainActivity : Activity() {
                     "Deinterlacing: ${choices[which]} (applies to the next channel tune)",
                     Toast.LENGTH_LONG
                 ).show()
+            }
+            .setNeutralButton("Inspect Android video codecs") { dialog, _ ->
+                dialog.dismiss()
+                showAndroidCodecInventory()
             }
             .setNegativeButton("Close", null)
             .show()
