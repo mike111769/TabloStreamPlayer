@@ -221,9 +221,14 @@ static void drainDecoder(
         auto drainStart = std::chrono::steady_clock::now();
         playbackMetrics.decoded++;
 
-        if (av_buffersrc_add_frame_flags(
-                source, decoded, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0) {
-            drainFilter(sink, window, scaleContext, filtered);
+        if (source && sink) {
+            if (av_buffersrc_add_frame_flags(
+                    source, decoded, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0) {
+                drainFilter(sink, window, scaleContext, filtered);
+            }
+        } else if (renderFrame(window, decoded, scaleContext)) {
+            playbackMetrics.rendered++;
+            playbackMetrics.lastRender = std::chrono::steady_clock::now();
         }
 
         playbackMetrics.decodeDrainMs +=
@@ -250,7 +255,8 @@ static void writeDebug(const char *message) {
 static std::string nativePlayback(
     const std::string &url,
     ANativeWindow *window,
-    JNIEnv *env
+    JNIEnv *env,
+    jint deinterlaceMode
 ) {
     AVFormatContext *format = nullptr;
     AVCodecContext *decoder = nullptr;
@@ -475,58 +481,62 @@ static std::string nativePlayback(
             codec->capabilities);
         writeDebug(decoderInfo);
 
-        graph = avfilter_graph_alloc();
-        if (!graph) {
-            report = "Could not allocate the deinterlacing filter.";
-            goto cleanup;
+        if (deinterlaceMode != 0) {
+            graph = avfilter_graph_alloc();
+            if (!graph) {
+                report = "Could not allocate the deinterlacing filter.";
+                goto cleanup;
+            }
+
+            AVRational fps = av_guess_frame_rate(format, stream, nullptr);
+            AVRational sar = stream->sample_aspect_ratio.num
+                ? stream->sample_aspect_ratio : AVRational{1, 1};
+
+            char args[512];
+            std::snprintf(
+                args, sizeof(args),
+                "video_size=%dx%d:pix_fmt=%d:time_base=%d/%d:"
+                "pixel_aspect=%d/%d:frame_rate=%d/%d",
+                decoder->width, decoder->height, decoder->pix_fmt,
+                stream->time_base.num, stream->time_base.den,
+                sar.num, sar.den,
+                fps.num ? fps.num : 30000, fps.den ? fps.den : 1001
+            );
+
+            if (avfilter_graph_create_filter(
+                    &source, avfilter_get_by_name("buffer"),
+                    "input", args, nullptr, graph) < 0 ||
+                avfilter_graph_create_filter(
+                    &deinterlace, avfilter_get_by_name("yadif"),
+                    "yadif", "mode=send_frame:parity=auto:deint=interlaced",
+                    nullptr, graph) < 0 ||
+                avfilter_graph_create_filter(
+                    &sink, avfilter_get_by_name("buffersink"),
+                    "output", nullptr, nullptr, graph) < 0) {
+                report = "Could not create the YADIF video filter.";
+                goto cleanup;
+            }
+
+            if (avfilter_link(source, 0, deinterlace, 0) < 0 ||
+                avfilter_link(deinterlace, 0, sink, 0) < 0 ||
+                avfilter_graph_config(graph, nullptr) < 0) {
+                report = "Could not configure YADIF deinterlacing.";
+                goto cleanup;
+            }
+
+            __android_log_print(
+                ANDROID_LOG_INFO, "TabloFFmpeg",
+                "FILTER GRAPH: threads=%d thread_type=0x%x",
+                graph->nb_threads, graph->thread_type
+            );
+            char filterInfo[160];
+            snprintf(filterInfo, sizeof(filterInfo),
+                "FILTER GRAPH: YADIF threads=%d thread_type=0x%x",
+                graph->nb_threads, graph->thread_type);
+            writeDebug(filterInfo);
+        } else {
+            writeDebug("FILTER GRAPH: bypassed (deinterlacing OFF)");
         }
-
-        AVRational fps = av_guess_frame_rate(format, stream, nullptr);
-        AVRational sar = stream->sample_aspect_ratio.num
-            ? stream->sample_aspect_ratio : AVRational{1, 1};
-
-        char args[512];
-        std::snprintf(
-            args, sizeof(args),
-            "video_size=%dx%d:pix_fmt=%d:time_base=%d/%d:"
-            "pixel_aspect=%d/%d:frame_rate=%d/%d",
-            decoder->width, decoder->height, decoder->pix_fmt,
-            stream->time_base.num, stream->time_base.den,
-            sar.num, sar.den,
-            fps.num ? fps.num : 30000, fps.den ? fps.den : 1001
-        );
-
-        if (avfilter_graph_create_filter(
-                &source, avfilter_get_by_name("buffer"),
-                "input", args, nullptr, graph) < 0 ||
-            avfilter_graph_create_filter(
-                &deinterlace, avfilter_get_by_name("yadif"),
-                "yadif", "mode=send_frame:parity=auto:deint=interlaced",
-                nullptr, graph) < 0 ||
-            avfilter_graph_create_filter(
-                &sink, avfilter_get_by_name("buffersink"),
-                "output", nullptr, nullptr, graph) < 0) {
-            report = "Could not create the BWDIF video filter.";
-            goto cleanup;
-        }
-
-        if (avfilter_link(source, 0, deinterlace, 0) < 0 ||
-            avfilter_link(deinterlace, 0, sink, 0) < 0 ||
-            avfilter_graph_config(graph, nullptr) < 0) {
-            report = "Could not configure BWDIF deinterlacing.";
-            goto cleanup;
-        }
-
-        __android_log_print(
-            ANDROID_LOG_INFO, "TabloFFmpeg",
-            "FILTER GRAPH: threads=%d thread_type=0x%x",
-            graph->nb_threads, graph->thread_type
-        );
-        char filterInfo[160];
-        snprintf(filterInfo, sizeof(filterInfo),
-            "FILTER GRAPH: threads=%d thread_type=0x%x",
-            graph->nb_threads, graph->thread_type);
-        writeDebug(filterInfo);
 
         packet = av_packet_alloc();
         decoded = av_frame_alloc();
@@ -542,7 +552,8 @@ static std::string nativePlayback(
         report = std::string("Playing native FFmpeg video: ") +
             avcodec_get_name(codec->id) + " " +
             std::to_string(decoder->width) + "x" +
-            std::to_string(decoder->height);
+            std::to_string(decoder->height) +
+            (deinterlaceMode == 0 ? " | Deinterlacing OFF" : " | YADIF");
 
         while (!stopRequested.load()) {
             int r = av_read_frame(format, packet);
@@ -922,7 +933,8 @@ cleanup:
 extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_tablostream_player_NativeFfmpeg_play(
-    JNIEnv *env, jobject, jstring playlistUrl, jobject surface
+    JNIEnv *env, jobject, jstring playlistUrl, jobject surface,
+    jint deinterlaceMode
 ) {
     __android_log_print(
         ANDROID_LOG_INFO, "TabloFFmpeg",
@@ -938,7 +950,7 @@ Java_com_tablostream_player_NativeFfmpeg_play(
     ANativeWindow *window = ANativeWindow_fromSurface(env, surface);
     if (!window) return env->NewStringUTF("Could not access Android video surface.");
 
-    std::string result = nativePlayback(url, window, env);
+    std::string result = nativePlayback(url, window, env, deinterlaceMode);
     ANativeWindow_release(window);
     return env->NewStringUTF(result.c_str());
 }
