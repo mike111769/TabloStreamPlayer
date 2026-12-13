@@ -56,6 +56,9 @@ struct PlaybackMetrics {
 };
 
 static PlaybackMetrics playbackMetrics;
+// AudioTrack playback position is the master clock for hardware video presentation.
+static std::atomic<int64_t> audioMasterPtsUs{AV_NOPTS_VALUE};
+static std::atomic<int64_t> audioMasterSampleNs{0};
 static void writeDebug(const char *message);
 
 struct TimeoutState {
@@ -392,16 +395,28 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         hw->releaseMaxNs = std::max(hw->releaseMaxNs, releaseDeltaNs);
                     }
                 }
-                const bool discontinuity = !hw->presentationBaseSet ||
-                    ptsDeltaUs < 0 || ptsDeltaUs > 2000000;
-                if (discontinuity) {
-                    hw->firstPresentationTimeUs = ptsUs;
-                    hw->presentationStartNs = nowNs + 50000000LL;
-                    hw->presentationBaseSet = true;
-                    if (hw->rendered > 0) hw->reanchors++;
+                const int64_t masterPtsUs = audioMasterPtsUs.load();
+                const int64_t masterSampleNs = audioMasterSampleNs.load();
+                const bool audioMasterReady = masterPtsUs != AV_NOPTS_VALUE &&
+                    masterSampleNs > 0;
+                int64_t scheduledNs = 0;
+                if (audioMasterReady) {
+                    // Map video PTS onto the AudioTrack playback clock.
+                    scheduledNs = masterSampleNs +
+                        (ptsUs - masterPtsUs) * 1000LL;
+                } else {
+                    // Preserve the independent video clock until audio has a valid PTS.
+                    const bool discontinuity = !hw->presentationBaseSet ||
+                        ptsDeltaUs < 0 || ptsDeltaUs > 2000000;
+                    if (discontinuity) {
+                        hw->firstPresentationTimeUs = ptsUs;
+                        hw->presentationStartNs = nowNs + 50000000LL;
+                        hw->presentationBaseSet = true;
+                        if (hw->rendered > 0) hw->reanchors++;
+                    }
+                    scheduledNs = hw->presentationStartNs +
+                        (ptsUs - hw->firstPresentationTimeUs) * 1000LL;
                 }
-                const int64_t scheduledNs = hw->presentationStartNs +
-                    (ptsUs - hw->firstPresentationTimeUs) * 1000LL;
                 const int64_t latenessNs = nowNs - scheduledNs;
                 if (latenessNs > 0) {
                     hw->lateFrames++;
@@ -828,6 +843,8 @@ static std::string nativePlayback(
     AVFrame *audioFrame = nullptr;
     SwrContext *audioResampler = nullptr;
     int audioIndex = -1;
+    AVStream *audioStream = nullptr;
+    int64_t audioClockBasePtsUs = AV_NOPTS_VALUE;
     bool audioFrameLogged = false;
     bool audioOutputReady = false;
     jclass audioOutputClass = nullptr;
@@ -839,6 +856,8 @@ static std::string nativePlayback(
     std::string report = "Native playback stopped.";
 
     playbackMetrics = PlaybackMetrics{};
+    audioMasterPtsUs.store(AV_NOPTS_VALUE);
+    audioMasterSampleNs.store(0);
     playbackMetrics.started = std::chrono::steady_clock::now();
     playbackMetrics.lastReport = playbackMetrics.started;
     hardwareDecoder.channelLabel = channelLabel;
@@ -930,7 +949,7 @@ static std::string nativePlayback(
         format, AVMEDIA_TYPE_AUDIO, -1, -1, nullptr, 0);
 
     if (audioIndex >= 0) {
-        AVStream *audioStream = format->streams[audioIndex];
+        audioStream = format->streams[audioIndex];
         const AVCodec *audioCodec =
             avcodec_find_decoder(audioStream->codecpar->codec_id);
 
@@ -1232,6 +1251,18 @@ static std::string nativePlayback(
                 if (r >= 0) {
                     while (avcodec_receive_frame(
                                audioDecoder, audioFrame) >= 0) {
+                        if (audioClockBasePtsUs == AV_NOPTS_VALUE &&
+                            audioFrame->best_effort_timestamp != AV_NOPTS_VALUE &&
+                            audioStream) {
+                            audioClockBasePtsUs = av_rescale_q(
+                                audioFrame->best_effort_timestamp,
+                                audioStream->time_base, AV_TIME_BASE_Q);
+                            char clockInfo[160];
+                            snprintf(clockInfo, sizeof(clockInfo),
+                                "AUDIO MASTER CLOCK BASE pts_us=%lld",
+                                static_cast<long long>(audioClockBasePtsUs));
+                            writeDebug(clockInfo);
+                        }
                         if (!audioFrameLogged) {
                             char info[192];
                             snprintf(info, sizeof(info),
@@ -1329,12 +1360,20 @@ static std::string nativePlayback(
 
                             if (lastAudioClockQuery.time_since_epoch().count() == 0 ||
                                 clockNow - lastAudioClockQuery >=
-                                    std::chrono::milliseconds(500)) {
+                                    std::chrono::milliseconds(20)) {
                                 jint head = env->CallStaticIntMethod(
                                     audioOutputClass, audioHeadMethod);
                                 playbackMetrics.audioHeadMs =
                                     static_cast<uint32_t>(head) *
                                     1000.0 / 48000.0;
+                                if (audioClockBasePtsUs != AV_NOPTS_VALUE) {
+                                    const int64_t playedUs =
+                                        static_cast<int64_t>(static_cast<uint32_t>(head)) *
+                                        1000000LL / 48000LL;
+                                    audioMasterPtsUs.store(
+                                        audioClockBasePtsUs + playedUs);
+                                    audioMasterSampleNs.store(monotonicTimeNs());
+                                }
                                 lastAudioClockQuery = clockNow;
                             }
                         }
@@ -1348,6 +1387,8 @@ static std::string nativePlayback(
     }
 
 cleanup:
+    audioMasterPtsUs.store(AV_NOPTS_VALUE);
+    audioMasterSampleNs.store(0);
     {
         char session[256];
         snprintf(session, sizeof(session),
