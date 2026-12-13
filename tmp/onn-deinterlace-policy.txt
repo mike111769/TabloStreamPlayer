@@ -1,23 +1,67 @@
 ===== DEVICE =====
-adb: more than one device/emulator
-adb: more than one device/emulator
-adb: more than one device/emulator
+onn/onn_4k_gtv/YOC:14/URO4.260304.092/16202347:user/release-keys
+s4
+Enforcing
 
 ===== DEINTERLACE SYSFS LABELS =====
-adb: more than one device/emulator
-adb: more than one device/emulator
+drwxr-xr-x 2 root root u:object_r:sysfs:s0  0 2026-12-13 14:18 /sys/class/deinterlace
+lrwxrwxrwx 1 root root u:object_r:sysfs:s0  0 2026-12-13 14:18 /sys/class/deinterlace/di0 -> ../../devices/platform/multi-di/deinterlace/di0
+drwxr-xr-x 4 root root u:object_r:sysfs:s0  0 2026-12-13 14:18 /sys/devices/platform/multi-di
+drwxr-xr-x 3 root root u:object_r:sysfs:s0  0 2026-12-13 14:18 /sys/devices/platform/multi-di/deinterlace
 
 ===== MEDIA PROCESS SELINUX CONTEXTS =====
-adb: more than one device/emulator
+u:r:kernel:s0                  root            84     2          0      0 0                   0 S [mediaproxy_thre]
+u:r:kernel:s0                  root            89     2          0      0 0                   0 S [codec_mm_cma]
+u:r:hal_cas_default:s0         media          407     1      21360   3752 0                   0 S android.hardware.cas@1.2-service
+u:r:hal_drm_clearkey_aidl:s0   media          408     1      19740   3604 0                   0 S android.hardware.drm-service.clearkey
+u:r:mediacodec:s0              mediacodec     413     1      93880  14012 0                   0 S android.hardware.media.c2@1.2-service
+u:r:hal_cas_default:s0         media          442     1      18696   3456 0                   0 S android.hardware.cas-service.example
+u:r:hal_drm_widevine:s0        media          480     1      30312   5472 0                   0 S android.hardware.drm-service.widevine
+u:r:surfaceflinger:s0          system         493     1      96736  22636 0                   0 S surfaceflinger
+u:r:mediaextractor:s0          mediaex        573     1      55240  10032 0                   0 S media.extractor
+u:r:mediametrics:s0            media          575     1      46712   9200 0                   0 S media.metrics
+u:r:mediaserver:s0             media          576     1      61668  11228 0                   0 S mediaserver
+u:r:mediacodec:s0              mediacodec     586     1      35976   6228 0                   0 S media.codec
+u:r:mediaswcodec:s0            mediacodec     590     1      67728   3648 0                   0 S media.swcodec
+u:r:mediaprovider_app:s0:c74,c256,c512,c768 u0_a74 1619 381 1339300 76784 0                   0 S com.android.providers.media.module
+u:r:kernel:s0                  root          5631     2          0      0 0                   0 I [codec_mm_sc]
+u:r:mediashell_app:s0:c41,c256,c512,c768 u0_a41 21808 381  1381328  93280 0                   0 S com.google.android.apps.mediashell
 
 ===== INIT AND UEVENTD REFERENCES =====
-adb: more than one device/emulator
+/vendor/etc/init/dumpstate-default.droidlogic.rc:23:    chown root system /sys/class/deinterlace/di0/debug
+/vendor/etc/init/dumpstate-default.droidlogic.rc:24:    chmod 0220 /sys/class/deinterlace/di0/debug
+/vendor/etc/init/hw/init.amlogic.rc:78:    write /sys/class/vfm/map "add default decoder ppmgr deinterlace amvideo"
 
 ===== SELINUX POLICY REFERENCES =====
-adb: more than one device/emulator
+/vendor/etc/selinux/vendor_file_contexts:375:/sys/devices/platform/multi-di/deinterlace/di0(/.*)?            u:object_r:sysfs_di:s0
+/vendor/etc/selinux/vendor_file_contexts:380:/dev/di0                                u:object_r:di0_device:s0
+/vendor/etc/selinux/vendor_sepolicy.cil:24:(typeattributeset dev_type (device_34_0 ashmem_device_34_0 ashmem_libcutils_device_34_0 audio_device_34_0 binder_device_34_0 hwbinder_device_34_0 vndbinder_device_34_0 block_device_34_0 bt_device_34_0 camera_device_34_0 dm_device_34_0 ublk_block_device_34_0 dm_user_device_34_0 ublk_control_device_34_0 keychord_device_34_0 loop_control_device_34_0 loop_device_34_0 pmsg_device_34_0 radio_device_34_0 ram_device_34_0 rtc_device_34_0 vd_device_34_0 vold_device_34_0 console_device_34_0 fscklogs_34_0 gpu_device_34_0 graphics_device_34_0 hw_random_device_34_0 input_device_34_0 port_device_34_0 lowpan_device_34_0 mtp_device_34_0 nfc_device_34_0 ptmx_device_34_0 kmsg_device_34_0 kmsg_debug_device_34_0 null_device_34_0 random_device_34_0 secure_element_device_34_0 sensors_device_34_0 serial_device_34_0 socket_device_34_0 owntty_device_34_0 tty_device_34_0 video_device_34_0 zero_device_34_0 fuse_device_34_0 iio_device_34_0 ion_device_34_0 dmabuf_heap_device_34_0 dmabuf_system_heap_device_34_0 dmabuf_system_secure_heap_device_34_0 qtaguid_device_34_0 watchdog_device_34_0 uhid_device_34_0 uio_device_34_0 tun_device_34_0 usbaccessory_device_34_0 usb_device_34_0 usb_serial_device_34_0 gnss_device_34_0 properties_device_34_0 properties_serial_34_0 property_info_34_0 hci_attach_dev_34_0 rpmsg_device_34_0 root_block_device_34_0 frp_block_device_34_0 system_block_device_34_0 recovery_block_device_34_0 boot_block_device_34_0 userdata_block_device_34_0 zoned_block_device_34_0 cache_block_device_34_0 swap_block_device_34_0 metadata_block_device_34_0 misc_block_device_34_0 super_block_device_34_0 sdcard_block_device_34_0 userdata_sysdev_34_0 rootdisk_sysdev_34_0 ppp_device_34_0 tee_device_34_0 rebootescrow_device dvb_device device_stpbt secmem_device env_device bootloader_device defendkey_device dtb_device frontend_device cec_device unify_device logo_device picture_device hdcptx_device hdcprx_device hdmitx_device tasks_device vendor_video_device vendor_display_device dvb_video_device mediactl_video_device avin_device hdmirx0_device amvideo_device codec_device mediasync_device ptsserver_device product_block_device dtbo_block_device param_block_device rsv_block_device cri_block_device sda_block_device vold_block_device drm_block_device tee_block_device factory_block_device odm_block_device oem_block_device vendor_block_device vbmeta_block_device vbmeta_system_block_device system_block_fsck_device subtitle_device sw_sync_device ge2d_device amlgdc_device display_device amvecm_device amdolbyvision_device di0_device aml_ldim_device lcd0_device mtd0_device hidraw_device vbi_device hidraw_audio_device media_device rpmb_device adla_device usbci_device galcore_device dolby_fw_device key_device wifi_power_device wifi_mac_device isp_device audio_utils_device audio_device_earc aml_dsm_device cert_device drm_device fastboot_aml_file mailbox_device hifi4dsp_device sysfs_display_device afd_device vicp_device i2c_device aml_dhp_dev irdeto_device hdcprp_device))
+/vendor/etc/selinux/vendor_sepolicy.cil:609:(type di0_device)
+/vendor/etc/selinux/vendor_sepolicy.cil:610:(roletype object_r di0_device)
+/vendor/etc/selinux/vendor_sepolicy.cil:4281:(allow system_control di0_device (chr_file (ioctl read write open)))
+Binary file /odm/etc/selinux/precompiled_sepolicy matches
 
 ===== SELINUX POLICY FILES =====
-adb: more than one device/emulator
+/odm/etc/selinux:
+total 332
+-rw-r--r-- 1 root root u:object_r:sepolicy_file:s0        732527 2008-12-31 18:00 precompiled_sepolicy
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0      65 2008-12-31 18:00 precompiled_sepolicy.plat_sepolicy_and_mapping.sha256
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0      65 2008-12-31 18:00 precompiled_sepolicy.product_sepolicy_and_mapping.sha256
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0      65 2008-12-31 18:00 precompiled_sepolicy.system_ext_sepolicy_and_mapping.sha256
 
-===== DEINTERLACE DRIVER UDEV/UEVENT INFO =====
-adb: more than one device/emulator
+/vendor/etc/selinux:
+total 256
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0  959174 2008-12-31 18:00 plat_pub_versioned.cil
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0       5 2008-12-31 18:00 plat_sepolicy_vers.txt
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0       0 2008-12-31 18:00 selinux_denial_metadata
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0   65264 2008-12-31 18:00 vendor_file_contexts
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0    1963 2008-12-31 18:00 vendor_hwservice_contexts
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0    3127 2008-12-31 18:00 vendor_mac_permissions.xml
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0   21583 2008-12-31 18:00 vendor_property_contexts
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0      96 2008-12-31 18:00 vendor_seapp_contexts
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0  404738 2008-12-31 18:00 vendor_sepolicy.cil
+-????????? ? ?    ?    ?                                       ?                ? vendor_service_contexts
+-rw-r--r-- 1 root root u:object_r:vendor_configs_file:s0     291 2008-12-31 18:00 vndservice_contexts
+
+===== DEINTERLACE DRIVER UEVENT INFO =====
+cat: /sys/class/deinterlace/uevent: No such file or directory
