@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <time.h>
 #include <limits>
+#include <algorithm>
 
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -495,11 +496,12 @@ static void writeDebug(const char *message) {
     if (!message ||
         (strncmp(message, "SESSION ", 8) != 0 &&
          strncmp(message, "HW STREAM ", 10) != 0 &&
-         strncmp(message, "HW SUMMARY ", 11) != 0 &&
-         strncmp(message, "HW INPUT ", 9) != 0)) return;
+         strncmp(message, "HW SUMMARY ", 11) != 0)) return;
+    static std::atomic<bool> initialized(false);
+    const bool firstWrite = !initialized.exchange(true);
     FILE *file = fopen(
         "/data/user/0/com.tablostream.player.alpha/files/diagnostics/native-debug.txt",
-        "a"
+        firstWrite ? "w" : "a"
     );
     if (file) {
         fprintf(file, "%s\n", message);
