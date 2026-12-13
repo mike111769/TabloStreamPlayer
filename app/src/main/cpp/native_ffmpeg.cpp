@@ -12,6 +12,7 @@
 #include <time.h>
 #include <limits>
 #include <algorithm>
+#include <dlfcn.h>
 
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -312,7 +313,14 @@ static void onHardwareFrameRendered(
 static void stopHardwareDecoder(HardwareMpeg2Decoder *hw) {
     if (!hw || !hw->codec) return;
     if (hw->renderCallbackRegistered) {
-        AMediaCodec_setOnFrameRenderedCallback(hw->codec, nullptr, nullptr);
+        using SetFrameRenderedCallbackFn = media_status_t (*)(
+            AMediaCodec *,
+            void (*)(AMediaCodec *, void *, int64_t, int64_t),
+            void *
+        );
+        auto setCallback = reinterpret_cast<SetFrameRenderedCallbackFn>(
+            dlsym(RTLD_DEFAULT, "AMediaCodec_setOnFrameRenderedCallback"));
+        if (setCallback) setCallback(hw->codec, nullptr, nullptr);
         hw->renderCallbackRegistered = false;
     }
     if (hw->active) AMediaCodec_stop(hw->codec);
@@ -555,18 +563,30 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
         return false;
     }
     hw->active = true;
-    if (android_get_device_api_level() >= 33) {
-        media_status_t callbackStatus = AMediaCodec_setOnFrameRenderedCallback(
+    using SetFrameRenderedCallbackFn = media_status_t (*)(
+        AMediaCodec *,
+        void (*)(AMediaCodec *, void *, int64_t, int64_t),
+        void *
+    );
+    auto setCallback = reinterpret_cast<SetFrameRenderedCallbackFn>(
+        dlsym(RTLD_DEFAULT, "AMediaCodec_setOnFrameRenderedCallback"));
+    const int deviceApi = android_get_device_api_level();
+    if (deviceApi >= 33 && setCallback) {
+        media_status_t callbackStatus = setCallback(
             hw->codec, onHardwareFrameRendered, hw);
         hw->renderCallbackRegistered = callbackStatus == AMEDIA_OK;
         char callbackInfo[160];
         snprintf(callbackInfo, sizeof(callbackInfo),
-            "TIMING RENDER_CALLBACK enabled=%d status=%d api=%d",
+            "TIMING RENDER_CALLBACK enabled=%d status=%d api=%d symbol=found",
             hw->renderCallbackRegistered ? 1 : 0,
-            static_cast<int>(callbackStatus), android_get_device_api_level());
+            static_cast<int>(callbackStatus), deviceApi);
         writeDebug(callbackInfo);
     } else {
-        writeDebug("TIMING RENDER_CALLBACK unavailable: Android API below 33");
+        char callbackInfo[160];
+        snprintf(callbackInfo, sizeof(callbackInfo),
+            "TIMING RENDER_CALLBACK unavailable api=%d symbol=%s",
+            deviceApi, setCallback ? "found" : "missing");
+        writeDebug(callbackInfo);
     }
     hw->submitted = hw->rendered = 0;
     hw->started = std::chrono::steady_clock::now();
