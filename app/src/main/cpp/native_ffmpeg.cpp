@@ -317,7 +317,7 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
     }
     drainHardwareDecoder(hw);
     if (!hw->failureReason.empty()) return false;
-    ssize_t inputIndex = AMediaCodec_dequeueInputBuffer(hw->codec, 10000);
+    ssize_t inputIndex = AMediaCodec_dequeueInputBuffer(hw->codec, 100000);
     if (inputIndex < 0) {
         hw->failureReason = "dequeueInputBuffer returned " + std::to_string(inputIndex);
         return false;
