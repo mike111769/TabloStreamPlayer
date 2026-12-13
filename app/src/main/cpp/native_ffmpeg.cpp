@@ -502,9 +502,7 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
         }
         hw->lastRawInputDtsUs = rawDtsUs;
     }
-    if (hw->inputPacketIndex <= 16 ||
-        (rawPtsUs != AV_NOPTS_VALUE && hw->rawPtsBackward > 0 && hw->rawPtsBackward <= 12) ||
-        (rawDtsUs != AV_NOPTS_VALUE && hw->rawDtsBackward > 0 && hw->rawDtsBackward <= 12)) {
+    if (hw->inputPacketIndex <= 16) {
         char detail[256];
         snprintf(detail, sizeof(detail),
             "HW DETAIL channel=%s input_index=%llu pts_us=%lld dts_us=%lld packet_size=%d",
