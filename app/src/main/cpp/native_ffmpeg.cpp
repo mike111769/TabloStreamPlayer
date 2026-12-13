@@ -268,7 +268,7 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
 static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packet, AVRational timeBase) {
     if (!hw || !hw->active || !packet || packet->size <= 0) return false;
     drainHardwareDecoder(hw);
-    ssize_t inputIndex = AMediaCodec_dequeueInputBuffer(hw->codec, 5000);
+    ssize_t inputIndex = AMediaCodec_dequeueInputBuffer(hw->codec, 10000);
     if (inputIndex < 0) return false;
     size_t capacity = 0;
     uint8_t *input = AMediaCodec_getInputBuffer(hw->codec, static_cast<size_t>(inputIndex), &capacity);
