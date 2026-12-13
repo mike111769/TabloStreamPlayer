@@ -481,7 +481,7 @@ static std::string nativePlayback(
             codec->capabilities);
         writeDebug(decoderInfo);
 
-        if (deinterlaceMode != 0) {
+        if (deinterlaceMode != 1) {
             graph = avfilter_graph_alloc();
             if (!graph) {
                 report = "Could not allocate the deinterlacing filter.";
@@ -508,7 +508,10 @@ static std::string nativePlayback(
                     "input", args, nullptr, graph) < 0 ||
                 avfilter_graph_create_filter(
                     &deinterlace, avfilter_get_by_name("yadif"),
-                    "yadif", "mode=send_frame:parity=auto:deint=interlaced",
+                    "yadif",
+                    deinterlaceMode == 2
+                        ? "mode=send_frame:parity=auto:deint=all"
+                        : "mode=send_frame:parity=auto:deint=interlaced",
                     nullptr, graph) < 0 ||
                 avfilter_graph_create_filter(
                     &sink, avfilter_get_by_name("buffersink"),
@@ -553,7 +556,9 @@ static std::string nativePlayback(
             avcodec_get_name(codec->id) + " " +
             std::to_string(decoder->width) + "x" +
             std::to_string(decoder->height) +
-            (deinterlaceMode == 0 ? " | Deinterlacing OFF" : " | YADIF");
+            (deinterlaceMode == 1 ? " | Deinterlacing OFF" :
+             deinterlaceMode == 2 ? " | YADIF (all frames)" :
+                                    " | Automatic (interlaced only)");
 
         while (!stopRequested.load()) {
             int r = av_read_frame(format, packet);
