@@ -215,6 +215,8 @@ class MainActivity : Activity() {
     private fun showPlaybackSettings() {
         val choices = arrayOf("Automatic", "Off", "YADIF (FFmpeg)")
         val selected = playbackPrefs.getInt("deinterlace_mode_v2", 0).coerceIn(0, 2)
+        val decoderChoice = if (playbackPrefs.getInt("video_decoder_mode", 1) == 1)
+            "Video decoder: Hardware preferred" else "Video decoder: FFmpeg software"
         android.app.AlertDialog.Builder(this)
             .setTitle("Playback Settings")
             .setSingleChoiceItems(choices, selected) { dialog, which ->
@@ -225,6 +227,14 @@ class MainActivity : Activity() {
                     "Deinterlacing: ${choices[which]} (applies to the next channel tune)",
                     Toast.LENGTH_LONG
                 ).show()
+            }
+             .setPositiveButton(decoderChoice) { dialog, _ ->
+                val current = playbackPrefs.getInt("video_decoder_mode", 1)
+                val next = if (current == 1) 0 else 1
+                playbackPrefs.edit().putInt("video_decoder_mode", next).apply()
+                dialog.dismiss()
+                Toast.makeText(this, if (next == 1) "Hardware MPEG-2 preferred; software fallback enabled." else "FFmpeg software decoder selected.", Toast.LENGTH_LONG).show()
+                showPlaybackSettings()
             }
             .setNeutralButton("Inspect Android video codecs") { dialog, _ ->
                 dialog.dismiss()
@@ -401,7 +411,7 @@ class MainActivity : Activity() {
             override fun surfaceCreated(holder: SurfaceHolder) {
                 nativePlaybackThread = Thread {
                     try {
-                        val result = NativeFfmpeg.play(playlistUrl, holder.surface, playbackPrefs.getInt("deinterlace_mode_v2", 0))
+                        val result = NativeFfmpeg.play(playlistUrl, holder.surface, playbackPrefs.getInt("deinterlace_mode_v2", 0), playbackPrefs.getInt("video_decoder_mode", 1))
                         runOnUiThread {
                             if (nativeSurfaceView === video) {
                                 header.text = result
