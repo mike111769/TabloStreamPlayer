@@ -228,6 +228,12 @@ struct HardwareMpeg2Decoder {
     uint64_t scheduled = 0;
     std::string channelLabel;
     int64_t lastInputPtsUs = AV_NOPTS_VALUE;
+    int64_t lastRawInputPtsUs = AV_NOPTS_VALUE, lastRawInputDtsUs = AV_NOPTS_VALUE;
+    uint64_t inputPacketIndex = 0;
+    uint64_t rawPtsBackward = 0, rawDtsBackward = 0, rawPtsGaps = 0, rawDtsGaps = 0;
+    uint64_t outputDequeueWaitSamples = 0;
+    int64_t outputDequeueWaitSumNs = 0, outputDequeueWaitMaxNs = 0;
+    uint64_t outputPtsDetailCount = 0;
     uint64_t inputPtsSamples = 0;
     int64_t inputPtsSumUs = 0, inputPtsMinUs = 0, inputPtsMaxUs = 0;
     uint64_t inputPtsBackward = 0, inputPtsGaps = 0;
@@ -260,13 +266,30 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
     bool progress = false;
     for (;;) {
         AMediaCodecBufferInfo info{};
+        const int64_t dequeueStartNs = monotonicTimeNs();
         ssize_t status = AMediaCodec_dequeueOutputBuffer(hw->codec, &info, 0);
+        const int64_t nowNs = monotonicTimeNs();
+        if (dequeueStartNs > 0 && nowNs >= dequeueStartNs) {
+            const int64_t waitNs = nowNs - dequeueStartNs;
+            hw->outputDequeueWaitSamples++;
+            hw->outputDequeueWaitSumNs += waitNs;
+            hw->outputDequeueWaitMaxNs = std::max(hw->outputDequeueWaitMaxNs, waitNs);
+        }
         if (status >= 0) {
             media_status_t released = AMEDIA_OK;
-            const int64_t nowNs = monotonicTimeNs();
             const int64_t ptsUs = info.presentationTimeUs;
 
             if (nowNs > 0 && ptsUs >= 0) {
+                if (hw->outputPtsDetailCount < 24) {
+                    char detail[192];
+                    snprintf(detail, sizeof(detail),
+                        "HW DETAIL channel=%s output_index=%llu output_pts_us=%lld dequeue_return_ns=%lld",
+                        hw->channelLabel.c_str(),
+                        static_cast<unsigned long long>(hw->outputPtsDetailCount),
+                        static_cast<long long>(ptsUs), static_cast<long long>(nowNs));
+                    writeDebug(detail);
+                    hw->outputPtsDetailCount++;
+                }
                 const int64_t ptsDeltaUs = hw->lastOutputPtsUs != AV_NOPTS_VALUE
                     ? ptsUs - hw->lastOutputPtsUs : 0;
                 if (hw->lastOutputPtsUs != AV_NOPTS_VALUE) {
@@ -323,7 +346,9 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         "late=%llu very_late_gt20ms=%llu pts_gaps_gt100ms=%llu "
                         "pts_backward=%llu reanchors=%llu missing_pts=%llu "
                         "input_pts_delta_ms(avg/min/max)=%.2f/%.2f/%.2f "
-                        "input_backward=%llu input_gaps_gt100ms=%llu",
+                        "input_backward=%llu input_gaps_gt100ms=%llu "
+                        "raw_pts_backward=%llu raw_dts_backward=%llu raw_pts_gaps=%llu raw_dts_gaps=%llu "
+                        "dequeue_wait_avg_max_us=%.1f/%.1f",
                         hw->channelLabel.c_str(),
                         static_cast<unsigned long long>(hw->scheduled),
                         hw->outputPtsSamples ? hw->outputPtsSumUs / 1000.0 / hw->outputPtsSamples : 0.0,
@@ -342,7 +367,14 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                         hw->inputPtsSamples ? hw->inputPtsMinUs / 1000.0 : 0.0,
                         hw->inputPtsSamples ? hw->inputPtsMaxUs / 1000.0 : 0.0,
                         static_cast<unsigned long long>(hw->inputPtsBackward),
-                        static_cast<unsigned long long>(hw->inputPtsGaps));
+                        static_cast<unsigned long long>(hw->inputPtsGaps),
+                        static_cast<unsigned long long>(hw->rawPtsBackward),
+                        static_cast<unsigned long long>(hw->rawDtsBackward),
+                        static_cast<unsigned long long>(hw->rawPtsGaps),
+                        static_cast<unsigned long long>(hw->rawDtsGaps),
+                        hw->outputDequeueWaitSamples
+                            ? hw->outputDequeueWaitSumNs / 1000.0 / hw->outputDequeueWaitSamples : 0.0,
+                        hw->outputDequeueWaitMaxNs / 1000.0);
                     writeDebug(msg);
                     hw->lastSummaryNs = nowNs;
                 }
@@ -449,6 +481,38 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
         return false;
     }
     memcpy(input, packet->data, static_cast<size_t>(packet->size));
+    const int64_t rawPtsUs = packet->pts != AV_NOPTS_VALUE
+        ? av_rescale_q(packet->pts, timeBase, AVRational{1, 1000000}) : AV_NOPTS_VALUE;
+    const int64_t rawDtsUs = packet->dts != AV_NOPTS_VALUE
+        ? av_rescale_q(packet->dts, timeBase, AVRational{1, 1000000}) : AV_NOPTS_VALUE;
+    hw->inputPacketIndex++;
+    if (rawPtsUs != AV_NOPTS_VALUE) {
+        if (hw->lastRawInputPtsUs != AV_NOPTS_VALUE) {
+            const int64_t delta = rawPtsUs - hw->lastRawInputPtsUs;
+            if (delta < 0) hw->rawPtsBackward++;
+            if (delta > 100000) hw->rawPtsGaps++;
+        }
+        hw->lastRawInputPtsUs = rawPtsUs;
+    }
+    if (rawDtsUs != AV_NOPTS_VALUE) {
+        if (hw->lastRawInputDtsUs != AV_NOPTS_VALUE) {
+            const int64_t delta = rawDtsUs - hw->lastRawInputDtsUs;
+            if (delta < 0) hw->rawDtsBackward++;
+            if (delta > 100000) hw->rawDtsGaps++;
+        }
+        hw->lastRawInputDtsUs = rawDtsUs;
+    }
+    if (hw->inputPacketIndex <= 16 ||
+        (rawPtsUs != AV_NOPTS_VALUE && hw->rawPtsBackward > 0 && hw->rawPtsBackward <= 12) ||
+        (rawDtsUs != AV_NOPTS_VALUE && hw->rawDtsBackward > 0 && hw->rawDtsBackward <= 12)) {
+        char detail[256];
+        snprintf(detail, sizeof(detail),
+            "HW DETAIL channel=%s input_index=%llu pts_us=%lld dts_us=%lld packet_size=%d",
+            hw->channelLabel.c_str(),
+            static_cast<unsigned long long>(hw->inputPacketIndex),
+            static_cast<long long>(rawPtsUs), static_cast<long long>(rawDtsUs), packet->size);
+        writeDebug(detail);
+    }
     int64_t stamp = packet->pts != AV_NOPTS_VALUE ? packet->pts : packet->dts;
     int64_t ptsUs = stamp != AV_NOPTS_VALUE ? av_rescale_q(stamp, timeBase, AVRational{1, 1000000}) : static_cast<int64_t>(hw->submitted) * 33333;
     if (hw->lastInputPtsUs != AV_NOPTS_VALUE) {
@@ -517,7 +581,8 @@ static void writeDebug(const char *message) {
     if (!message ||
         (strncmp(message, "SESSION ", 8) != 0 &&
          strncmp(message, "HW STREAM ", 10) != 0 &&
-         strncmp(message, "HW SUMMARY ", 11) != 0)) return;
+         strncmp(message, "HW SUMMARY ", 11) != 0 &&
+         strncmp(message, "HW DETAIL ", 10) != 0)) return;
     static std::atomic<bool> initialized(false);
     const bool firstWrite = !initialized.exchange(true);
     FILE *file = fopen(
@@ -735,11 +800,13 @@ static std::string nativePlayback(
             char streamInfo[384];
             snprintf(streamInfo, sizeof(streamInfo),
                 "HW STREAM channel=%s codec=%s width=%d height=%d fps=%.3f "
-                "field_order=%d time_base=%d/%d bitrate=%lld",
+                "field_order=%d field_order_known=%s time_base=%d/%d bitrate=%lld",
                 channelLabel.c_str(), avcodec_get_name(stream->codecpar->codec_id),
                 stream->codecpar->width, stream->codecpar->height,
                 guessedFps.den ? av_q2d(guessedFps) : 0.0,
-                stream->codecpar->field_order, stream->time_base.num, stream->time_base.den,
+                stream->codecpar->field_order,
+                stream->codecpar->field_order == AV_FIELD_UNKNOWN ? "no" : "yes",
+                stream->time_base.num, stream->time_base.den,
                 static_cast<long long>(stream->codecpar->bit_rate));
             writeDebug(streamInfo);
         }
