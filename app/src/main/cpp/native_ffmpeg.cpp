@@ -8,6 +8,7 @@
 #include <atomic>
 #include <vector>
 #include <cstdint>
+#include <time.h>
 
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -218,7 +219,18 @@ struct HardwareMpeg2Decoder {
     std::string codecName;
     std::string failureReason;
     std::chrono::steady_clock::time_point started{};
+    bool presentationBaseSet = false;
+    int64_t firstPresentationTimeUs = 0;
+    int64_t lastPresentationTimeUs = 0;
+    int64_t presentationStartNs = 0;
+    uint64_t scheduled = 0;
 };
+
+static int64_t monotonicTimeNs() {
+    timespec ts{};
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return 0;
+    return static_cast<int64_t>(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
+}
 
 static void stopHardwareDecoder(HardwareMpeg2Decoder *hw) {
     if (!hw || !hw->codec) return;
@@ -235,10 +247,43 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
         AMediaCodecBufferInfo info{};
         ssize_t status = AMediaCodec_dequeueOutputBuffer(hw->codec, &info, 0);
         if (status >= 0) {
-            media_status_t released = AMediaCodec_releaseOutputBuffer(
-                hw->codec, static_cast<size_t>(status), true);
+            media_status_t released = AMEDIA_OK;
+            const int64_t nowNs = monotonicTimeNs();
+            const int64_t ptsUs = info.presentationTimeUs;
+
+            if (nowNs > 0 && ptsUs >= 0) {
+                // Schedule Surface output against the monotonic clock using source PTS.
+                const int64_t ptsDeltaUs = hw->presentationBaseSet
+                    ? ptsUs - hw->lastPresentationTimeUs : 0;
+                if (!hw->presentationBaseSet || ptsDeltaUs < 0 || ptsDeltaUs > 2000000) {
+                    hw->firstPresentationTimeUs = ptsUs;
+                    hw->presentationStartNs = nowNs + 50000000LL;
+                    hw->presentationBaseSet = true;
+                    if (hw->rendered > 0) {
+                        writeDebug("HARDWARE PRESENTATION CLOCK: re-anchored after timestamp discontinuity");
+                    }
+                }
+
+                const int64_t scheduledNs = hw->presentationStartNs +
+                    (ptsUs - hw->firstPresentationTimeUs) * 1000LL;
+                released = AMediaCodec_releaseOutputBufferAtTime(
+                    hw->codec, static_cast<size_t>(status), scheduledNs);
+                hw->lastPresentationTimeUs = ptsUs;
+                hw->scheduled++;
+                if (hw->scheduled == 1) {
+                    char msg[192];
+                    snprintf(msg, sizeof(msg),
+                        "HARDWARE PRESENTATION: timestamp scheduling active, first_pts_us=%lld",
+                        static_cast<long long>(ptsUs));
+                    writeDebug(msg);
+                }
+            } else {
+                released = AMediaCodec_releaseOutputBuffer(
+                    hw->codec, static_cast<size_t>(status), true);
+            }
+
             if (released != AMEDIA_OK) {
-                hw->failureReason = "releaseOutputBuffer failed: " + std::to_string(released);
+                hw->failureReason = "release output buffer failed: " + std::to_string(released);
                 return false;
             }
             hw->rendered++;
