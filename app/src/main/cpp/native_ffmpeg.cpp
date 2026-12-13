@@ -866,7 +866,7 @@ static std::string nativePlayback(
             goto cleanup;
         }
 
-        if (deinterlaceMode != 1 && !useHardwareDecoder) {
+        if ((deinterlaceMode == 0 || deinterlaceMode == 2) && !useHardwareDecoder) {
             graph = avfilter_graph_alloc();
             if (!graph) {
                 report = "Could not allocate the deinterlacing filter.";
@@ -923,7 +923,11 @@ static std::string nativePlayback(
                 graph->nb_threads, graph->thread_type);
             writeDebug(filterInfo);
         } else {
-            writeDebug("FILTER GRAPH: bypassed (deinterlacing OFF)");
+            writeDebug(deinterlaceMode == 1
+                ? "FILTER GRAPH: bypassed (deinterlacing OFF)"
+                : deinterlaceMode == 3
+                    ? "FILTER GRAPH: bypassed (Decoder mode; native decoder output)"
+                    : "FILTER GRAPH: bypassed (hardware decoder active)");
         }
 
         packet = av_packet_alloc();
@@ -945,6 +949,7 @@ static std::string nativePlayback(
             std::to_string(decoder->height) +
             (deinterlaceMode == 1 ? " | Deinterlacing OFF" :
              deinterlaceMode == 2 ? " | YADIF (all frames)" :
+             deinterlaceMode == 3 ? " | Decoder output (no FFmpeg deinterlacing)" :
                                     " | Automatic (interlaced only)");
 
         while (!stopRequested.load()) {
