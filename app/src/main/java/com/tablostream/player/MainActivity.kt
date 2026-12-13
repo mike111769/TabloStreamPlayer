@@ -13,6 +13,8 @@ import android.widget.*
 import android.graphics.Color
 import android.view.Gravity
 import android.widget.FrameLayout
+import android.media.MediaCodecList
+import android.media.MediaCodecInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -113,6 +115,11 @@ class MainActivity : Activity() {
             setOnClickListener { showPlaybackSettings() }
         }
         root.addView(playbackSettings)
+        val codecInventory = Button(this).apply {
+            text = "Inspect Android video codecs"
+            setOnClickListener { showAndroidCodecInventory() }
+        }
+        root.addView(codecInventory)
         val nativeTest = Button(this).apply {
             text = "Test Native FFmpeg"
             setOnClickListener {
@@ -126,6 +133,72 @@ class MainActivity : Activity() {
         root.addView(nativeTest)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
+    }
+
+    private fun showAndroidCodecInventory() {
+        val codecs = MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos
+        val videoDecoders = codecs.filter { info ->
+            !info.isEncoder && info.supportedTypes.any { it.startsWith("video/") }
+        }
+        val mpeg2Decoders = videoDecoders.filter { info ->
+            info.supportedTypes.any { it.equals("video/mpeg2", ignoreCase = true) }
+        }
+
+        val report = StringBuilder()
+        report.append("ANDROID MEDIA CODEC INVENTORY\n")
+        report.append("Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n")
+        report.append("Android API: ${android.os.Build.VERSION.SDK_INT}\n\n")
+        report.append("MPEG-2 DECODERS: ${mpeg2Decoders.size}\n")
+
+        if (mpeg2Decoders.isEmpty()) {
+            report.append("No Android MediaCodec decoder advertises video/mpeg2.\n")
+        } else {
+            mpeg2Decoders.forEach { info ->
+                report.append("\n${info.name}\n")
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    report.append("Hardware accelerated: ${info.isHardwareAccelerated}\n")
+                    report.append("Software only: ${info.isSoftwareOnly}\n")
+                    report.append("Vendor: ${info.isVendor}\n")
+                }
+                val mime = info.supportedTypes.first {
+                    it.equals("video/mpeg2", ignoreCase = true)
+                }
+                val caps = info.getCapabilitiesForType(mime)
+                report.append("Color formats: ${caps.colorFormats.joinToString { "0x%08X".format(it) }}\n")
+                caps.videoCapabilities?.let { video ->
+                    report.append("Width range: ${video.supportedWidths}\n")
+                    report.append("Height range: ${video.supportedHeights}\n")
+                    report.append("1080x1920 size supported: ${video.isSizeSupported(1920, 1080)}\n")
+                }
+                report.append("Profiles: ${caps.profileLevels.joinToString { "profile=${it.profile},level=${it.level}" }}\n")
+            }
+        }
+
+        report.append("\nOTHER VIDEO DECODERS (${videoDecoders.size}):\n")
+        videoDecoders.forEach { info ->
+            val types = info.supportedTypes.filter { it.startsWith("video/") }
+            val hardware = if (android.os.Build.VERSION.SDK_INT >= 29) {
+                if (info.isHardwareAccelerated) "hardware"
+                else if (info.isSoftwareOnly) "software"
+                else "unspecified"
+            } else {
+                "classification unavailable"
+            }
+            report.append("${info.name} [$hardware]: ${types.joinToString()}\n")
+        }
+
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Android codec inventory")
+            .setMessage(report.toString())
+            .setPositiveButton("Close", null)
+            .setNeutralButton("Copy report") { _, _ ->
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(
+                    android.content.ClipData.newPlainText("Android codec inventory", report.toString())
+                )
+                Toast.makeText(this, "Codec report copied.", Toast.LENGTH_SHORT).show()
+            }
+            .show()
     }
 
     private fun showPlaybackSettings() {
@@ -214,12 +287,10 @@ class MainActivity : Activity() {
         busy(true, "Checking tuner availability for ${channel.displayName}…")
         worker.execute {
             try {
-                // Release any previous session before requesting another tuner.
                 val oldToken = activeWatchToken
                 activeWatchToken = ""
                 if (oldToken.isNotBlank()) api.endWatch(oldToken)
 
-                // Informational tuner check only: behave like TabloView's "Try Anyway".
                 val tunerMessage = try {
                     val snapshot = api.getTunerSnapshot()
                     if (snapshot.free <= 0) {
@@ -237,7 +308,6 @@ class MainActivity : Activity() {
                 activeWatchToken = stream.token
                 playingChannel = channel
 
-                // Read the real stream once to identify its broadcast resolution.
                 val report = NativeFfmpeg.decodeTest(stream.playlistUrl, 12)
                 val match = Regex("Resolution: (\\d+) x (\\d+)").find(report)
                 val resolution = match?.let {
