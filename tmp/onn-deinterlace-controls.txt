@@ -1,0 +1,48 @@
+===== DEINTERLACE CLASS =====
+total 0
+drwxr-xr-x   2 root root 0 2026-12-13 14:18 .
+drwxr-xr-x 159 root root 0 1969-12-31 18:00 ..
+lrwxrwxrwx   1 root root 0 2026-12-13 14:18 di0 -> ../../devices/platform/multi-di/deinterlace/di0
+
+===== DEINTERLACE PLATFORM DEVICE =====
+total 0
+drwxr-xr-x 3 root root 0 2026-12-13 14:18 .
+drwxr-xr-x 4 root root 0 2026-12-13 14:18 ..
+drwxr-xr-x 3 root root 0 1969-12-31 18:00 di0
+find: /sys/devices/platform/multi-di/deinterlace/di0: Permission denied
+
+===== READABLE DEINTERLACE ATTRIBUTES =====
+
+===== MPEG-2 CODEC CONFIGURATION =====
+/vendor/etc/media_codecs_amlogic_video.xml-182-            <Limit name="bitrate" range="1-300000000" />
+/vendor/etc/media_codecs_amlogic_video.xml-183-            <Feature name="adaptive-playback" />
+/vendor/etc/media_codecs_amlogic_video.xml-184-            <Feature name="low-latency" />
+/vendor/etc/media_codecs_amlogic_video.xml-185-            <Limit name="concurrent-instances" max="9" />
+/vendor/etc/media_codecs_amlogic_video.xml-186-        </MediaCodec>
+/vendor/etc/media_codecs_amlogic_video.xml:187:        <MediaCodec name="c2.amlogic.mpeg2.decoder" type="video/mpeg2" >
+/vendor/etc/media_codecs_amlogic_video.xml-188-            <Limit name="alignment" value="2x2" />
+/vendor/etc/media_codecs_amlogic_video.xml-189-            <Limit name="block-size" value="16x16" />
+/vendor/etc/media_codecs_amlogic_video.xml-190-            <Limit name="size" min="96x96" max="1920x1920" />
+/vendor/etc/media_codecs_amlogic_video.xml-191-            <Limit name="block-count" range="1-8160" /> <!-- max 1920x1088 -->
+/vendor/etc/media_codecs_amlogic_video.xml-192-            <Limit name="blocks-per-second" min="1" max="489600" />
+/vendor/etc/media_codecs_amlogic_video.xml-193-            <Limit name="bitrate" range="1-300000000" />
+/vendor/etc/media_codecs_amlogic_video.xml-194-            <Feature name="adaptive-playback" />
+/vendor/etc/media_codecs_amlogic_video.xml-195-            <Feature name="tunneled-playback" />
+/vendor/etc/media_codecs_amlogic_video.xml-196-            <Limit name="concurrent-instances" max="9" />
+/vendor/etc/media_codecs_amlogic_video.xml-197-        </MediaCodec>
+/vendor/etc/media_codecs_amlogic_video.xml-198-        <MediaCodec name="c2.amlogic.mjpeg.decoder" type="video/x-motion-jpeg">
+/vendor/etc/media_codecs_amlogic_video.xml-199-            <Limit name="alignment" value="2x2" />
+/vendor/etc/media_codecs_amlogic_video.xml-200-            <Limit name="block-size" value="16x16" />
+/vendor/etc/media_codecs_amlogic_video.xml-201-            <Limit name="size" min="96x96" max="1920x1920" />
+/vendor/etc/media_codecs_amlogic_video.xml-202-            <Limit name="block-count" range="1-8160" /> <!-- max 1920x1088 -->
+/vendor/etc/media_codecs_amlogic_video.xml-203-            <Limit name="blocks-per-second" min="1" max="489600" />
+/vendor/etc/media_codecs_amlogic_video.xml-204-            <Limit name="bitrate" range="1-300000000" />
+/vendor/etc/media_codecs_amlogic_video.xml-205-            <Feature name="adaptive-playback" />
+
+===== DEINTERLACE DRIVER =====
+total 0
+drwxr-xr-x   2 root root 0 2026-12-13 14:18 .
+drwxr-xr-x 242 root root 0 2026-12-13 14:18 ..
+-?????????   ? ?    ?    ?                ? bind
+-?????????   ? ?    ?    ?                ? uevent
+-?????????   ? ?    ?    ?                ? unbind
