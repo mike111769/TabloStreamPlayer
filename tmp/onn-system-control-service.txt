@@ -1,0 +1,33 @@
+===== SYSTEM CONTROL PROCESS =====
+u:r:system_control:s0          root           401     1      53128   5756 0                   0 S systemcontrol
+
+===== ANDROID BINDER SERVICES =====
+14	android.hardware.boot.IBootControl/default: []
+59	background_install_control: [android.content.pm.IBackgroundInstallControlService]
+86	deviceidle: [android.os.IDeviceIdleController]
+106	hdmi_control: [android.hardware.hdmi.IHdmiControlService]
+165	permission: [android.os.IPermissionController]
+210	suspend_control: []
+211	suspend_control_internal: []
+
+===== HARDWARE BINDER SERVICES =====
+DM    ? vendor.amlogic.hardware.systemcontrol@1.0::ISystemControl/default             N/A        N/A    
+DM,FC ? vendor.amlogic.hardware.systemcontrol@1.1::ISystemControl/default             N/A        N/A    
+X     ? android.hardware.health@2.0::I*/* (/vendor/lib/hw/) (-2.1.droidlogic) N/A        N/A    
+
+===== AVAILABLE DUMPSYS SERVICES =====
+  android.hardware.boot.IBootControl/default
+  background_install_control
+  hdmi_control
+
+===== SYSTEM CONTROL EXECUTABLES =====
+
+===== SYSTEM CONTROL LIBRARIES =====
+/vendor/lib/libsystemcontrolservice.so
+/vendor/lib/vendor.amlogic.hardware.systemcontrol@1.0.so
+/vendor/lib/vendor.amlogic.hardware.systemcontrol@1.1.so
+
+===== SYSTEM CONTROL HARDWARE SERVICE CONTEXT =====
+1:vendor.amlogic.hardware.systemcontrol::ISystemControl              u:object_r:systemcontrol_hwservice:s0
+2-vendor.amlogic.hardware.droidvold::IDroidVold                      u:object_r:droidvold_hwservice:s0
+3-vendor.amlogic.hardware.tvserver::ITvServer                        u:object_r:tvserver_hwservice:s0
