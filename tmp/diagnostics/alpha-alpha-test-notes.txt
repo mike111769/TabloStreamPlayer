@@ -1,0 +1,12 @@
+Alpha Alpha playback test — December 13, 2026
+
+Tested:
+- KPRC 2.1
+- KPRC 2.3
+- KHOU 11.1
+- FOX 26.1
+
+Same 20-second test on each channel.
+Playback observations were otherwise unchanged.
+FOX 26.1 commercials played perfectly.
+FOX actual program still needs retesting.
