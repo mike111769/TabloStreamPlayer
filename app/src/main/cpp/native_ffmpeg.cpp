@@ -408,7 +408,7 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
     return progress;
 }
 
-static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window, int width, int height) {
+static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window, int width, int height, float frameRate) {
     if (!hw || !window || width <= 0 || height <= 0) {
         if (hw) hw->failureReason = "invalid decoder arguments or video dimensions";
         return false;
@@ -434,6 +434,15 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
     AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_WIDTH, width);
     AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_HEIGHT, height);
     AMediaFormat_setInt32(format, AMEDIAFORMAT_KEY_MAX_INPUT_SIZE, 2097152);
+    if (frameRate > 0.0f) {
+        AMediaFormat_setFloat(format, AMEDIAFORMAT_KEY_FRAME_RATE, frameRate);
+    }
+    char configInfo[256];
+    snprintf(configInfo, sizeof(configInfo),
+        "HW CONFIG channel=%s width=%d height=%d frame_rate=%.3f",
+        hw->channelLabel.c_str(), width, height,
+        frameRate > 0.0f ? frameRate : 0.0f);
+    writeDebug(configInfo);
     media_status_t status = AMediaCodec_configure(hw->codec, format, window, nullptr, 0);
     AMediaFormat_delete(format);
     if (status != AMEDIA_OK) {
@@ -580,7 +589,8 @@ static void writeDebug(const char *message) {
         (strncmp(message, "SESSION ", 8) != 0 &&
          strncmp(message, "HW STREAM ", 10) != 0 &&
          strncmp(message, "HW SUMMARY ", 11) != 0 &&
-         strncmp(message, "HW DETAIL ", 10) != 0)) return;
+         strncmp(message, "HW DETAIL ", 10) != 0 &&
+         strncmp(message, "HW CONFIG ", 10) != 0)) return;
     static std::atomic<bool> initialized(false);
     const bool firstWrite = !initialized.exchange(true);
     FILE *file = fopen(
@@ -849,7 +859,11 @@ static std::string nativePlayback(
         bool useHardwareDecoder = false;
         const bool hardwareOnly = decoderMode == 2;
         if (decoderMode >= 1 && stream->codecpar->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
-            useHardwareDecoder = startHardwareDecoder(&hardwareDecoder, window, decoder->width, decoder->height);
+            const float hardwareFrameRate = guessedFps.num > 0 && guessedFps.den > 0
+                ? static_cast<float>(av_q2d(guessedFps)) : 0.0f;
+            useHardwareDecoder = startHardwareDecoder(
+                &hardwareDecoder, window, decoder->width, decoder->height,
+                hardwareFrameRate);
             if (useHardwareDecoder) {
                 writeDebug("HARDWARE MPEG-2 DECODER READY");
             } else {
