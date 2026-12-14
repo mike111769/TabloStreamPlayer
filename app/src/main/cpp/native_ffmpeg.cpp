@@ -941,8 +941,14 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                     static_cast<int64_t>(status), info.size, nowNs,
                     "output buffer has no usable presentation timestamp");
                 hw->missingPts++;
+                const int64_t releaseStartNs = monotonicTimeNs();
                 released = AMediaCodec_releaseOutputBuffer(
                     hw->codec, static_cast<size_t>(status), true);
+                const int64_t releaseEndNs = monotonicTimeNs();
+                traceEvent("CODEC_RELEASE_CALL_NO_PTS", AV_NOPTS_VALUE,
+                    releaseEndNs - releaseStartNs, released,
+                    static_cast<int64_t>(status),
+                    "releaseOutputBuffer render=true duration_ns;status;buffer_index");
             }
 
             if (released != AMEDIA_OK) {
