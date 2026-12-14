@@ -3,7 +3,7 @@
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Latest handoff update:** Playback Cadence Investigation (9) — antenna reception confirmed good by user; TabloView comparison identified its Smooth motion (60 fps) FFmpeg field-rate filter; next work is to compare/replicate its 59.94-field/s processing and presentation behavior in TabloStream.  
+**Latest handoff update:** Playback Cadence Investigation (9) — added an optional BWDIF send_field 59.94-fps mode to the Alpha source to match TabloView Smooth motion; implementation is committed but not yet built or device-tested.  
 **Latest source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
 **Previous source commit:** `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96` — Increase per-session diagnostic trace cap to 64 MiB
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
@@ -143,3 +143,21 @@ Four channel traces and the separate debug log are safely committed and pushed i
 - Do not infer that the 60-fps setting alone will fix the issue. The TabloView filter expression is a known comparison target; equivalent behavior in TabloStream still needs implementation and device-side verification.
 - Public Android TV compatibility requirements also establish that TV implementations must decode MPEG-2 and deinterlace supported interlaced MPEG-2 streams for third-party apps. This reinforces that the task is to correctly use the device's supported playback path, not to blame reception. See Android 14 CDD MPEG-2 requirements: https://source.android.com/docs/compatibility/14/android-14-cdd.
 - User requested that this handoff be saved to GitHub as a precaution. Preserve branch `alpha-alpha-mpeg2-inspection`; do not create or switch branches.
+
+
+## BWDIF field-rate comparison implementation (2026-12-13, evening Central)
+
+- Added optional deinterlacing mode **BWDIF (60 fps)** to the existing Alpha settings without changing the default or existing mode indexes:
+  - Mode 0: Automatic, existing YADIF send_frame for interlaced frames.
+  - Mode 1: Off.
+  - Mode 2: YADIF send_frame for all frames.
+  - Mode 3: Decoder output / no FFmpeg deinterlacing.
+  - Mode 4: BWDIF `mode=send_field:parity=auto:deint=interlaced`, matching the essential TabloView Smooth motion (60 fps) filter behavior and producing approximately 59.94 output frames/s from 29.97 interlaced input.
+- Native implementation commit: `efb7603111c67da2235033fe9f4d618ae0acfd19` — adds BWDIF filter selection and descriptive playback status/logging.
+- UI implementation commit: `25616d12d58415ff02fb2a8f8c7bcccad8657e21` — adds the BWDIF option to Playback Settings.
+- Both commits were made directly on `alpha-alpha-mpeg2-inspection`; no branch was created or switched.
+- **Not yet built, installed, or runtime-tested.** Do not claim this works until user-side Gradle build and ONN verification.
+- Important: BWDIF is in the FFmpeg software-decoder/filter path. For a valid comparison, set **Video decoder: FFmpeg software** (decoder mode 0) and **Deinterlacing: BWDIF (60 fps)**. If the hardware decoder is active, the FFmpeg filter graph is bypassed; the new code logs that BWDIF is unavailable on the hardware-decoder path. This is intentional so the user can compare FFmpeg BWDIF against the prior FFmpeg software + Automatic/YADIF test.
+- Keep the comparison controlled: use KPRC 2.3, preserve the same software decoder mode, and compare the existing Automatic mode against BWDIF mode 4. Observe whether the repeating timed play→pause rhythm changes, motion cadence, audio sync, CPU load, and any AudioTrack underrun growth. The earlier software + Automatic run had 63 cumulative AudioTrack underruns; compare the new trace rather than assuming those caused the symptom.
+- User is currently watching KPRC 2.3 in TabloView with confirmed 100% signal. Let that reference playback continue; do not ask for an immediate new capture or disrupt it. User should report how TabloView's current playback looks, including whether its Smooth motion (60 fps) setting is enabled, before drawing a direct comparison.
+- Do not resume Amlogic vendor hardware-deinterlacing work yet; user previously reported no visible difference when toggling it.
