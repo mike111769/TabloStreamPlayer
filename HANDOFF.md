@@ -1,9 +1,9 @@
-# Playback Pause Investigation (7)
+# Playback Pause Investigation (8)
 
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Latest handoff update:** Playback Pause Investigation (7) — user completed qualitative observation of FFmpeg software + Automatic deinterlacing test; log retrieval now underway.  
+**Latest handoff update:** Playback Pause Investigation (8) — new KPRC 2.3 software + Automatic trace retrieved; initial mode and aspect-ratio findings recorded; underrun timing analysis underway.  
 **Latest source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
 **Previous source commit:** `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96` — Increase per-session diagnostic trace cap to 64 MiB
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
@@ -113,3 +113,17 @@ Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. I
 ## Exact stopping point
 
 Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit the old 32 MiB CSV trace cap; the separate `native-debug.txt` is unaffected. The user built and installed the updated APK with a 64 MiB per-session CSV cap and MPEG-2 `aspect_ratio_code` logging. The controlled KPRC 2.3 test used FFmpeg software decoding plus Automatic deinterlacing. The picture remained 4:3; the channel went to commercial at 8:14 PM Central. User reports the stop/catch-up symptom disappeared, but a repeating timed play→pause→play→pause rhythm remained. Playback is now to be stopped, and the current CSV plus `native-debug.txt` retrieved without clearing or deleting anything. No root cause has been established.
+
+## New KPRC 2.3 software + Automatic trace (2026-12-13, 8:13–8:20 PM Central)
+
+- User successfully merged and pushed local diagnostic commit `e18e343` plus merge commit `ec36bb7`; active branch is synchronized with origin. The untracked folder `tmp/diagnostics/channel-comparison-20261213-193830/` remains untouched.
+- New trace and app log are committed in `e18e343`:
+  - `tmp/diagnostics/software-auto-20261213/native-trace-20261213-201313-554-2_3__KPRCDT3.csv` (~12 MiB; 71,274 events; complete through 20:20:11.955 Central)
+  - `tmp/diagnostics/software-auto-20261213/native-debug.txt` (~2.5 KiB)
+- Trace footer reports `queue_drops=0` and `file_cap_drops=0`; this capture is complete and did not hit the 64 MiB cap.
+- First CSV event records `PLAYBACK_MODES` with decoder mode `0`, deinterlace mode `0`, Android API `34`. These correspond to the user's requested FFmpeg software video decoder + Automatic deinterlacing test. Do not infer hardware decoding from the generic debug-log label `HW STREAM`; the mode record is authoritative for the selected playback mode, while actual decoder path still needs event-level verification.
+- MPEG-2 sequence headers repeatedly report `aspect_ratio_code=3`, which signals 16:9 under MPEG-2 aspect-ratio coding. The user perceived the displayed picture as 4:3. Preserve this as a mismatch between stream signalling and visual observation; do not assert the television's actual displayed aspect or assume a rendering fault without further evidence.
+- Trace ends with cumulative `AudioTrack underruns=63`; initial audio writes report zero. This is a significant difference from the earlier KPRC 2.3 hardware-only + deinterlace-Off capture, which ended with zero underruns. The cumulative count alone does not establish when underruns occurred or whether they caused the repeated play→pause rhythm. Correlate each counter change with audio writes/decoded frames, video demux/decode/output cadence, and timestamps.
+- User's observed result remains: prior stop/catch-up behavior disappeared, but a timed repeated play→pause→play→pause rhythm remained. Do not call this smooth playback or a fix.
+- The debug log confirms AC-3 audio at 48 kHz stereo, MPEG-2 704×480 at 29.970 fps, interlaced sequence, top-field-first. Its generic `HW STREAM` label is not sufficient to establish the selected video decoder. The session-end debug summary says zero input packets/output frames, so prefer the complete CSV for actual event analysis.
+- Next analysis: inspect full trace event distribution and timestamps, determine actual software decoder/deinterlacer activity, map AudioTrack underrun counter increments over the session, and compare them with audio decode/write cadence and video output timing. No settings changes or new capture requests until this analysis is complete.
