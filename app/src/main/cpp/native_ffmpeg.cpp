@@ -597,8 +597,7 @@ static void traceWriter() {
                 const int millis = static_cast<int>((e.wallNs % 1000000000LL) / 1000000LL);
                 struct tm localTime{};
                 char wall[48] = "unknown";
-                if (localtime_r(&seconds, &localTime)) {
-                    char base[32]{};
+                if (localtime_r(&seconds, &localTime)) {                    char base[32]{};
                     strftime(base, sizeof(base), "%Y-%m-%d %H:%M:%S%z", &localTime);
                     snprintf(wall, sizeof(wall), "%s.%03d", base, millis);
                 }
@@ -675,8 +674,6 @@ static void stopTrace() {
     traceCondition.notify_one();
     if (traceWriterThread.joinable()) traceWriterThread.join();
 }
-
-static void updateAtomicMin(std::atomic<int64_t> &target, int64_t value) {
 
 static void updateAtomicMin(std::atomic<int64_t> &target, int64_t value) {
     int64_t current = target.load();
@@ -1197,8 +1194,7 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
         hw->inputPtsSamples++;
         hw->inputPtsSumUs += inputDeltaUs;
         if (hw->inputPtsSamples == 1) {
-            hw->inputPtsMinUs = hw->inputPtsMaxUs = inputDeltaUs;
-        } else {
+            hw->inputPtsMinUs = hw->inputPtsMaxUs = inputDeltaUs;        } else {
             hw->inputPtsMinUs = std::min(hw->inputPtsMinUs, inputDeltaUs);
             hw->inputPtsMaxUs = std::max(hw->inputPtsMaxUs, inputDeltaUs);
         }
@@ -1797,8 +1793,7 @@ static std::string nativePlayback(
                     packet->size, packetReadDurationNs, audioGapNs,
                     "audio stream packet");
                 r = avcodec_send_packet(audioDecoder, packet);
-                if (r >= 0) {
-                    while (avcodec_receive_frame(
+                if (r >= 0) {                    while (avcodec_receive_frame(
                                audioDecoder, audioFrame) >= 0) {
                         if (audioClockBasePtsUs == AV_NOPTS_VALUE &&
                             audioFrame->best_effort_timestamp != AV_NOPTS_VALUE &&
