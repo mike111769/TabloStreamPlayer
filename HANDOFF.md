@@ -3,8 +3,8 @@
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Branch HEAD before this handoff update:** `531030ed2f56642c1878f23d184924b853c904cf`  
-**Latest implementation commit before this handoff update:** `531030e` — Retain timestamped traces for channel comparisons
+**Branch HEAD before this handoff update:** `5ced0d76d16ce1b3a44f1c954c366a9c95ef4959`  
+**Latest implementation commit before this handoff update:** `5ced0d7` — Measure release duration for timestamp-less codec output
 
 ## Purpose and current state
 
@@ -50,6 +50,9 @@ The branch contains prior MPEG-2, decoder, timing, audio clock, AudioTrack, and 
 - `225d545` Keep periodic audio snapshots off synchronous debug I/O
 - `4b342bd` Trace MPEG-2 headers and decoder format changes
 - `531030e` Retain timestamped traces for channel comparisons
+- `892bbc7` Improve trace ordering and per-packet timing
+- `253f3eb` Trace MediaCodec creation and configuration outcomes
+- `5ced0d7` Measure release duration for timestamp-less codec output
 
 Earlier relevant commits:
 - `9d3497c` Add MPEG-2 elementary stream inspection diagnostics
@@ -109,7 +112,7 @@ These cumulative measurements do not establish the exact cause. Do not overstate
 - The newest **four** trace files are retained for cross-channel comparison.
 - Each file is capped at **32 MiB**. The in-memory event queue is bounded at **8,192 records**.
 - A dedicated writer thread performs file I/O. Playback and callback threads only timestamp and enqueue fixed-size events.
-- Each record contains an event sequence number, elapsed milliseconds, monotonic nanoseconds, local wall-clock timestamp including UTC offset, wall-clock epoch nanoseconds, event type, media PTS, numeric event fields, and detail text.
+- Each record contains an event sequence number, elapsed milliseconds, monotonic nanoseconds, local wall-clock timestamp including UTC offset, wall-clock epoch nanoseconds, event type, media PTS, numeric event fields, and detail text. Sequence numbers and timestamps are assigned while holding the queue lock so record order matches enqueue order across callback threads.
 - Queue-overflow and file-cap drops are written in the final trace footer.
 - The existing cumulative `HW SUMMARY` and `TIMING SUMMARY` remain.
 - The old 250-ms synchronous `AUDIO TRACK` file write was removed; the equivalent state is now recorded by the asynchronous `AUDIO_STATE` trace event.
@@ -119,9 +122,9 @@ These cumulative measurements do not establish the exact cause. Do not overstate
 - Session start/end, channel, trace path, playback modes, and ANativeWindow target dimensions/format.
 - Video/audio stream configuration, including codec, dimensions, frame rate, field order, bitrate, sample rate, channels, and time base.
 - Initial MPEG-2 bitstream headers: progressive-sequence and picture-structure flags, top-field-first, repeat-first-field, progressive-frame, and effective frame rate.
-- Video demux/input packet PTS/DTS, keyframe flag, packet size, read duration, inter-packet arrival gap, MediaCodec input-buffer wait, and queue duration.
+- Every demux packet's stream index, PTS/DTS, flags, duration, size, read duration, and monotonic arrival time; video input queue events additionally include inter-packet gap, keyframe flag, MediaCodec input-buffer wait, and queue duration.
 - Audio demux packet timing, decoded audio-frame timing, AudioTrack creation/play, each AudioTrack write result and duration, queue depth, playback head, timestamps, and explicit underrun-count increases.
-- MediaCodec output-buffer availability, output-empty intervals, output PTS, output index/size, release-to-surface target timestamp, lateness, and A/V clock relationship.
+- MediaCodec create/configure/start outcomes and durations; output-buffer availability, output-empty intervals, output PTS, output index/size, release-to-surface target timestamp, release-call duration (including timestamp-less output), lateness, and A/V clock relationship.
 - Individual MediaCodec `onFrameRendered` callback events with media PTS, callback-provided system timestamp, callback arrival timestamp, and delay.
 - The frame-rendered callback is evidence of the codec's render callback, **not proof of physical panel scanout**.
 
