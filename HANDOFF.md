@@ -1,4 +1,4 @@
-# Playback Pause Investigation (1)
+# Playback Pause Investigation (2)
 
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
@@ -8,7 +8,7 @@
 
 ## Purpose and current state
 
-The current Alpha Alpha playback symptom is a brief hesitation/pause approximately every **10–15 seconds**. Obvious stuttering has stopped; on FOX 26.1 the remaining pause is subtle but still noticeable.
+**Confirmed investigation objective:** FOX 26.1 performs substantially better than the other three test channels. Determine why the channel-dependent performance differs. Do not treat the previously recorded “10–15 seconds” pause interval as a current, verified symptom; it was inherited from an older handoff without fresh confirmation and is not a diagnostic premise.
 
 **The first version of the real-time event logger is now implemented and committed on this branch. It has NOT yet been built or tested on the ONN box.** The next step is local synchronization/build/package verification, then a controlled FOX test followed by equivalent captures from the other three test channels.
 
@@ -24,7 +24,7 @@ The current Alpha Alpha playback symptom is a brief hesitation/pause approximate
 - Avoid `exit`, `exit 1`, and `|| exit` in commands.
 - Avoid unnecessary log uploads; user prefers roughly two uploads per 24 hours. Prefer retaining multiple per-channel trace files locally and collecting them together.
 - Do not request a new playback capture until the instrumentation build is ready.
-- Handoff cadence: update `HANDOFF.md` every **10 user messages**. The user explicitly requested the naming format `<TOPIC> (x)`. Current topic/sequence is **Playback Pause Investigation (1)**. Since this handoff was last updated, 3 user messages have arrived; update again at the tenth user message.
+- Handoff cadence: update `HANDOFF.md` every **4 user messages** (not assistant turns). The user explicitly requested the naming format `<TOPIC> (x)`. Current topic/sequence is **Playback Pause Investigation (2)**. This handoff resets the user-message count; update again after the next 4 user messages.
 
 ## Current Git state
 
@@ -78,7 +78,7 @@ The ONN 4K box's intended MPEG-2 hardware component is **`c2.amlogic.mpeg2.decod
 
 User's latest observation (2026-12-13):
 - Obvious stuttering has stopped.
-- The remaining symptom is a brief playback pause/hesitation roughly every **10–15 seconds**.
+- Do not assume a particular pause interval or symptom frequency. The current goal is to explain FOX's better performance relative to the other three test channels.
 - On FOX 26.1 it is barely noticeable, but still present.
 - FOX is noticeably smoother than the other three test channels.
 - Do not assume why FOX is better. The logger now captures the stream format, MPEG-2 picture structure, packet timing, decoder output cadence, audio behavior, and render callbacks needed for a controlled comparison.
@@ -140,16 +140,16 @@ These cumulative measurements do not establish the exact cause. Do not overstate
 2. Build with the established Gradle wrapper.
 3. Verify the generated APK applicationId is exactly `com.tablostream.player.alpha` before installing. Do not overwrite TabloView Player or TabloView Player Alpha.
 4. Install on ONN using the explicit ADB target.
-5. Play FOX 26.1 long enough to reproduce the subtle 10–15-second pause. Confirm that a timestamped `native-trace-*.csv` file is created and contains `SESSION_START`, `CODEC_ACTIVE`, video/audio events, and a `TRACE_END` footer with drop counts.
-6. If the trace builds and records correctly, capture the other three test channels with the same player settings and similar durations. The last four trace files are retained so the channel comparison can be done together.
+5. Play FOX 26.1 and confirm that a timestamped `native-trace-*.csv` file is created and contains `SESSION_START`, `CODEC_ACTIVE`, per-packet demux events, codec events, audio events, and a `TRACE_END` footer with drop counts.
+6. Capture the other three test channels with the same player settings and similar durations. The last four trace files are retained so the channel comparison can be done together.
 7. Compare, in order: MPEG-2 format/picture structure; bitrate and packet/read gaps; input-buffer waits; MediaCodec output cadence and empty intervals; release scheduling and rendered callback intervals; AudioTrack writes, queue depth, and underruns; A/V clock relationship.
-8. Determine whether FOX's advantage comes from a less demanding/different encoded stream, more regular packet delivery, better hardware-decoder behavior, or audio/synchronization differences. Do not assume a cause before comparing traces.
+8. Determine the first subsystem where the other channels diverge from FOX. Do not assume a cause before comparing traces.
 
 ## Exact stopping point
 
-The first event logger is committed through `531030e` on the existing branch. Source changes are present in:
+The original event logger is committed through `531030e`; subsequent trace improvements are committed through `5ced0d7` on the existing branch. Recent additions improve cross-thread event ordering, per-packet demux timing, MediaCodec creation/configuration/start outcome visibility, and output-buffer release duration. Source changes are present in:
 - `app/src/main/cpp/native_ffmpeg.cpp`
 - `app/src/main/java/com/tablostream/player/NativeFfmpeg.kt`
 - `app/src/main/java/com/tablostream/player/NativeAudioOutput.kt`
 
-**No Android build or ONN runtime validation has been performed after these changes.** The next action is the user's local sync/build/package verification. Do not request a new playback capture until the build succeeds and the trace file is confirmed.
+**No Android build or ONN runtime validation has been performed after the latest trace improvements.** No GitHub Actions workflow is configured for these commits, and the assistant cannot run a build on the user's Ubuntu machine. The next action is local sync/build/package verification. Do not request a new playback capture until the build succeeds and the trace file is confirmed.
