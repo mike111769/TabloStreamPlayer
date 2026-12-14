@@ -3,6 +3,7 @@
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
+**Latest source commit:** `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96` — Increase per-session diagnostic trace cap to 64 MiB
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
 
 ## Confirmed objective
@@ -37,8 +38,8 @@ FOX 26.1 plays substantially better than the other three test channels. Determin
 - Each playback session writes a CSV under app-private path:
   `/data/user/0/com.tablostream.player.alpha/files/diagnostics/`
 - Filename pattern: `native-trace-YYYYMMDD-HHMMSS-mmm-<channel>.csv`.
-- Retains newest four traces; each CSV capped at 32 MiB; bounded 8,192-event queue and dedicated writer thread.
-- The 32 MiB cap applies **only to the per-session CSV trace**, not to the separate `native-debug.txt` app log. FOX reached the CSV cap because it was deliberately left running longest; this is useful longer-duration testing, not user error.
+- Retains newest four traces; each CSV cap was increased from 32 MiB to 64 MiB in commit `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96`; bounded 8,192-event queue and dedicated writer thread. This doubles the per-session ceiling while preserving bounded storage (up to roughly 256 MiB for four full traces). The change is committed but still needs a user-side build and runtime verification.
+- The CSV cap applies **only to the per-session CSV trace**, not to the separate `native-debug.txt` app log. It is now 64 MiB per session (previously 32 MiB). FOX reached the CSV cap because it was deliberately left running longest; this is useful longer-duration testing, not user error.
 - Trace includes wall-clock timestamp with UTC offset, monotonic time, sequence, stream metadata, MPEG-2 headers, per-packet demux timing, codec lifecycle/output/release timing, rendered-frame callbacks, audio/AudioTrack state, and trace drop counts.
 - `onFrameRendered` is a MediaCodec render callback, not proof of physical panel scanout.
 - Target hardware video decoder is `c2.amlogic.mpeg2.decoder`; code attempts explicit creation then MIME fallback. Check `CODEC_CREATE_RESULT` / `CODEC_ACTIVE`; do not assume explicit component succeeded.
@@ -92,4 +93,4 @@ Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. I
 
 ## Exact stopping point
 
-Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit only the CSV trace cap; the separate `native-debug.txt` is unaffected. Initial format differences and KPRC 2.3 timing anomalies are known, but no root cause has been established. The next work is deeper trace analysis, followed by a carefully bounded diagnostic-cap improvement if justified.
+Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit only the old 32 MiB CSV trace cap; the separate `native-debug.txt` is unaffected. The cap is now 64 MiB in source, pending local build/runtime verification. Initial format differences and KPRC 2.3 timing anomalies are known, but no root cause has been established. The next work is deeper trace analysis, followed by a carefully bounded diagnostic-cap improvement if justified.
