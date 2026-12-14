@@ -1,9 +1,9 @@
-# Playback Pause Investigation (8)
+# Playback Cadence Investigation (9)
 
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Latest handoff update:** Playback Pause Investigation (8) — new KPRC 2.3 software + Automatic trace retrieved; initial mode and aspect-ratio findings recorded; underrun timing analysis underway.  
+**Latest handoff update:** Playback Cadence Investigation (9) — antenna reception confirmed good by user; TabloView comparison identified its Smooth motion (60 fps) FFmpeg field-rate filter; next work is to compare/replicate its 59.94-field/s processing and presentation behavior in TabloStream.  
 **Latest source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
 **Previous source commit:** `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96` — Increase per-session diagnostic trace cap to 64 MiB
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
@@ -127,3 +127,19 @@ Four channel traces and the separate debug log are safely committed and pushed i
 - User's observed result remains: prior stop/catch-up behavior disappeared, but a timed repeated play→pause→play→pause rhythm remained. Do not call this smooth playback or a fix.
 - The debug log confirms AC-3 audio at 48 kHz stereo, MPEG-2 704×480 at 29.970 fps, interlaced sequence, top-field-first. Its generic `HW STREAM` label is not sufficient to establish the selected video decoder. The session-end debug summary says zero input packets/output frames, so prefer the complete CSV for actual event analysis.
 - Next analysis: inspect full trace event distribution and timestamps, determine actual software decoder/deinterlacer activity, map AudioTrack underrun counter increments over the session, and compare them with audio decode/write cadence and video output timing. No settings changes or new capture requests until this analysis is complete.
+
+
+## New direction: compare TabloView Smooth motion with TabloStream (2026-12-13, evening Central)
+
+- User explicitly confirms antenna reception is **100% signal** while watching KPRC 2.3 in TabloView. Treat RF reception/antenna as ruled out for the current playback investigation unless new contrary evidence appears.
+- User states other APKs can play the same content on the same ONN 4K box. Treat the ONN hardware as capable; investigate application pipeline/configuration differences rather than assuming a hardware limitation.
+- User previously placed Amlogic vendor hardware deinterlacing on the back burner because toggling it produced no visible picture difference. Do not resume that path unless later evidence warrants it.
+- The user forked TabloView for comparison. The relevant TabloView setting is **Smooth motion (60 fps)**:
+  - OFF: `bwdif=mode=send_frame:deint=interlaced,fps=30000/1001` — one deinterlaced output frame per input frame, approximately 29.97 fps.
+  - ON: `bwdif=mode=send_field:deint=interlaced,fps=60000/1001` — one output frame per field, approximately 59.94 fps.
+- This is a concrete lead for the repeated “picture-book” / timed play-pause motion. The investigation should compare deinterlacing cadence, output frame timestamps, frame scheduling, and display presentation—not just decoder throughput.
+- Next setup direction: add or configure a controlled **60-fps field-rate deinterlacing path** in TabloStream that is comparable to TabloView's `bwdif send_field` behavior, while preserving the current baseline and selectable decoder modes. Do not silently change the existing default or combine unrelated decoder/buffering/sync changes. First inspect the current Alpha pipeline and determine where a frame-rate doubling/filter stage can be inserted without breaking audio synchronization; instrument input field/frame cadence, generated output PTS, render scheduling, and audio clock relationship.
+- Compare in a controlled sequence on KPRC 2.3: existing baseline, then 59.94-field/s deinterlacing path. Keep decoder choice constant between those two tests wherever technically possible. Record visual motion, audio sync, pause rhythm, CPU use, and dropped/late output frames.
+- Do not infer that the 60-fps setting alone will fix the issue. The TabloView filter expression is a known comparison target; equivalent behavior in TabloStream still needs implementation and device-side verification.
+- Public Android TV compatibility requirements also establish that TV implementations must decode MPEG-2 and deinterlace supported interlaced MPEG-2 streams for third-party apps. This reinforces that the task is to correctly use the device's supported playback path, not to blame reception. See Android 14 CDD MPEG-2 requirements: https://source.android.com/docs/compatibility/14/android-14-cdd.
+- User requested that this handoff be saved to GitHub as a precaution. Preserve branch `alpha-alpha-mpeg2-inspection`; do not create or switch branches.
