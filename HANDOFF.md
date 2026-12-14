@@ -69,6 +69,17 @@ Existing uploaded capture:
 
 These are cumulative measurements. They do not identify the exact moment-by-moment cause of the pause. Do not treat the existing late counters as proof of physical display presentation timing. The cause could still be input delivery, MediaCodec output, Surface scheduling, AudioTrack starvation, or A/V synchronization.
 
+## Target hardware decoder context (important to the live investigation)
+
+The ONN 4K box exposes the Amlogic MPEG-2 hardware decoder as **`c2.amlogic.mpeg2.decoder`**. This is a key part of the active real-time investigation, not merely historical background.
+
+- Preserve the exact codec component name in diagnostic planning and event logs.
+- During source inspection and runtime diagnostics, verify which MediaCodec component is actually selected and configured; do not assume the requested codec name guarantees that the platform instantiated it.
+- Record the selected codec name and relevant MediaFormat/configuration details at decoder initialization.
+- Correlate input queue/dequeue activity, output-buffer availability, output PTS, release-to-Surface calls, and rendered-frame callbacks while this component is active.
+- The goal is to distinguish upstream packet/input starvation from delays or stalls in the Amlogic decoder, output release/presentation scheduling, and downstream audio/video synchronization.
+- Keep the current diagnostic-only constraint: do not change codec selection, decoder configuration, buffering, or playback timing while instrumenting.
+
 ## Next engineering task: implement event-level real-time diagnostics
 
 First inspect the actual source and existing logging architecture behind:
