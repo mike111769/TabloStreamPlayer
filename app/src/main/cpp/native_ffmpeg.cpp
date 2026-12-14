@@ -1611,7 +1611,7 @@ static std::string nativePlayback(
             goto cleanup;
         }
 
-        if ((deinterlaceMode == 0 || deinterlaceMode == 2) && !useHardwareDecoder) {
+        if ((deinterlaceMode == 0 || deinterlaceMode == 2 || deinterlaceMode == 4) && !useHardwareDecoder) {
             graph = avfilter_graph_alloc();
             if (!graph) {
                 report = "Could not allocate the deinterlacing filter.";
@@ -1637,23 +1637,25 @@ static std::string nativePlayback(
                     &source, avfilter_get_by_name("buffer"),
                     "input", args, nullptr, graph) < 0 ||
                 avfilter_graph_create_filter(
-                    &deinterlace, avfilter_get_by_name("yadif"),
-                    "yadif",
-                    deinterlaceMode == 2
-                        ? "mode=send_frame:parity=auto:deint=all"
-                        : "mode=send_frame:parity=auto:deint=interlaced",
+                    &deinterlace, avfilter_get_by_name(deinterlaceMode == 4 ? "bwdif" : "yadif"),
+                    deinterlaceMode == 4 ? "bwdif" : "yadif",
+                    deinterlaceMode == 4
+                        ? "mode=send_field:parity=auto:deint=interlaced"
+                        : deinterlaceMode == 2
+                            ? "mode=send_frame:parity=auto:deint=all"
+                            : "mode=send_frame:parity=auto:deint=interlaced",
                     nullptr, graph) < 0 ||
                 avfilter_graph_create_filter(
                     &sink, avfilter_get_by_name("buffersink"),
                     "output", nullptr, nullptr, graph) < 0) {
-                report = "Could not create the YADIF video filter.";
+                report = "Could not create the FFmpeg deinterlacing filter.";
                 goto cleanup;
             }
 
             if (avfilter_link(source, 0, deinterlace, 0) < 0 ||
                 avfilter_link(deinterlace, 0, sink, 0) < 0 ||
                 avfilter_graph_config(graph, nullptr) < 0) {
-                report = "Could not configure YADIF deinterlacing.";
+                report = "Could not configure FFmpeg deinterlacing.";
                 goto cleanup;
             }
 
@@ -1664,7 +1666,8 @@ static std::string nativePlayback(
             );
             char filterInfo[160];
             snprintf(filterInfo, sizeof(filterInfo),
-                "FILTER GRAPH: YADIF threads=%d thread_type=0x%x",
+                "FILTER GRAPH: %s threads=%d thread_type=0x%x",
+                deinterlaceMode == 4 ? "BWDIF send_field (59.94 fps)" : "YADIF",
                 graph->nb_threads, graph->thread_type);
             writeDebug(filterInfo);
         } else {
@@ -1672,7 +1675,9 @@ static std::string nativePlayback(
                 ? "FILTER GRAPH: bypassed (deinterlacing OFF)"
                 : deinterlaceMode == 3
                     ? "FILTER GRAPH: bypassed (Decoder mode; native decoder output)"
-                    : "FILTER GRAPH: bypassed (hardware decoder active)");
+                    : deinterlaceMode == 4
+                        ? "FILTER GRAPH: BWDIF unavailable on hardware-decoder path"
+                        : "FILTER GRAPH: bypassed (hardware decoder active)");
         }
 
         packet = av_packet_alloc();
@@ -1695,6 +1700,7 @@ static std::string nativePlayback(
             (deinterlaceMode == 1 ? " | Deinterlacing OFF" :
              deinterlaceMode == 2 ? " | YADIF (all frames)" :
              deinterlaceMode == 3 ? " | Decoder output (no FFmpeg deinterlacing)" :
+             deinterlaceMode == 4 ? " | BWDIF send_field (59.94 fps; interlaced only)" :
                                     " | Automatic (interlaced only)");
 
         while (!stopRequested.load()) {
