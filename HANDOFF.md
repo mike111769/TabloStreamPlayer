@@ -1,4 +1,4 @@
-# Playback Pause Investigation (5)
+# Playback Pause Investigation (6)
 
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
@@ -40,7 +40,7 @@ FOX 26.1 plays substantially better than the other three test channels. Determin
   `/data/user/0/com.tablostream.player.alpha/files/diagnostics/`
 - Filename pattern: `native-trace-YYYYMMDD-HHMMSS-mmm-<channel>.csv`.
 - Retains newest four traces; each CSV cap was increased from 32 MiB to 64 MiB in commit `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96`; bounded 8,192-event queue and dedicated writer thread. This doubles the per-session ceiling while preserving bounded storage (up to roughly 256 MiB for four full traces). The change is committed but still needs a user-side build and runtime verification.
-- The CSV cap applies **only to the per-session CSV trace**, not to the separate `native-debug.txt` app log. It is now 64 MiB per session (previously 32 MiB). FOX reached the CSV cap because it was deliberately left running longest; this is useful longer-duration testing, not user error.
+- The CSV cap applies **only to the per-session CSV trace**, not to the separate `native-debug.txt` app log. The 64 MiB cap and aspect-ratio instrumentation are now confirmed in the user's built and installed diagnostic APK.
 - Trace includes wall-clock timestamp with UTC offset, monotonic time, sequence, stream metadata, MPEG-2 headers, per-packet demux timing, codec lifecycle/output/release timing, rendered-frame callbacks, audio/AudioTrack state, and trace drop counts.
 - `onFrameRendered` is a MediaCodec render callback, not proof of physical panel scanout.
 - Target hardware video decoder is `c2.amlogic.mpeg2.decoder`; code attempts explicit creation then MIME fallback. Check `CODEC_CREATE_RESULT` / `CODEC_ACTIVE`; do not assume explicit component succeeded.
@@ -73,7 +73,7 @@ Test-content differences must be retained when interpreting:
 | KPRC 2.3 | 704×480, 29.97 fps | Interlaced |
 
 - KPRC 2.3 bitstream reports `progressive_sequence=0`, `top_field_first=1`, and `progressive_frame=0`. The original trace did not preserve MPEG-2 sequence-header aspect-ratio code; the current source now logs `aspect_ratio_code` in each `MPEG2_BITSTREAM_HEADER` detail so the next capture can confirm or reject the user's 4:3 impression.
-- 704×480 alone does not prove 4:3. Aspect-ratio signalling has not yet been confirmed; do not state the encoded aspect ratio as fact.
+- 704×480 alone does not prove 4:3. The new build records `aspect_ratio_code`; a current KPRC 2.3 observation confirms the displayed picture remains 4:3 during *Star Trek: The Next Generation*, but the bitstream's signalled aspect code still needs confirmation from a new trace.
 - Preliminary `CODEC_CREATE_RESULT` observations indicate all four channels created the same Amlogic decoder; no evidence so far that one channel fell back to software video decoding.
 - FOX trace hit the 32 MiB cap and reports dropped events at the tail. The other three traces were reported to have no cap issue and zero dropped events.
 - Around the user's reported 7:46 PM scene, the KPRC 2.3 trace shows a video input queue gap of about 175 ms at approximately 19:46:00.148 Central; the associated demux read itself was only about 1.25 ms. A cluster of five `CODEC_FRAME_RENDERED_CB` records was delivered around 19:46:00.098, with callback dispatch delays roughly 76–160 ms, while the callback's recorded render-system timestamps are spaced at approximately 16.7 ms. These are different clocks: delayed callback delivery is not proof that physical presentation was late. AudioTrack underruns remained zero. This is a useful timing correlation, not a root-cause finding.
@@ -82,6 +82,15 @@ Test-content differences must be retained when interpreting:
 ## Older FOX capture context
 
 Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. It predates the new event logger and cannot provide the same per-event comparison. It showed 720p59.94 progressive MPEG-2, 14 AudioTrack underruns, and rising late-frame rates near the end, but cumulative metrics do not establish cause. Do not conflate it with the new four-channel trace set.
+
+## Current controlled playback experiment (2026-12-13 evening, Central)
+
+- User built and installed the updated diagnostic APK containing the 64 MiB CSV cap and MPEG-2 sequence-header `aspect_ratio_code` logging.
+- User is testing KPRC 2.3 with **FFmpeg software video decoding** and **Automatic deinterlacing**. This intentionally changes both variables relative to the prior baseline (hardware-only decoder mode 2 and deinterlacing Off mode 1); it is a combined intervention, not an isolated test of either variable.
+- At the latest user observation, the program had advanced from the original *Star Trek* episode to *Star Trek: The Next Generation*. The picture was still 4:3, and the channel had just gone to commercial at **8:14 PM Central**.
+- Do not ask the user to change settings or capture/upload another log immediately. First obtain the user's qualitative result: whether the earlier slow-motion/“Matrix” effect and step→pause→repeat motion improved, whether motion is consistently smooth, whether audio remains synchronized, and whether CPU load/performance is acceptable.
+- If playback improves, this supports a problem associated with the prior hardware-only + deinterlacing-Off combination, but does not identify which setting was responsible. Follow with one carefully chosen isolated test only after reviewing the result.
+- The displayed 4:3 format is a content/format observation, not evidence of a playback fault. Use the new `aspect_ratio_code` trace field to confirm the stream's signalling when a new trace is eventually collected.
 
 ## Exact next steps
 
@@ -94,4 +103,4 @@ Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. I
 
 ## Exact stopping point
 
-Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit only the old 32 MiB CSV trace cap; the separate `native-debug.txt` is unaffected. The cap is now 64 MiB in source, pending local build/runtime verification. The next source build also records the MPEG-2 sequence aspect-ratio code, which the prior parser discarded. Initial format differences and KPRC 2.3 timing anomalies are known, but no root cause has been established. The next work is deeper trace analysis, followed by a carefully bounded diagnostic-cap improvement if justified.
+Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit the old 32 MiB CSV trace cap; the separate `native-debug.txt` is unaffected. The user has now built and installed the updated APK with a 64 MiB per-session CSV cap and MPEG-2 `aspect_ratio_code` logging. A controlled KPRC 2.3 test is underway using FFmpeg software decoding plus Automatic deinterlacing. At the latest observation, *Star Trek: The Next Generation* was on screen in 4:3 and the channel had just gone to commercial at 8:14 PM Central. Wait for the user's playback-quality observations before changing settings or requesting another log. No root cause has been established.
