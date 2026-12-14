@@ -495,7 +495,7 @@ static void traceWriter() {
             "Could not open native event trace file");
     } else {
         setvbuf(file, nullptr, _IOFBF, 64 * 1024);
-        fprintf(file, "sequence,elapsed_ms,monotonic_ns,wall_local,wall_epoch_ns,event,pts_us,a,b,c,detail\\n");
+        fprintf(file, "sequence,elapsed_ms,monotonic_ns,wall_local,wall_epoch_ns,event,pts_us,a,b,c,detail\n");
     }
 
     std::array<TraceEvent, 256> batch{};
@@ -537,11 +537,11 @@ static void traceWriter() {
                 char detail[sizeof(e.detail) + 1]{};
                 snprintf(detail, sizeof(detail), "%s", e.detail);
                 for (char *p = detail; *p; ++p) {
-                    if (*p == '"' || *p == '\\n' || *p == '\\r') *p = '\\'';
+                    if (*p == '"' || *p == '\n' || *p == '\r') *p = '\\'';
                     if (*p == ',') *p = ';';
                 }
                 const int written = fprintf(file,
-                    "%llu,%.3f,%lld,%s,%lld,%s,%lld,%lld,%lld,%lld,\"%s\"\\n",
+                    "%llu,%.3f,%lld,%s,%lld,%s,%lld,%lld,%lld,%lld,\"%s\"\n",
                     static_cast<unsigned long long>(e.sequence),
                     (e.monotonicNs - traceMonotonicAnchorNs) / 1e6,
                     static_cast<long long>(e.monotonicNs), wall,
@@ -557,7 +557,7 @@ static void traceWriter() {
     }
 
     if (file) {
-        fprintf(file, "# TRACE_END queue_drops=%llu file_cap_drops=%llu\\n",
+        fprintf(file, "# TRACE_END queue_drops=%llu file_cap_drops=%llu\n",
             static_cast<unsigned long long>(traceQueueDrops.load()),
             static_cast<unsigned long long>(traceFileCapDrops.load()));
         fflush(file);
