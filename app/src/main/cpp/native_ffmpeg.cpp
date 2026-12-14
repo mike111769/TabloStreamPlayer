@@ -392,6 +392,7 @@ struct HardwareMpeg2Decoder {
     uint64_t inputPtsBackward = 0, inputPtsGaps = 0;
     int64_t lastOutputPtsUs = AV_NOPTS_VALUE;
     int64_t lastReleaseNs = 0;
+    int64_t lastNoOutputEventNs = 0;
     uint64_t outputPtsSamples = 0, releaseSamples = 0;
     int64_t outputPtsSumUs = 0, outputPtsMinUs = 0, outputPtsMaxUs = 0;
     int64_t releaseSumNs = 0, releaseMinNs = 0, releaseMaxNs = 0;
@@ -881,6 +882,14 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
         } else if (status == AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED) {
             progress = true;
         } else if (status == AMEDIACODEC_INFO_TRY_AGAIN_LATER) {
+            if (nowNs > 0 && (hw->lastNoOutputEventNs == 0 ||
+                nowNs - hw->lastNoOutputEventNs >= 100000000LL)) {
+                traceEvent("CODEC_OUTPUT_EMPTY", hw->lastOutputPtsUs,
+                    static_cast<int64_t>(hw->submitted),
+                    static_cast<int64_t>(hw->rendered), nowNs,
+                    "MediaCodec dequeueOutputBuffer TRY_AGAIN_LATER");
+                hw->lastNoOutputEventNs = nowNs;
+            }
             if (batchFrames > 0) {
                 hw->outputBatchCount++;
                 hw->outputBatchFrames += batchFrames;
@@ -955,7 +964,7 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
         hw->codecName.c_str(), width, height, frameRate);
     traceEvent("CODEC_ACTIVE", AV_NOPTS_VALUE, width, height,
         static_cast<int64_t>(frameRate * 1000.0f), activeInfo);
-    using SetFrameRenderedCallbackFn = (*
+    using SetFrameRenderedCallbackFn = media_status_t (*)(
         AMediaCodec *,
         void (*)(AMediaCodec *, void *, int64_t, int64_t),
         void *
@@ -1029,6 +1038,9 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
         hw->inputBufferWaitMaxNs = std::max(hw->inputBufferWaitMaxNs, waitNs);
     }
     if (inputIndex < 0) {
+        traceEvent("CODEC_INPUT_UNAVAILABLE", AV_NOPTS_VALUE,
+            inputIndex, inputWaitEndNs - inputWaitStartNs, packet->size,
+            "dequeueInputBuffer returned no input slot");
         hw->failureReason = "dequeueInputBuffer returned " + std::to_string(inputIndex);
         return false;
     }
@@ -1636,7 +1648,7 @@ static std::string nativePlayback(
                 lastAudioPacketArrivalNs = packetArrivalNs;
                 traceEvent("AUDIO_DEMUX_PACKET", audioPtsUs,
                     packet->size, packetReadDurationNs, audioGapNs,
-                    (packet->flags & AV_PKT_FLAG_KEY) ? "key" : "audio");
+                    "audio stream packet");
                 r = avcodec_send_packet(audioDecoder, packet);
                 if (r >= 0) {
                     while (avcodec_receive_frame(
