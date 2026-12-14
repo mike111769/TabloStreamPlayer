@@ -16,6 +16,10 @@
 #include <condition_variable>
 #include <mutex>
 #include <thread>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <utility>
 #include <dlfcn.h>
 
 #include <android/native_window.h>
@@ -464,6 +468,7 @@ static std::atomic<uint64_t> traceQueueDrops{0};
 static std::atomic<uint64_t> traceFileCapDrops{0};
 static int64_t traceMonotonicAnchorNs = 0;
 static int64_t traceWallAnchorNs = 0;
+static char traceSessionFilePath[320]{};
 
 static void traceEvent(const char *type, int64_t ptsUs = AV_NOPTS_VALUE,
                        int64_t a = 0, int64_t b = 0, int64_t c = 0,
@@ -493,10 +498,64 @@ static void traceEvent(const char *type, int64_t ptsUs = AV_NOPTS_VALUE,
     traceCondition.notify_one();
 }
 
+static void configureTraceFilePath(const char *channel) {
+    static const char *directory =
+        "/data/user/0/com.tablostream.player.alpha/files/diagnostics";
+    mkdir(directory, 0700);
+
+    timespec wall{};
+    clock_gettime(CLOCK_REALTIME, &wall);
+    const time_t seconds = static_cast<time_t>(wall.tv_sec);
+    struct tm localTime{};
+    char stamp[32] = "unknown";
+    if (localtime_r(&seconds, &localTime))
+        strftime(stamp, sizeof(stamp), "%Y%m%d-%H%M%S", &localTime);
+
+    char safeChannel[32]{};
+    size_t used = 0;
+    if (channel) {
+        for (const char *p = channel; *p && used < sizeof(safeChannel) - 1; ++p) {
+            const char c = *p;
+            const bool safe = (c >= 'a' && c <= 'z') ||
+                (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+            safeChannel[used++] = safe ? c : '_';
+        }
+    }
+    if (used == 0) snprintf(safeChannel, sizeof(safeChannel), "channel");
+
+    snprintf(traceSessionFilePath, sizeof(traceSessionFilePath),
+        "%s/native-trace-%s-%03d-%s.csv", directory, stamp,
+        static_cast<int>(wall.tv_nsec / 1000000L), safeChannel);
+
+    // Keep the four most recent channel captures so a multi-channel comparison
+    // can be collected before the user needs to export the files.
+    DIR *dir = opendir(directory);
+    if (!dir) return;
+    std::vector<std::pair<time_t, std::string>> existing;
+    dirent *entry = nullptr;
+    while ((entry = readdir(dir)) != nullptr) {
+        const char *name = entry->d_name;
+        const size_t length = strlen(name);
+        if (strncmp(name, "native-trace-", 13) != 0 ||
+            length < 17 || strcmp(name + length - 4, ".csv") != 0) continue;
+        std::string fullPath = std::string(directory) + "/" + name;
+        struct stat info{};
+        if (stat(fullPath.c_str(), &info) == 0)
+            existing.emplace_back(info.st_mtime, fullPath);
+    }
+    closedir(dir);
+    std::sort(existing.begin(), existing.end(),
+        [](const auto &left, const auto &right) {
+            return left.first < right.first;
+        });
+    while (existing.size() > 3) {
+        unlink(existing.front().second.c_str());
+        existing.erase(existing.begin());
+    }
+}
+
 static void traceWriter() {
-    static const char *path =
-        "/data/user/0/com.tablostream.player.alpha/files/diagnostics/native-trace.csv";
-    FILE *file = fopen(path, "w");
+    FILE *file = fopen(traceSessionFilePath, "w");
     if (!file) {
         __android_log_print(ANDROID_LOG_ERROR, "TabloFFmpeg",
             "Could not open native event trace file");
@@ -594,8 +653,10 @@ static void startTrace(const char *channel) {
     traceWallAnchorNs = static_cast<int64_t>(wall.tv_sec) * 1000000000LL + wall.tv_nsec;
     traceRunning.store(true);
     try {
+        configureTraceFilePath(channel);
         traceWriterThread = std::thread(traceWriter);
         traceEvent("SESSION_START", AV_NOPTS_VALUE, 0, 0, 0, channel);
+        traceEvent("TRACE_FILE", AV_NOPTS_VALUE, 0, 0, 0, traceSessionFilePath);
     } catch (...) {
         traceRunning.store(false);
         __android_log_print(ANDROID_LOG_ERROR, "TabloFFmpeg",
