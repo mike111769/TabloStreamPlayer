@@ -11,4 +11,5 @@ object NativeFfmpeg {
     external fun decodeTest(playlistUrl: String, maxFrames: Int): String
     external fun play(playlistUrl: String, channelName: String, surface: Surface, deinterlaceMode: Int, decoderMode: Int): String
     external fun stopPlayback()
+    external fun traceEvent(event: String, ptsUs: Long, a: Long, b: Long, c: Long, detail: String)
 }
