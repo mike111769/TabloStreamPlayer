@@ -1828,13 +1828,8 @@ static std::string nativePlayback(
                                 jstring snapshot = static_cast<jstring>(
                                     env->CallStaticObjectMethod(audioOutputClass, audioDiagnosticsMethod));
                                 if (snapshot) {
-                                    const char *text = env->GetStringUTFChars(snapshot, nullptr);
-                                    if (text) {
-                                        char audioInfo[768];
-                                        snprintf(audioInfo, sizeof(audioInfo), "AUDIO TRACK %s", text);
-                                        writeDebug(audioInfo);
-                                        env->ReleaseStringUTFChars(snapshot, text);
-                                    }
+                                    // NativeAudioOutput.diagnostics() emits AUDIO_STATE
+                                    // directly to the asynchronous event trace.
                                     env->DeleteLocalRef(snapshot);
                                 }
                                 lastAudioDiagnostics = clockNow;
