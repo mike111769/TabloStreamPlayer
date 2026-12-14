@@ -1,4 +1,4 @@
-# Playback Pause Investigation (3)
+# Playback Pause Investigation (4)
 
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
@@ -47,6 +47,22 @@ FOX 26.1 plays substantially better than the other three test channels. Determin
 ## Existing FOX capture
 
 Older uploaded capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. It predates the new event logger and cannot provide the same per-event comparison. It showed 720p59.94 progressive MPEG-2, 14 AudioTrack underruns, and rising late-frame rates near the end, but cumulative metrics do not establish cause. Do not conflate it with the new four-channel trace set.
+
+## Latest test observations and partial collection (2026-12-13 evening, Central)
+
+The new diagnostic APK is installed and the user has begun the four-channel comparison.
+
+- The user clarified the FOX capture context: on FOX 26.1, they watched the football game through its transition into commercials. The KPRC 2.1 and KHOU 11.1 tests began while those channels were already showing commercials. These are not identical program-content intervals; preserve this distinction when interpreting results.
+- The user then tested KPRC 2.3 while watching an original Star Trek episode. They believe it is a 4:3 presentation; do not assume encoded dimensions or interlace mode until the trace confirms them.
+- Around 7:46 PM Central, during an action/gun scene, the user observed an unusual slow-motion/Matrix-like presentation effect. The user clarified that the scene/action (not Kirk himself) was the relevant reference.
+- Later, during an Enterprise-in-orbit scene, motion appeared as repeated step → pause → repeat. This is a qualitative playback observation, not yet a diagnosis. Correlate both observations with the KPRC 2.3 trace's wall-clock and monotonic event timing.
+- Before KPRC 2.3 was played, the ONN diagnostics directory contained three new CSV traces:
+  - native-trace-20261213-192342-997-26_1__KRIVDT1.csv — FOX 26.1, 33,554,355 bytes (reached the 32 MiB file cap).
+  - native-trace-20261213-192949-851-2_1__KPRCDT1.csv — KPRC 2.1, 21,375,796 bytes.
+  - native-trace-20261213-193425-155-11_1__KHOUDT1.csv — KHOU 11.1, 9,919,324 bytes.
+- Those three files were copied successfully into a dated local tmp/diagnostics/channel-comparison-* folder, but were not committed or pushed, because the script correctly found only three CSVs.
+- native-debug.txt was also present on the ONN (255 KB), separate from the CSV traces. Do not upload it automatically unless analysis shows it is needed.
+- KPRC 2.3 playback has now completed, but its trace has not yet been collected. Retrieve the newest four CSVs promptly; the app retains only the newest four. Verify the 2.3 filename is present and ensure the four expected channels are represented before committing.
 
 ## Exact next steps
 
