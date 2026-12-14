@@ -455,7 +455,7 @@ struct TraceEvent {
 };
 
 static constexpr size_t TRACE_CAPACITY = 8192;
-static constexpr uint64_t TRACE_MAX_FILE_BYTES = 32ULL * 1024ULL * 1024ULL;
+static constexpr uint64_t TRACE_MAX_FILE_BYTES = 64ULL * 1024ULL * 1024ULL;
 static std::array<TraceEvent, TRACE_CAPACITY> traceQueue{};
 static size_t traceReadIndex = 0, traceWriteIndex = 0, traceCount = 0;
 static std::mutex traceMutex;
