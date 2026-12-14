@@ -537,8 +537,7 @@ static void traceWriter() {
                 char detail[sizeof(e.detail) + 1]{};
                 snprintf(detail, sizeof(detail), "%s", e.detail);
                 for (char *p = detail; *p; ++p) {
-                    if (*p == '"' || *p == '\n' || *p == '\r') *p = '\\'';
-                    if (*p == ',') *p = ';';
+                    if (*p == '\n' || *p == '\r' || *p == ',') *p = ';';
                 }
                 const int written = fprintf(file,
                     "%llu,%.3f,%lld,%s,%lld,%s,%lld,%lld,%lld,%lld,\"%s\"\n",
@@ -1857,7 +1856,7 @@ cleanup:
 
 extern "C"
 JNIEXPORT void JNICALL
-Java_com_tablostream_player_NativeFfmpeg_traceAudioEvent(
+Java_com_tablostream_player_NativeFfmpeg_traceEvent(
     JNIEnv *env, jobject, jstring eventName, jlong ptsUs,
     jlong a, jlong b, jlong c, jstring detail
 ) {
