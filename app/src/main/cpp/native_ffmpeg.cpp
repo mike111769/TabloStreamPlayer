@@ -533,7 +533,7 @@ static void traceWriter() {
                 char wall[48] = "unknown";
                 if (localtime_r(&seconds, &localTime)) {
                     char base[32]{};
-                    strftime(base, sizeof(base), "%Y-%m-%d %H:%M:%S", &localTime);
+                    strftime(base, sizeof(base), "%Y-%m-%d %H:%M:%S%z", &localTime);
                     snprintf(wall, sizeof(wall), "%s.%03d", base, millis);
                 }
                 char detail[sizeof(e.detail) + 1]{};
@@ -1247,6 +1247,9 @@ static std::string nativePlayback(
     playbackMetrics.lastReport = playbackMetrics.started;
     hardwareDecoder.channelLabel = channelLabel;
     startTrace(channelLabel.c_str());
+    traceEvent("SURFACE_TARGET", AV_NOPTS_VALUE,
+        ANativeWindow_getWidth(window), ANativeWindow_getHeight(window),
+        ANativeWindow_getFormat(window), "ANativeWindow dimensions and pixel format");
     traceEvent("PLAYBACK_MODES", AV_NOPTS_VALUE,
         decoderMode, deinterlaceMode, android_get_device_api_level(),
         "decoder_mode;deinterlace_mode;android_api");
@@ -1688,6 +1691,9 @@ static std::string nativePlayback(
                                 "AUDIO MASTER CLOCK BASE pts_us=%lld",
                                 static_cast<long long>(audioClockBasePtsUs));
                             writeDebug(clockInfo);
+                            traceEvent("AUDIO_MASTER_BASE", audioClockBasePtsUs,
+                                audioIndex, audioStream->time_base.num,
+                                audioStream->time_base.den, "AudioTrack master PTS origin");
                         }
                         if (!audioFrameLogged) {
                             char info[192];
