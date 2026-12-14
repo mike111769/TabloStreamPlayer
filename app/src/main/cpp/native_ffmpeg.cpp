@@ -451,7 +451,7 @@ struct TraceEvent {
     int64_t ptsUs = AV_NOPTS_VALUE;
     int64_t a = 0, b = 0, c = 0;
     char type[32]{};
-    char detail[96]{};
+    char detail[256]{};
 };
 
 static constexpr size_t TRACE_CAPACITY = 8192;
@@ -475,10 +475,6 @@ static void traceEvent(const char *type, int64_t ptsUs = AV_NOPTS_VALUE,
                        const char *detail = nullptr) {
     if (!traceRunning.load(std::memory_order_relaxed)) return;
     TraceEvent event{};
-    event.sequence = traceSequence.fetch_add(1, std::memory_order_relaxed) + 1;
-    event.monotonicNs = monotonicTimeNs();
-    event.wallNs = traceWallAnchorNs +
-        (event.monotonicNs - traceMonotonicAnchorNs);
     event.ptsUs = ptsUs;
     event.a = a; event.b = b; event.c = c;
     snprintf(event.type, sizeof(event.type), "%s", type ? type : "EVENT");
@@ -491,6 +487,12 @@ static void traceEvent(const char *type, int64_t ptsUs = AV_NOPTS_VALUE,
             traceQueueDrops.fetch_add(1, std::memory_order_relaxed);
             return;
         }
+        // Assign sequence and timestamp while holding the queue lock so CSV
+        // sequence order matches enqueue order even when callback threads race.
+        event.sequence = traceSequence.fetch_add(1, std::memory_order_relaxed) + 1;
+        event.monotonicNs = monotonicTimeNs();
+        event.wallNs = traceWallAnchorNs +
+            (event.monotonicNs - traceMonotonicAnchorNs);
         traceQueue[traceWriteIndex] = event;
         traceWriteIndex = (traceWriteIndex + 1) % TRACE_CAPACITY;
         ++traceCount;
@@ -826,11 +828,17 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                     hw->lateFrames++;
                     if (latenessNs > 20000000LL) hw->veryLateFrames++;
                 }
+                const int64_t releaseStartNs = monotonicTimeNs();
                 released = AMediaCodec_releaseOutputBufferAtTime(
                     hw->codec, static_cast<size_t>(status), scheduledNs);
+                const int64_t releaseEndNs = monotonicTimeNs();
                 traceEvent("CODEC_RELEASE_AT_TIME", ptsUs,
                     static_cast<int64_t>(status), scheduledNs, latenessNs,
                     released == AMEDIA_OK ? "release_ok" : "release_error");
+                traceEvent("CODEC_RELEASE_CALL", ptsUs,
+                    releaseEndNs - releaseStartNs, released,
+                    static_cast<int64_t>(status),
+                    "releaseOutputBufferAtTime duration_ns;status;buffer_index");
                 traceEvent("AV_SYNC_SAMPLE", ptsUs,
                     masterPtsUs, masterSampleNs, scheduledNs,
                     audioMasterReady ? "audio_master_clock" : "video_fallback_clock");
@@ -1680,6 +1688,26 @@ static std::string nativePlayback(
                     packetReadDurationNs, 0, "av_read_frame returned end/error");
                 break;
             }
+
+            const AVStream *packetStream = format->streams[packet->stream_index];
+            const int64_t packetPtsUs = packet->pts != AV_NOPTS_VALUE
+                ? av_rescale_q(packet->pts, packetStream->time_base, AVRational{1, 1000000})
+                : AV_NOPTS_VALUE;
+            const int64_t packetDtsUs = packet->dts != AV_NOPTS_VALUE
+                ? av_rescale_q(packet->dts, packetStream->time_base, AVRational{1, 1000000})
+                : AV_NOPTS_VALUE;
+            char packetDetail[192];
+            snprintf(packetDetail, sizeof(packetDetail),
+                "stream=%d pts_us=%lld dts_us=%lld flags=0x%x duration=%lld",
+                packet->stream_index,
+                static_cast<long long>(packetPtsUs),
+                static_cast<long long>(packetDtsUs),
+                packet->flags,
+                static_cast<long long>(packet->duration));
+            traceEvent(packet->stream_index == index ? "VIDEO_DEMUX_PACKET" :
+                (packet->stream_index == audioIndex ? "AUDIO_DEMUX_PACKET" : "OTHER_DEMUX_PACKET"),
+                packetPtsUs, packet->size, packetReadDurationNs,
+                packetArrivalNs, packetDetail);
 
             if (packet->stream_index == index) {
                 inspectMpeg2Packet(&hardwareDecoder.streamInspector, packet->data,
