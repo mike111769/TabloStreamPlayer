@@ -1,25 +1,43 @@
-# TabloStream Player — Project Handoff
+# Playback Pause Investigation (1)
 
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Branch HEAD before this handoff:** `d7e729e706f56836da7043c191ecb819cf4ae25e`  
-**Last completed diagnostic commit:** `d7e729e` — Add live program and commercial playback diagnostics
+**Branch HEAD before this handoff update:** `2f72fe462fb8233e4e0fa6da9f059e7c2278166f`  
+**Most recent commit before this update:** `2f72fe4` — Add project handoff for playback pause investigation
 
-## Working rules
+## Purpose and current state
+
+The current Alpha Alpha playback symptom is a brief hesitation/pause approximately every **10–15 seconds**. Obvious stuttering has stopped; on FOX 26.1 the remaining pause is subtle but still noticeable.
+
+**Important status:** This handoff update documents the work and next steps. The new event-level / real-time diagnostic instrumentation has **not yet been implemented or committed**. The current branch still contains the existing cumulative diagnostics only.
+
+## Working rules and project identity
+
 - Continue on `alpha-alpha-mpeg2-inspection`. Do not create or switch branches without explicit permission.
-- Keep TabloView Player, TabloView Player Alpha, TabloStream Player Alpha, and TabloStream Player Alpha Alpha distinct.
-- Main Alpha Alpha package: `com.tablostream.player.alpha`. Verify package/applicationId before installing any APK.
+- Keep these apps distinct: TabloView Player, TabloView Player Alpha, TabloStream Player Alpha, and TabloStream Player Alpha Alpha.
+- Main Alpha Alpha package: `com.tablostream.player.alpha`. Verify applicationId/package before installing any APK.
 - ONN ADB target: `adb -s 192.168.0.137:5555`.
 - Ubuntu clone: `~/Downloads/TabloStreamPlayer-Alpha-GitSync`.
 - Gradle wrapper: `~/.local/share/tablo-gradle-wrapper/gradlew assembleDebug`.
 - User runs commands locally; assistant cannot directly change the local clone. Group related terminal commands into one block and start with `clear` when providing routine commands.
 - Avoid `exit`, `exit 1`, and `|| exit` in commands.
-- Do not request another playback capture until the current uploaded log has been fully analyzed.
-- Handoff cadence: update this file every 10 conversational turns unless user changes the interval.
+- Avoid unnecessary log uploads; user prefers roughly two uploads per 24 hours.
+- Do not ask for another playback capture until the new instrumentation build is ready and the current uploaded log has been analyzed.
+- Handoff cadence: update `HANDOFF.md` every **10 user messages**. The user explicitly requested the naming format `<TOPIC> (x)`. Current topic/sequence is **Playback Pause Investigation (1)**. Count subsequent user messages from this handoff and update at the next tenth user message.
 
-## Recent completed work and commit history
-The current diagnostic branch includes the following work, in chronological order:
+## Current Git state
+
+- Active branch: `alpha-alpha-mpeg2-inspection`
+- Previous HEAD: `2f72fe462fb8233e4e0fa6da9f059e7c2278166f`
+- Previous short SHA: `2f72fe4`
+- Previous commit message: `Add project handoff for playback pause investigation`
+- This update should be committed to the same branch; do not create or switch branches.
+
+## Recent diagnostic work already present
+
+The branch contains prior MPEG-2, decoder, timing, audio clock, AudioTrack, and live-program/commercial diagnostics. Recent commit chain includes:
+
 - `9d3497c` Add MPEG-2 elementary stream inspection diagnostics
 - `e1619ce` Report MPEG-2 headers independently for each channel
 - `291f617` Sync hardware video presentation to AudioTrack clock
@@ -30,53 +48,68 @@ The current diagnostic branch includes the following work, in chronological orde
 - `5c7dfaf` Add AudioTrack buffer and timestamp diagnostics
 - `ba054c8` Measure audio clock age and AudioTrack buffer timing
 - `d7e729e` Add live program and commercial playback diagnostics
+- `2f72fe4` Add project handoff for playback pause investigation
 
-The most recent log was successfully uploaded and confirmed in GitHub:
+Existing uploaded capture:
 `tmp/diagnostics/native-debug-program-commercial-20261213.txt`
 
-## Current playback behavior
-User's latest observation (2026-12-13):
-- The player no longer has obvious continuous stuttering.
-- The remaining symptom is a brief playback pause/hesitation roughly every **10–15 seconds**.
-- On FOX 26.1 it is barely noticeable, but still present.
-- Do not describe the current symptom as ordinary stuttering. Investigate a periodic pause/brief freeze.
+## Existing capture: context and findings
 
-## Existing diagnostic capture and findings
-Log: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`  
-Channel: FOX 26.1 KRIVDT1  
-Stream: MPEG-2, 1280x720, 59.94 fps, progressive.
-
-The user clarified that commercials played almost fine around **6:08–6:09 p.m. Central Time**, then the football game returned; the end of the log is after commercials, during the football portion. Work backward from the end when comparing the football segment. The log has monotonic timestamps but no direct wall-clock time-of-day markers, so do not claim an exact mapping between the commercial wall-clock interval and log elapsed time.
-
-Important aggregate observations:
+- Channel: FOX 26.1 KRIVDT1.
+- Stream: MPEG-2, 1280×720, 59.94 fps, progressive.
+- User clarified that commercials played almost fine around **6:08–6:09 p.m. Central Time**, then the football game returned. The end of the log is after commercials, during the football portion. Work backward from the end when comparing football and commercial behavior.
+- Log timestamps are monotonic, not wall-clock time-of-day. There is no exact anchor mapping the commercial wall-clock interval to log elapsed time. Do not claim an exact correlation.
 - Input packets: 32,175; output frames: 32,169.
-- Output PTS deltas are regular at about 16.68 ms; no output PTS gaps over 100 ms.
+- Output PTS deltas average about 16.68 ms; no output PTS gaps over 100 ms.
 - Final HW summary: 971 late frames, 630 very late (>20 ms), 0 PTS gaps >100 ms, 0 backward output PTS, 0 reanchors, 0 missing PTS.
-- Packet gaps >100 ms: 535 total; packet-gap rate does not show a comparable dramatic spike in the final segment.
+- Packet gaps >100 ms: 535 total; packet-gap rates do not show a comparable dramatic increase in the final segment.
 - Release-call delta average about 16.69 ms, maximum 259.72 ms.
-- AudioTrack underrun count reaches 14. Underruns cluster increasingly toward the latter part of the capture, with the final one around 8:49 elapsed audio time.
+- AudioTrack underruns reach 14; several occur late in the capture.
 - Late/very-late frame rates rise in the final ~30–60 seconds, while output timestamp cadence remains regular.
 
-Interpretation remains provisional. These cumulative metrics do not establish whether the actual pause originates in input delivery, MediaCodec output, Surface presentation, audio starvation, or synchronization logic. Do not overstate causal conclusions.
+These are cumulative measurements. They do not identify the exact moment-by-moment cause of the pause. Do not treat the existing late counters as proof of physical display presentation timing. The cause could still be input delivery, MediaCodec output, Surface scheduling, AudioTrack starvation, or A/V synchronization.
 
-## Immediate next engineering task: event-level real-time diagnostics
-Add event-level trace records while retaining existing cumulative summaries. The purpose is to catch the brief 10–15-second pause and establish which subsystem stalls first.
+## Next engineering task: implement event-level real-time diagnostics
 
-Required trace categories:
-1. **Wall-clock and monotonic anchors:** session start wall-clock timestamp plus monotonic timestamp; use monotonic time for interval calculations.
-2. **MediaCodec output:** output buffer/index availability, PTS, dequeue/queue timing, release-to-surface call timing, and relevant render flags.
-3. **Frame-rendered callback:** log each callback's media PTS and system/render timestamp. Existing `onHardwareFrameRendered()` hook currently contributes to cumulative counters; inspect and extend it.
-4. **Surface callbacks:** individual callback arrival times and inter-callback intervals. Do not treat callbacks as proof of physical panel scanout.
-5. **AudioTrack:** writes/results, queued frames, playback-head position, timestamp/clock age, and each underrun as an event.
-6. **Input/queues:** packet arrival/read gaps, queue wait/starvation, and burst behavior.
-7. **Synchronization:** audio clock versus video PTS/target-time relationship at relevant events.
+First inspect the actual source and existing logging architecture behind:
+- `HW SUMMARY` and `TIMING SUMMARY`
+- `onHardwareFrameRendered()`
+- MediaCodec dequeue/output/release operations
+- Surface frame callbacks
+- AudioTrack writes, timestamps, playback-head position, and underrun tracking
+- Input packet reads and queue waits
 
-Implementation constraints:
-- Keep playback behavior, decoder configuration, buffering, and timing policy unchanged during this diagnostic-only step.
-- Avoid synchronous file I/O in decoder/audio/surface callbacks. Use a bounded in-memory event queue and a dedicated writer thread, with explicit dropped-event accounting if the queue fills.
-- Include event sequence numbers and both monotonic and wall-clock anchors so a short pause can be correlated with real viewing time.
-- Keep logs bounded and practical; avoid excessive logging overhead.
-- Inspect existing source and logging architecture before editing. Do not assume the current `late` counters directly measure physical display presentation.
+Then add a low-overhead event trace, retaining the existing cumulative summaries.
 
-## Current next action
-Inspect the implementation behind `HW SUMMARY`, `TIMING SUMMARY`, `onHardwareFrameRendered()`, AudioTrack logging, and Surface callbacks. Design and implement the lowest-overhead event trace on this same branch, then build and test on the ONN box. The first diagnostic capture should focus on reproducing the barely noticeable 10–15-second pause on FOX 26.1; only request that capture after the instrumentation build is ready.
+### Required event data
+
+1. **Session time anchors:** wall-clock session start plus monotonic start timestamp. Use monotonic time for intervals and event ordering.
+2. **MediaCodec:** output availability/dequeue, output PTS, buffer/index, release-to-surface call and timing, and render flags.
+3. **Rendered-frame callbacks:** each `onHardwareFrameRendered()` event with frame PTS and system/render timestamp.
+4. **Surface callbacks:** each callback arrival and interval. A callback is not proof of physical panel scanout.
+5. **AudioTrack:** write result and duration, queued frames, playback-head position/timestamp, clock age, and individual underrun events.
+6. **Input and queues:** packet read/arrival timing, long gaps, queue wait/starvation, and bursts.
+7. **A/V relationship:** audio clock compared with video PTS/target timing at relevant events.
+8. **Trace integrity:** monotonically increasing event sequence number and a dropped-event count.
+
+### Implementation constraints
+
+- Diagnostic-only change: do not alter playback timing, decoder configuration, buffering policy, or synchronization behavior.
+- Do not perform synchronous file I/O from decoder, audio, or Surface callbacks.
+- Use a bounded in-memory event queue and a dedicated writer thread; count dropped events if the queue fills.
+- Keep logs bounded and minimize runtime overhead.
+- Inspect source before editing; do not guess at method behavior or counter semantics.
+
+## Build and test plan
+
+1. Implement the event trace on this existing branch.
+2. Build with the established Gradle wrapper.
+3. Verify the APK applicationId is exactly `com.tablestream.player.alpha` before installing, to avoid overwriting either TabloView app or another TabloStream identity.
+4. Install/test on ONN using the explicit ADB target.
+5. Reproduce the subtle 10–15-second pause on FOX 26.1.
+6. Only after the instrumentation build is ready, ask for one targeted diagnostic capture.
+7. Analyze the event sequence around a pause to establish which subsystem stalls first.
+
+## Exact stopping point
+
+The previous commit `2f72fe4` added/updated the handoff documentation only. No real-time event logger has been added yet. The immediate next action is **source inspection**, followed by implementation of the bounded asynchronous event trace. Do not ask the user to capture another log before that work is complete.
