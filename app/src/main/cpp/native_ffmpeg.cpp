@@ -245,7 +245,7 @@ struct Mpeg2BitReader {
 
 struct Mpeg2StreamInspector {
     std::vector<uint8_t> pending;
-    int width = 0, height = 0, frameRateCode = 0;
+    int width = 0, height = 0, aspectRatioCode = 0, frameRateCode = 0;
     int frameRateExtN = 0, frameRateExtD = 0;
     bool sequenceSeen = false, sequenceExtensionSeen = false;
     bool progressiveSequence = false;
@@ -274,6 +274,7 @@ static void inspectMpeg2Segment(Mpeg2StreamInspector *info,
             br.read(4,rate)) {
             info->width = static_cast<int>(w);
             info->height = static_cast<int>(h);
+            info->aspectRatioCode = static_cast<int>(aspect);
             info->frameRateCode = static_cast<int>(rate);
             info->sequenceSeen = true;
             info->sequenceHeaders++;
@@ -349,12 +350,12 @@ static void inspectMpeg2Packet(Mpeg2StreamInspector *info,
           (info->frameRateExtD + 1.0) : 0.0;
     char msg[512];
     snprintf(msg, sizeof(msg),
-        "MPEG2 BITSTREAM channel=%s size=%dx%d rate_code=%d rate=%s "
+        "MPEG2 BITSTREAM channel=%s size=%dx%d aspect_ratio_code=%d rate_code=%d rate=%s "
         "rate_ext=%d/%d effective_fps=%.3f progressive_sequence=%d "
         "picture_structure=%d top_field_first=%d repeat_first_field=%d "
         "progressive_frame=%d counts(seq/ext/pic)=%llu/%llu/%llu",
         channel ? channel : "?", info->width, info->height,
-        info->frameRateCode, mpeg2FrameRateName(info->frameRateCode),
+        info->aspectRatioCode, info->frameRateCode, mpeg2FrameRateName(info->frameRateCode),
         info->frameRateExtN, info->frameRateExtD, effective,
         info->sequenceExtensionSeen ? (info->progressiveSequence ? 1 : 0) : -1,
         info->pictureExtensionSeen ? info->pictureStructure : -1,
