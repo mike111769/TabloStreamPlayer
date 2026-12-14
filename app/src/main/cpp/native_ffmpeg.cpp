@@ -401,6 +401,7 @@ struct HardwareMpeg2Decoder {
     int64_t lastSummaryNs = 0;
     int64_t lastTimingSummaryNs = 0;
     int64_t lastVideoPacketArrivalNs = 0;
+    int64_t lastAudioPacketArrivalNs = 0;
     uint64_t packetArrivalSamples = 0, packetReadSamples = 0;
     int64_t packetArrivalSumNs = 0, packetArrivalMinNs = 0, packetArrivalMaxNs = 0;
     int64_t packetReadSumNs = 0, packetReadMaxNs = 0;
@@ -475,6 +476,7 @@ static void traceEvent(const char *type, int64_t ptsUs = AV_NOPTS_VALUE,
 
     {
         std::lock_guard<std::mutex> guard(traceMutex);
+        if (!traceRunning.load(std::memory_order_relaxed)) return;
         if (traceCount >= TRACE_CAPACITY) {
             traceQueueDrops.fetch_add(1, std::memory_order_relaxed);
             return;
@@ -861,6 +863,9 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                     hw->lastTimingSummaryNs = nowNs;
                 }
             } else {
+                traceEvent("CODEC_OUTPUT_NO_PTS", AV_NOPTS_VALUE,
+                    static_cast<int64_t>(status), info.size, nowNs,
+                    "output buffer has no usable presentation timestamp");
                 hw->missingPts++;
                 released = AMediaCodec_releaseOutputBuffer(
                     hw->codec, static_cast<size_t>(status), true);
@@ -1125,11 +1130,12 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
     }
     char inputDetail[96];
     snprintf(inputDetail, sizeof(inputDetail),
-        "packet=%llu read_ns=%lld gap_ns=%lld key=%d",
+        "packet=%llu read_ns=%lld gap_ns=%lld key=%d raw_pts_us=%lld raw_dts_us=%lld",
         static_cast<unsigned long long>(hw->inputPacketIndex),
         static_cast<long long>(packetReadDurationNs),
         static_cast<long long>(packetGapNs),
-        (packet->flags & AV_PKT_FLAG_KEY) ? 1 : 0);
+        (packet->flags & AV_PKT_FLAG_KEY) ? 1 : 0,
+        static_cast<long long>(rawPtsUs), static_cast<long long>(rawDtsUs));
     traceEvent("VIDEO_INPUT_QUEUED", ptsUs, packet->size,
         inputWaitEndNs - inputWaitStartNs, queueEndNs - queueStartNs, inputDetail);
     if (hw->submitted == 0) {
@@ -1348,6 +1354,16 @@ static std::string nativePlayback(
                     audioCodec->name, audioDecoder->sample_rate,
                     audioDecoder->ch_layout.nb_channels);
                 writeDebug(info);
+                char audioStreamInfo[192];
+                snprintf(audioStreamInfo, sizeof(audioStreamInfo),
+                    "%s rate=%d channels=%d bitrate=%lld time_base=%d/%d",
+                    audioCodec->name, audioDecoder->sample_rate,
+                    audioDecoder->ch_layout.nb_channels,
+                    static_cast<long long>(audioStream->codecpar->bit_rate),
+                    audioStream->time_base.num, audioStream->time_base.den);
+                traceEvent("AUDIO_STREAM_CONFIG", AV_NOPTS_VALUE,
+                    audioDecoder->sample_rate, audioDecoder->ch_layout.nb_channels,
+                    audioStream->codecpar->bit_rate, audioStreamInfo);
 
                 audioOutputClass = env->FindClass(
                     "com/tablostream/player/NativeAudioOutput");
@@ -1422,6 +1438,16 @@ static std::string nativePlayback(
                 stream->time_base.num, stream->time_base.den,
                 static_cast<long long>(stream->codecpar->bit_rate));
             writeDebug(streamInfo);
+            char traceStreamInfo[160];
+            snprintf(traceStreamInfo, sizeof(traceStreamInfo),
+                "codec=%s fps=%.3f field_order=%d time_base=%d/%d",
+                avcodec_get_name(stream->codecpar->codec_id),
+                guessedFps.den ? av_q2d(guessedFps) : 0.0,
+                stream->codecpar->field_order,
+                stream->time_base.num, stream->time_base.den);
+            traceEvent("VIDEO_STREAM_CONFIG", AV_NOPTS_VALUE,
+                stream->codecpar->width, stream->codecpar->height,
+                stream->codecpar->bit_rate, traceStreamInfo);
         }
         const AVCodec *codec =
             avcodec_find_decoder(stream->codecpar->codec_id);
@@ -1641,10 +1667,9 @@ static std::string nativePlayback(
                 const int64_t audioPtsUs = packet->pts != AV_NOPTS_VALUE
                     ? av_rescale_q(packet->pts, format->streams[audioIndex]->time_base,
                                    AVRational{1, 1000000}) : AV_NOPTS_VALUE;
-                static int64_t lastAudioPacketArrivalNs = 0;
-                const int64_t audioGapNs = lastAudioPacketArrivalNs > 0
-                    ? packetArrivalNs - lastAudioPacketArrivalNs : 0;
-                lastAudioPacketArrivalNs = packetArrivalNs;
+                const int64_t audioGapNs = hardwareDecoder.lastAudioPacketArrivalNs > 0
+                    ? packetArrivalNs - hardwareDecoder.lastAudioPacketArrivalNs : 0;
+                hardwareDecoder.lastAudioPacketArrivalNs = packetArrivalNs;
                 traceEvent("AUDIO_DEMUX_PACKET", audioPtsUs,
                     packet->size, packetReadDurationNs, audioGapNs,
                     "audio stream packet");
