@@ -64,6 +64,7 @@ static PlaybackMetrics playbackMetrics;
 static std::atomic<int64_t> audioMasterPtsUs{AV_NOPTS_VALUE};
 static std::atomic<int64_t> audioMasterSampleNs{0};
 static void writeDebug(const char *message);
+static void traceEvent(const char *type, int64_t ptsUs, int64_t a, int64_t b, int64_t c, const char *detail);
 
 struct TimeoutState {
     std::chrono::steady_clock::time_point deadline;
@@ -359,7 +360,11 @@ static void inspectMpeg2Packet(Mpeg2StreamInspector *info,
         static_cast<unsigned long long>(info->sequenceHeaders),
         static_cast<unsigned long long>(info->sequenceExtensions),
         static_cast<unsigned long long>(info->pictureExtensions));
-    if (info->reports++ < 8) writeDebug(msg);
+    if (info->reports++ < 8) {
+        writeDebug(msg);
+        traceEvent("MPEG2_BITSTREAM_HEADER", AV_NOPTS_VALUE,
+            info->width, info->height, static_cast<int64_t>(effective * 1000.0), msg);
+    }
 }
 
 struct HardwareMpeg2Decoder {
@@ -881,6 +886,8 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
             AMediaFormat *out = AMediaCodec_getOutputFormat(hw->codec);
             const char *description = out ? AMediaFormat_toString(out) : nullptr;
             writeDebug(description ? description : "HARDWARE OUTPUT FORMAT CHANGED");
+            traceEvent("CODEC_OUTPUT_FORMAT_CHANGED", AV_NOPTS_VALUE,
+                0, 0, 0, description ? description : "output format unavailable");
             if (out) AMediaFormat_delete(out);
             progress = true;
         } else if (status == AMEDIACODEC_INFO_OUTPUT_BUFFERS_CHANGED) {
