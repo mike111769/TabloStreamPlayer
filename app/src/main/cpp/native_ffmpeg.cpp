@@ -996,12 +996,19 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
         return false;
     }
     hw->codec = AMediaCodec_createCodecByName("c2.amlogic.mpeg2.decoder");
-    if (hw->codec) {
+    const bool explicitComponentCreated = hw->codec != nullptr;
+    if (explicitComponentCreated) {
         hw->codecName = "c2.amlogic.mpeg2.decoder";
     } else {
         hw->codec = AMediaCodec_createDecoderByType("video/mpeg2");
-        hw->codecName = "video/mpeg2 (platform-selected)";
+        hw->codecName = "video/mpeg2 (platform-selected; component not queried)";
     }
+    traceEvent("CODEC_CREATE_RESULT", AV_NOPTS_VALUE,
+        explicitComponentCreated ? 1 : 0, hw->codec ? 1 : 0, 0,
+        explicitComponentCreated
+            ? "created explicitly requested c2.amlogic.mpeg2.decoder"
+            : (hw->codec ? "explicit component create failed; platform MIME fallback created" :
+                           "explicit component and MIME fallback create both failed"));
     if (!hw->codec) {
         hw->failureReason = "could not create an Android MPEG-2 MediaCodec";
         return false;
@@ -1021,18 +1028,29 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
     }
     char configInfo[256];
     snprintf(configInfo, sizeof(configInfo),
-        "HW CONFIG channel=%s width=%d height=%d frame_rate=%.3f",
+        "HW CONFIG channel=%s width=%d height=%d frame_rate=%.3f max_input_size=2097152",
         hw->channelLabel.c_str(), width, height,
         frameRate > 0.0f ? frameRate : 0.0f);
     writeDebug(configInfo);
+    traceEvent("CODEC_CONFIG_REQUEST", AV_NOPTS_VALUE, width, height,
+        static_cast<int64_t>(frameRate * 1000.0f), configInfo);
+    const int64_t configureStartNs = monotonicTimeNs();
     media_status_t status = AMediaCodec_configure(hw->codec, format, window, nullptr, 0);
+    const int64_t configureEndNs = monotonicTimeNs();
+    traceEvent("CODEC_CONFIG_RESULT", AV_NOPTS_VALUE,
+        status, configureEndNs - configureStartNs, 0,
+        status == AMEDIA_OK ? "MediaCodec configure succeeded" : "MediaCodec configure failed");
     AMediaFormat_delete(format);
     if (status != AMEDIA_OK) {
         hw->failureReason = "AMediaCodec_configure failed: " + std::to_string(status);
         stopHardwareDecoder(hw);
         return false;
     }
+    const int64_t codecStartNs = monotonicTimeNs();
     status = AMediaCodec_start(hw->codec);
+    traceEvent("CODEC_START_RESULT", AV_NOPTS_VALUE,
+        status, monotonicTimeNs() - codecStartNs, 0,
+        status == AMEDIA_OK ? "MediaCodec start succeeded" : "MediaCodec start failed");
     if (status != AMEDIA_OK) {
         hw->failureReason = "AMediaCodec_start failed: " + std::to_string(status);
         stopHardwareDecoder(hw);
