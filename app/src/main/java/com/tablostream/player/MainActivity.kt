@@ -213,8 +213,8 @@ class MainActivity : Activity() {
     }
 
     private fun showPlaybackSettings() {
-        val choices = arrayOf("Automatic", "Off", "YADIF (FFmpeg)", "Decoder")
-        val selected = playbackPrefs.getInt("deinterlace_mode_v2", 0).coerceIn(0, 3)
+        val choices = arrayOf("Automatic", "Off", "YADIF (FFmpeg)", "Decoder", "BWDIF (60 fps)")
+        val selected = playbackPrefs.getInt("deinterlace_mode_v2", 0).coerceIn(0, 4)
         val decoderModes = arrayOf(
             "FFmpeg software",
             "Hardware preferred (software fallback)",
