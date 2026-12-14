@@ -14,6 +14,7 @@ object NativeAudioOutput {
     private val writeCalls = AtomicLong(0)
     private val writeTimeNs = AtomicLong(0)
     private val writeMaxNs = AtomicLong(0)
+    private val lastLoggedUnderruns = AtomicLong(0)
 
     @JvmStatic
     fun create(sampleRate: Int): Boolean {
@@ -57,6 +58,15 @@ object NativeAudioOutput {
                 writeCalls.set(0)
                 writeTimeNs.set(0)
                 writeMaxNs.set(0)
+                lastLoggedUnderruns.set(0)
+                try {
+                    NativeFfmpeg.traceEvent(
+                        "AUDIO_TRACK_CREATED", -1L, sampleRate.toLong(),
+                        output.bufferSizeInFrames.toLong(), output.audioSessionId.toLong(),
+                        "AudioTrack initialized"
+                    )
+                } catch (_: Throwable) {
+                }
                 true
             }
         } catch (_: Exception) {
@@ -66,7 +76,15 @@ object NativeAudioOutput {
 
     @JvmStatic
     fun play() {
-        track?.play()
+        track?.let { output ->
+            output.play()
+            try {
+                NativeFfmpeg.traceEvent("AUDIO_TRACK_PLAY", -1L,
+                    output.playState.toLong(), output.playbackHeadPosition.toLong(),
+                    output.underrunCount.toLong(), "AudioTrack play invoked")
+            } catch (_: Throwable) {
+            }
+        }
     }
 
     @JvmStatic
@@ -108,6 +126,18 @@ object NativeAudioOutput {
         val queued = (written - head).coerceAtLeast(0L)
         val timestamp = AudioTimestamp()
         val hasTimestamp = output.getTimestamp(timestamp)
+        val underruns = output.underrunCount.toLong()
+        val previousUnderruns = lastLoggedUnderruns.getAndSet(underruns)
+        if (underruns > previousUnderruns) {
+            try {
+                NativeFfmpeg.traceEvent(
+                    "AUDIO_TRACK_UNDERRUN", -1L, underruns,
+                    underruns - previousUnderruns, queued,
+                    "AudioTrack underrun counter increased"
+                )
+            } catch (_: Throwable) {
+            }
+        }
         val calls = writeCalls.get()
         val averageWriteMs = if (calls > 0) writeTimeNs.get() / 1e6 / calls else 0.0
         val maxWriteMs = writeMaxNs.get() / 1e6
@@ -120,7 +150,7 @@ object NativeAudioOutput {
             "write_max_ms=${String.format(java.util.Locale.US, "%.3f", maxWriteMs)}".also {
                 try {
                     NativeFfmpeg.traceEvent(
-                        "AUDIO_STATE", -1L, head, queued, output.underrunCount.toLong(),
+                        "AUDIO_STATE", -1L, head, queued, underruns,
                         "written_frames=$written timestamp_valid=$hasTimestamp " +
                             "timestamp_frame=${if (hasTimestamp) timestamp.framePosition else -1L} " +
                             "timestamp_ns=${if (hasTimestamp) timestamp.nanoTime else 0L} " +
