@@ -82,6 +82,16 @@ object NativeAudioOutput {
             val previous = writeMaxNs.get()
             if (elapsed <= previous || writeMaxNs.compareAndSet(previous, elapsed)) break
         }
+        val head = output.playbackHeadPosition.toLong() and 0xffffffffL
+        val queuedFrames = (writtenBytes.get() / 4L - head).coerceAtLeast(0L)
+        try {
+            NativeFfmpeg.traceEvent(
+                "AUDIO_WRITE", -1L, result.toLong(), elapsed, queuedFrames,
+                "head_frames=$head underruns=${output.underrunCount}"
+            )
+        } catch (_: Throwable) {
+            // Diagnostics must never interrupt the audio write path.
+        }
         return result
     }
 
@@ -107,7 +117,19 @@ object NativeAudioOutput {
             "timestamp_frame=${if (hasTimestamp) timestamp.framePosition else -1L} " +
             "timestamp_ns=${if (hasTimestamp) timestamp.nanoTime else 0L} " +
             "write_calls=$calls write_avg_ms=${String.format(java.util.Locale.US, "%.3f", averageWriteMs)} " +
-            "write_max_ms=${String.format(java.util.Locale.US, "%.3f", maxWriteMs)}"
+            "write_max_ms=${String.format(java.util.Locale.US, "%.3f", maxWriteMs)}".also {
+                try {
+                    NativeFfmpeg.traceEvent(
+                        "AUDIO_STATE", -1L, head, queued, output.underrunCount.toLong(),
+                        "written_frames=$written timestamp_valid=$hasTimestamp " +
+                            "timestamp_frame=${if (hasTimestamp) timestamp.framePosition else -1L} " +
+                            "timestamp_ns=${if (hasTimestamp) timestamp.nanoTime else 0L} " +
+                            "play_state=${output.playState} buffer_frames=${output.bufferSizeInFrames}"
+                    )
+                } catch (_: Throwable) {
+                    // Diagnostics must never interfere with playback.
+                }
+            }
     }
     @JvmStatic
     fun stop() {
