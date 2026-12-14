@@ -12,6 +12,10 @@
 #include <time.h>
 #include <limits>
 #include <algorithm>
+#include <array>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 #include <dlfcn.h>
 
 #include <android/native_window.h>
@@ -427,6 +431,183 @@ static int64_t monotonicTimeNs() {
     return static_cast<int64_t>(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
 }
 
+// Bounded asynchronous event trace. Playback/callback threads only timestamp and
+// enqueue fixed-size records; a dedicated writer thread performs all file I/O.
+struct TraceEvent {
+    uint64_t sequence = 0;
+    int64_t monotonicNs = 0;
+    int64_t wallNs = 0;
+    int64_t ptsUs = AV_NOPTS_VALUE;
+    int64_t a = 0, b = 0, c = 0;
+    char type[32]{};
+    char detail[96]{};
+};
+
+static constexpr size_t TRACE_CAPACITY = 8192;
+static constexpr uint64_t TRACE_MAX_FILE_BYTES = 32ULL * 1024ULL * 1024ULL;
+static std::array<TraceEvent, TRACE_CAPACITY> traceQueue{};
+static size_t traceReadIndex = 0, traceWriteIndex = 0, traceCount = 0;
+static std::mutex traceMutex;
+static std::condition_variable traceCondition;
+static std::thread traceWriterThread;
+static std::atomic<bool> traceRunning{false};
+static bool traceStopping = false;
+static std::atomic<uint64_t> traceSequence{0};
+static std::atomic<uint64_t> traceQueueDrops{0};
+static std::atomic<uint64_t> traceFileCapDrops{0};
+static int64_t traceMonotonicAnchorNs = 0;
+static int64_t traceWallAnchorNs = 0;
+
+static void traceEvent(const char *type, int64_t ptsUs = AV_NOPTS_VALUE,
+                       int64_t a = 0, int64_t b = 0, int64_t c = 0,
+                       const char *detail = nullptr) {
+    if (!traceRunning.load(std::memory_order_relaxed)) return;
+    TraceEvent event{};
+    event.sequence = traceSequence.fetch_add(1, std::memory_order_relaxed) + 1;
+    event.monotonicNs = monotonicTimeNs();
+    event.wallNs = traceWallAnchorNs +
+        (event.monotonicNs - traceMonotonicAnchorNs);
+    event.ptsUs = ptsUs;
+    event.a = a; event.b = b; event.c = c;
+    snprintf(event.type, sizeof(event.type), "%s", type ? type : "EVENT");
+    if (detail) snprintf(event.detail, sizeof(event.detail), "%s", detail);
+
+    {
+        std::lock_guard<std::mutex> guard(traceMutex);
+        if (traceCount >= TRACE_CAPACITY) {
+            traceQueueDrops.fetch_add(1, std::memory_order_relaxed);
+            return;
+        }
+        traceQueue[traceWriteIndex] = event;
+        traceWriteIndex = (traceWriteIndex + 1) % TRACE_CAPACITY;
+        ++traceCount;
+    }
+    traceCondition.notify_one();
+}
+
+static void traceWriter() {
+    static const char *path =
+        "/data/user/0/com.tablostream.player.alpha/files/diagnostics/native-trace.csv";
+    FILE *file = fopen(path, "w");
+    if (!file) {
+        __android_log_print(ANDROID_LOG_ERROR, "TabloFFmpeg",
+            "Could not open native event trace file");
+    } else {
+        setvbuf(file, nullptr, _IOFBF, 64 * 1024);
+        fprintf(file, "sequence,elapsed_ms,monotonic_ns,wall_local,wall_epoch_ns,event,pts_us,a,b,c,detail\\n");
+    }
+
+    std::array<TraceEvent, 256> batch{};
+    uint64_t bytesWritten = 0;
+    bool capped = false;
+    for (;;) {
+        size_t count = 0;
+        bool done = false;
+        {
+            std::unique_lock<std::mutex> lock(traceMutex);
+            traceCondition.wait_for(lock, std::chrono::milliseconds(200), [] {
+                return traceCount > 0 || traceStopping;
+            });
+            while (traceCount > 0 && count < batch.size()) {
+                batch[count++] = traceQueue[traceReadIndex];
+                traceReadIndex = (traceReadIndex + 1) % TRACE_CAPACITY;
+                --traceCount;
+            }
+            done = traceStopping && traceCount == 0;
+        }
+
+        if (file) {
+            for (size_t i = 0; i < count; ++i) {
+                const TraceEvent &e = batch[i];
+                if (capped || bytesWritten >= TRACE_MAX_FILE_BYTES - 256) {
+                    capped = true;
+                    traceFileCapDrops.fetch_add(1, std::memory_order_relaxed);
+                    continue;
+                }
+                const time_t seconds = static_cast<time_t>(e.wallNs / 1000000000LL);
+                const int millis = static_cast<int>((e.wallNs % 1000000000LL) / 1000000LL);
+                struct tm localTime{};
+                char wall[48] = "unknown";
+                if (localtime_r(&seconds, &localTime)) {
+                    char base[32]{};
+                    strftime(base, sizeof(base), "%Y-%m-%d %H:%M:%S", &localTime);
+                    snprintf(wall, sizeof(wall), "%s.%03d", base, millis);
+                }
+                char detail[sizeof(e.detail) + 1]{};
+                snprintf(detail, sizeof(detail), "%s", e.detail);
+                for (char *p = detail; *p; ++p) {
+                    if (*p == '"' || *p == '\\n' || *p == '\\r') *p = '\\'';
+                    if (*p == ',') *p = ';';
+                }
+                const int written = fprintf(file,
+                    "%llu,%.3f,%lld,%s,%lld,%s,%lld,%lld,%lld,%lld,\"%s\"\\n",
+                    static_cast<unsigned long long>(e.sequence),
+                    (e.monotonicNs - traceMonotonicAnchorNs) / 1e6,
+                    static_cast<long long>(e.monotonicNs), wall,
+                    static_cast<long long>(e.wallNs), e.type,
+                    static_cast<long long>(e.ptsUs),
+                    static_cast<long long>(e.a), static_cast<long long>(e.b),
+                    static_cast<long long>(e.c), detail);
+                if (written > 0) bytesWritten += static_cast<uint64_t>(written);
+            }
+            if (count > 0) fflush(file);
+        }
+        if (done) break;
+    }
+
+    if (file) {
+        fprintf(file, "# TRACE_END queue_drops=%llu file_cap_drops=%llu\\n",
+            static_cast<unsigned long long>(traceQueueDrops.load()),
+            static_cast<unsigned long long>(traceFileCapDrops.load()));
+        fflush(file);
+        fclose(file);
+    }
+}
+
+static void startTrace(const char *channel) {
+    if (traceRunning.load()) {
+        {
+            std::lock_guard<std::mutex> guard(traceMutex);
+            traceStopping = true;
+        }
+        traceCondition.notify_one();
+        if (traceWriterThread.joinable()) traceWriterThread.join();
+    }
+    {
+        std::lock_guard<std::mutex> guard(traceMutex);
+        traceReadIndex = traceWriteIndex = traceCount = 0;
+        traceStopping = false;
+    }
+    traceSequence.store(0);
+    traceQueueDrops.store(0);
+    traceFileCapDrops.store(0);
+    traceMonotonicAnchorNs = monotonicTimeNs();
+    timespec wall{};
+    clock_gettime(CLOCK_REALTIME, &wall);
+    traceWallAnchorNs = static_cast<int64_t>(wall.tv_sec) * 1000000000LL + wall.tv_nsec;
+    traceRunning.store(true);
+    try {
+        traceWriterThread = std::thread(traceWriter);
+        traceEvent("SESSION_START", AV_NOPTS_VALUE, 0, 0, 0, channel);
+    } catch (...) {
+        traceRunning.store(false);
+        __android_log_print(ANDROID_LOG_ERROR, "TabloFFmpeg",
+            "Could not start native event trace writer");
+    }
+}
+
+static void stopTrace() {
+    if (!traceRunning.exchange(false)) return;
+    {
+        std::lock_guard<std::mutex> guard(traceMutex);
+        traceStopping = true;
+    }
+    traceCondition.notify_one();
+    if (traceWriterThread.joinable()) traceWriterThread.join();
+}
+
+static void updateAtomicMin(std::atomic<int64_t> &target, int64_t value) {
+
 static void updateAtomicMin(std::atomic<int64_t> &target, int64_t value) {
     int64_t current = target.load();
     while (value < current && !target.compare_exchange_weak(current, value)) {}
@@ -453,6 +634,8 @@ static void onHardwareFrameRendered(
         updateAtomicMax(hw->frameRenderedDeltaMaxNs, delta);
     }
     const int64_t callbackNow = monotonicTimeNs();
+    traceEvent("CODEC_FRAME_RENDERED_CB", mediaTimeUs,
+        systemNano, callbackNow, callbackNow - systemNano, "MediaCodec onFrameRendered");
     if (callbackNow >= systemNano) {
         const int64_t delay = callbackNow - systemNano;
         hw->callbackDelaySamples.fetch_add(1);
@@ -503,6 +686,8 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
             const int64_t ptsUs = info.presentationTimeUs;
 
             if (nowNs > 0 && ptsUs >= 0) {
+                traceEvent("CODEC_OUTPUT_AVAILABLE", ptsUs,
+                    static_cast<int64_t>(status), info.size, nowNs, hw->codecName.c_str());
                 if (batchFirstPtsUs == AV_NOPTS_VALUE) batchFirstPtsUs = ptsUs;
                 batchLastPtsUs = ptsUs;
                 if (hw->outputPtsDetailCount < 24) {
@@ -575,6 +760,12 @@ static bool drainHardwareDecoder(HardwareMpeg2Decoder *hw) {
                 }
                 released = AMediaCodec_releaseOutputBufferAtTime(
                     hw->codec, static_cast<size_t>(status), scheduledNs);
+                traceEvent("CODEC_RELEASE_AT_TIME", ptsUs,
+                    static_cast<int64_t>(status), scheduledNs, latenessNs,
+                    released == AMEDIA_OK ? "release_ok" : "release_error");
+                traceEvent("AV_SYNC_SAMPLE", ptsUs,
+                    masterPtsUs, masterSampleNs, scheduledNs,
+                    audioMasterReady ? "audio_master_clock" : "video_fallback_clock");
                 hw->lastOutputPtsUs = ptsUs;
                 hw->lastPresentationTimeUs = ptsUs;
                 hw->lastReleaseNs = nowNs;
@@ -759,7 +950,12 @@ static bool startHardwareDecoder(HardwareMpeg2Decoder *hw, ANativeWindow *window
         return false;
     }
     hw->active = true;
-    using SetFrameRenderedCallbackFn = media_status_t (*)(
+    char activeInfo[192];
+    snprintf(activeInfo, sizeof(activeInfo), "%s %dx%d fps=%.3f",
+        hw->codecName.c_str(), width, height, frameRate);
+    traceEvent("CODEC_ACTIVE", AV_NOPTS_VALUE, width, height,
+        static_cast<int64_t>(frameRate * 1000.0f), activeInfo);
+    using SetFrameRenderedCallbackFn = (*
         AMediaCodec *,
         void (*)(AMediaCodec *, void *, int64_t, int64_t),
         void *
@@ -798,9 +994,11 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
         if (hw) hw->failureReason = "invalid packet or inactive hardware decoder";
         return false;
     }
+    int64_t packetGapNs = 0;
     if (packetArrivalNs > 0) {
         if (hw->lastVideoPacketArrivalNs > 0) {
             const int64_t delta = packetArrivalNs - hw->lastVideoPacketArrivalNs;
+            packetGapNs = delta;
             hw->packetArrivalSamples++;
             hw->packetArrivalSumNs += delta;
             if (hw->packetArrivalSamples == 1) {
@@ -908,9 +1106,21 @@ static bool submitHardwarePacket(HardwareMpeg2Decoder *hw, const AVPacket *packe
         hw->readToQueueMaxNs = std::max(hw->readToQueueMaxNs, elapsedNs);
     }
     if (queued != AMEDIA_OK) {
+        traceEvent("CODEC_INPUT_QUEUE_ERROR", ptsUs,
+            static_cast<int64_t>(inputIndex), queued, queueEndNs - queueStartNs,
+            "AMediaCodec_queueInputBuffer");
         hw->failureReason = "queueInputBuffer failed: " + std::to_string(queued);
         return false;
     }
+    char inputDetail[96];
+    snprintf(inputDetail, sizeof(inputDetail),
+        "packet=%llu read_ns=%lld gap_ns=%lld key=%d",
+        static_cast<unsigned long long>(hw->inputPacketIndex),
+        static_cast<long long>(packetReadDurationNs),
+        static_cast<long long>(packetGapNs),
+        (packet->flags & AV_PKT_FLAG_KEY) ? 1 : 0);
+    traceEvent("VIDEO_INPUT_QUEUED", ptsUs, packet->size,
+        inputWaitEndNs - inputWaitStartNs, queueEndNs - queueStartNs, inputDetail);
     if (hw->submitted == 0) {
         char msg[192];
         snprintf(msg, sizeof(msg), "HARDWARE FIRST INPUT: packet=%d capacity=%zu pts_us=%lld",
@@ -1019,6 +1229,10 @@ static std::string nativePlayback(
     playbackMetrics.started = std::chrono::steady_clock::now();
     playbackMetrics.lastReport = playbackMetrics.started;
     hardwareDecoder.channelLabel = channelLabel;
+    startTrace(channelLabel.c_str());
+    traceEvent("PLAYBACK_MODES", AV_NOPTS_VALUE,
+        decoderMode, deinterlaceMode, android_get_device_api_level(),
+        "decoder_mode;deinterlace_mode;android_api");
     {
         char session[256];
         snprintf(session, sizeof(session), "SESSION BEGIN channel=%s", channelLabel.c_str());
@@ -1353,7 +1567,11 @@ static std::string nativePlayback(
             const int64_t packetReadDurationNs =
                 packetReadStartNs > 0 && packetArrivalNs >= packetReadStartNs
                     ? packetArrivalNs - packetReadStartNs : -1;
-            if (r < 0) break;
+            if (r < 0) {
+                traceEvent("DEMUX_READ_END", AV_NOPTS_VALUE, r,
+                    packetReadDurationNs, 0, "av_read_frame returned end/error");
+                break;
+            }
 
             if (packet->stream_index == index) {
                 inspectMpeg2Packet(&hardwareDecoder.streamInspector, packet->data,
@@ -1409,6 +1627,16 @@ static std::string nativePlayback(
                 }
             } else if (packet->stream_index == audioIndex &&
                        audioDecoder && audioFrame) {
+                const int64_t audioPtsUs = packet->pts != AV_NOPTS_VALUE
+                    ? av_rescale_q(packet->pts, format->streams[audioIndex]->time_base,
+                                   AVRational{1, 1000000}) : AV_NOPTS_VALUE;
+                static int64_t lastAudioPacketArrivalNs = 0;
+                const int64_t audioGapNs = lastAudioPacketArrivalNs > 0
+                    ? packetArrivalNs - lastAudioPacketArrivalNs : 0;
+                lastAudioPacketArrivalNs = packetArrivalNs;
+                traceEvent("AUDIO_DEMUX_PACKET", audioPtsUs,
+                    packet->size, packetReadDurationNs, audioGapNs,
+                    (packet->flags & AV_PKT_FLAG_KEY) ? "key" : "audio");
                 r = avcodec_send_packet(audioDecoder, packet);
                 if (r >= 0) {
                     while (avcodec_receive_frame(
@@ -1515,6 +1743,14 @@ static std::string nativePlayback(
                             }
                         }
 
+                        traceEvent("AUDIO_DECODED_FRAME",
+                            audioFrame->best_effort_timestamp != AV_NOPTS_VALUE && audioStream
+                                ? av_rescale_q(audioFrame->best_effort_timestamp,
+                                    audioStream->time_base, AVRational{1, 1000000})
+                                : AV_NOPTS_VALUE,
+                            audioFrame->nb_samples, audioFrame->sample_rate,
+                            audioFrame->ch_layout.nb_channels, "FFmpeg audio decoder output");
+
                         if (audioOutputReady && audioHeadMethod) {
                             static auto lastAudioClockQuery =
                                 std::chrono::steady_clock::time_point{};
@@ -1535,6 +1771,11 @@ static std::string nativePlayback(
                                     audioMasterPtsUs.store(
                                         audioClockBasePtsUs + playedUs);
                                     audioMasterSampleNs.store(monotonicTimeNs());
+                                    traceEvent("AUDIO_CLOCK_SAMPLE",
+                                        audioClockBasePtsUs + playedUs,
+                                        static_cast<uint32_t>(head),
+                                        audioMasterSampleNs.load(), 0,
+                                        "AudioTrack playback-head master clock");
                                 }
                                 lastAudioClockQuery = clockNow;
                             }
@@ -1584,6 +1825,10 @@ cleanup:
             audioOutputClass, audioReleaseMethod);
     }
     if (audioOutputClass) env->DeleteLocalRef(audioOutputClass);
+    traceEvent("SESSION_END", AV_NOPTS_VALUE,
+        static_cast<int64_t>(hardwareDecoder.submitted),
+        static_cast<int64_t>(hardwareDecoder.rendered), 0, channelLabel.c_str());
+    stopTrace();
     swr_free(&audioResampler);
     stopRequested.store(false);
     av_frame_free(&audioFrame);
@@ -1599,6 +1844,20 @@ cleanup:
 }
 
 extern "C"
+JNIEXPORT void JNICALL
+Java_com_tablostream_player_NativeFfmpeg_traceAudioEvent(
+    JNIEnv *env, jobject, jstring eventName, jlong ptsUs,
+    jlong a, jlong b, jlong c, jstring detail
+) {
+    const char *eventChars = eventName ? env->GetStringUTFChars(eventName, nullptr) : nullptr;
+    const char *detailChars = detail ? env->GetStringUTFChars(detail, nullptr) : nullptr;
+    traceEvent(eventChars ? eventChars : "AUDIO_EVENT",
+        static_cast<int64_t>(ptsUs), static_cast<int64_t>(a),
+        static_cast<int64_t>(b), static_cast<int64_t>(c), detailChars);
+    if (eventChars) env->ReleaseStringUTFChars(eventName, eventChars);
+    if (detailChars) env->ReleaseStringUTFChars(detail, detailChars);
+}
+
 JNIEXPORT jstring JNICALL
 Java_com_tablostream_player_NativeFfmpeg_versionReport(
         JNIEnv *env, jobject) {
