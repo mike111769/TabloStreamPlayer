@@ -1,8 +1,9 @@
-# Playback Pause Investigation (6)
+# Playback Pause Investigation (7)
 
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
+**Latest handoff update:** Playback Pause Investigation (7) — user completed qualitative observation of FFmpeg software + Automatic deinterlacing test; log retrieval now underway.  
 **Latest source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
 **Previous source commit:** `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96` — Increase per-session diagnostic trace cap to 64 MiB
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
@@ -92,9 +93,17 @@ Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. I
 - If playback improves, this supports a problem associated with the prior hardware-only + deinterlacing-Off combination, but does not identify which setting was responsible. Follow with one carefully chosen isolated test only after reviewing the result.
 - The displayed 4:3 format is a content/format observation, not evidence of a playback fault. Use the new `aspect_ratio_code` trace field to confirm the stream's signalling when a new trace is eventually collected.
 
+## Latest software-decoder test observation (2026-12-13, approximately 8:14–8:19 PM Central)
+
+- User reports the earlier stop/catch-up behavior is no longer occurring, but motion still follows a repeating timed **play → pause → play → pause** rhythm. Do not describe this as smooth playback, a slideshow, or simply slow motion; user's clarification is explicit.
+- The test was run on KPRC 2.3 with FFmpeg software decoding and Automatic deinterlacing. The result indicates a behavioral change but not a fix. Since both settings changed together, their individual contributions remain unknown.
+- User agreed to stop playback and collect diagnostics. Playback should be stopped without changing either setting. Do not clear `native-debug.txt` or delete any existing traces. First list `files/diagnostics` and identify the current session CSV and debug log, then retrieve both. ADB target remains `192.168.0.137:5555`; package remains `com.tablostream.player.alpha`.
+- First local command given: `adb -s 192.168.0.137:5555 shell run-as com.tablostream.player.alpha ls -lht files/diagnostics`. Await its output before giving exact export commands so the current trace filename is selected and preserved.
+
 ## Exact next steps
 
-1. Continue analysis of the four uploaded traces, correlating user observations with both wall-clock and monotonic timestamps.
+1. Retrieve the current session CSV and `native-debug.txt` without clearing or overwriting any existing diagnostic files.
+2. Continue analysis of the four uploaded traces, correlating user observations with both wall-clock and monotonic timestamps.
 2. Identify the earliest meaningful divergence across demux packet arrival/read timing, codec input waits, decoder output cadence, output release/render callbacks, and audio/AudioTrack timing.
 3. Investigate whether stream scan mode, resolution, frame rate, bitrate, and field/picture cadence explain differences; explicitly verify aspect-ratio signalling before asserting 4:3.
 4. User-side build/runtime verification is needed for the 64 MiB CSV cap and new MPEG-2 `aspect_ratio_code` field. The cap remains bounded; four full captures could occupy roughly 256 MiB. The aspect-ratio instrumentation is diagnostic-only. Do not change playback policy.
@@ -103,4 +112,4 @@ Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. I
 
 ## Exact stopping point
 
-Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit the old 32 MiB CSV trace cap; the separate `native-debug.txt` is unaffected. The user has now built and installed the updated APK with a 64 MiB per-session CSV cap and MPEG-2 `aspect_ratio_code` logging. A controlled KPRC 2.3 test is underway using FFmpeg software decoding plus Automatic deinterlacing. At the latest observation, *Star Trek: The Next Generation* was on screen in 4:3 and the channel had just gone to commercial at 8:14 PM Central. Wait for the user's playback-quality observations before changing settings or requesting another log. No root cause has been established.
+Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit the old 32 MiB CSV trace cap; the separate `native-debug.txt` is unaffected. The user built and installed the updated APK with a 64 MiB per-session CSV cap and MPEG-2 `aspect_ratio_code` logging. The controlled KPRC 2.3 test used FFmpeg software decoding plus Automatic deinterlacing. The picture remained 4:3; the channel went to commercial at 8:14 PM Central. User reports the stop/catch-up symptom disappeared, but a repeating timed play→pause→play→pause rhythm remained. Playback is now to be stopped, and the current CSV plus `native-debug.txt` retrieved without clearing or deleting anything. No root cause has been established.
