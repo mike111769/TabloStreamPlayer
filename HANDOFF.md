@@ -1,13 +1,13 @@
-# Playback Pause Investigation (4)
+# Playback Pause Investigation (5)
 
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Latest implementation commit:** `e606800e935e75f42488d831a2877b4adcab3b3a` — Fix duplicated native function opening that blocks C++ compilation
+**Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
 
 ## Confirmed objective
 
-FOX 26.1 plays substantially better than the other three test channels. Determine why their playback behavior differs by comparing equivalent per-channel diagnostic traces. Do not assume a particular pause interval, symptom frequency, or cause. The inherited “10–15-second pause” is not a currently verified symptom and must not be used as a premise.
+FOX 26.1 plays substantially better than the other three test channels. Determine why their playback behavior differs by comparing channel-specific traces and identifying the first subsystem divergence. Do not assume a particular pause interval, symptom frequency, or cause. The inherited “10–15-second pause” is not a currently verified symptom and must not be used as a premise.
 
 ## Project safeguards and environment
 
@@ -20,59 +20,76 @@ FOX 26.1 plays substantially better than the other three test channels. Determin
 - Android SDK: `/home/mike/android-sdk`.
 - User runs local commands; assistant cannot access the user's Ubuntu clone or ONN directly.
 - Group related terminal commands in one block, start routine blocks with `clear`, and do not use `exit`, `exit 1`, or `|| exit`.
-- Avoid unnecessary log uploads; user prefers roughly two uploads per 24 hours. Collect the four channel traces together.
+- Avoid unnecessary log uploads; user prefers roughly two uploads per 24 hours.
 - Handoff cadence: update this file every **4 user messages** (not assistant turns), using the `<TOPIC> (x)` naming format. This update resets the count.
 
-## Current build and device state
+## Current source, build, and device state
 
-- Latest source fix commit: `e606800e935e75f42488d831a2877b4adcab3b3a`.
-- User successfully pulled the branch and ran `assembleDebug`: **BUILD SUCCESSFUL**.
+- Source fix commit: `e606800e935e75f42488d831a2877b4adcab3b3a` — Fix duplicated native function opening that blocks C++ compilation.
+- User successfully built the diagnostic APK: **BUILD SUCCESSFUL**.
 - APK package verified as `com.tablostream.player.alpha`, version `0.1.0`.
-- User then successfully installed the APK on ONN with `adb -s 192.168.0.137:5555 install -r ...`; ADB returned **Success** and package version remained `0.1.0`.
-- This updates only TabloStream Player Alpha; no other Tablo app was overwritten.
-- The new diagnostic build is installed, but no post-install playback trace has yet been retrieved or validated.
+- User installed it on ONN using the explicit ADB target; ADB returned **Success**.
+- Latest trace-upload commit `e88bddf` was pushed successfully to the same active branch. Local branch was reported synchronized with origin.
+- One untracked local folder remains untouched: `tmp/diagnostics/channel-comparison-20261213-193830/`. Do not delete or alter it; its contents have not been inspected.
 
 ## Diagnostic logger and decoder context
 
 - Each playback session writes a CSV under app-private path:
   `/data/user/0/com.tablostream.player.alpha/files/diagnostics/`
 - Filename pattern: `native-trace-YYYYMMDD-HHMMSS-mmm-<channel>.csv`.
-- Retains newest four traces; each file capped at 32 MiB; bounded 8,192-event queue and dedicated writer thread.
+- Retains newest four traces; each CSV capped at 32 MiB; bounded 8,192-event queue and dedicated writer thread.
+- The 32 MiB cap applies **only to the per-session CSV trace**, not to the separate `native-debug.txt` app log. FOX reached the CSV cap because it was deliberately left running longest; this is useful longer-duration testing, not user error.
 - Trace includes wall-clock timestamp with UTC offset, monotonic time, sequence, stream metadata, MPEG-2 headers, per-packet demux timing, codec lifecycle/output/release timing, rendered-frame callbacks, audio/AudioTrack state, and trace drop counts.
 - `onFrameRendered` is a MediaCodec render callback, not proof of physical panel scanout.
-- Target hardware video decoder is `c2.amlogic.mpeg2.decoder`; code attempts explicit creation then MIME fallback. Verify `CODEC_ACTIVE` in the trace; do not assume explicit component succeeded.
+- Target hardware video decoder is `c2.amlogic.mpeg2.decoder`; code attempts explicit creation then MIME fallback. Check `CODEC_CREATE_RESULT` / `CODEC_ACTIVE`; do not assume explicit component succeeded.
 - FFmpeg handles demuxing and audio decode; Android MediaCodec remains the hardware MPEG-2 video decoder.
 - Do not change decoder selection, buffering, timing, or synchronization policy during this diagnostic comparison.
 
-## Existing FOX capture
+## Four-channel trace upload (2026-12-13 evening, Central)
 
-Older uploaded capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. It predates the new event logger and cannot provide the same per-event comparison. It showed 720p59.94 progressive MPEG-2, 14 AudioTrack underruns, and rising late-frame rates near the end, but cumulative metrics do not establish cause. Do not conflate it with the new four-channel trace set.
+The user successfully committed and pushed four CSV traces plus `native-debug.txt` in commit `e88bddf` (five files, 526,089 inserted lines; approximately 92 MB of local file content, compressed push 18.22 MiB). The upload completed successfully on `alpha-alpha-mpeg2-inspection`.
 
-## Latest test observations and partial collection (2026-12-13 evening, Central)
+Uploaded trace files:
+- `native-trace-20261213-192342-997-26_1__KRIVDT1.csv` — FOX 26.1, 33,554,355 bytes; reached the 32 MiB CSV cap, so its tail is incomplete.
+- `native-trace-20261213-192949-851-2_1__KPRCDT1.csv` — KPRC 2.1, 21,375,796 bytes.
+- `native-trace-20261213-193425-155-11_1__KHOUDT1.csv` — KHOU 11.1, 9,919,324 bytes.
+- `native-trace-20261213-194330-482-2_3__KPRCDT3.csv` — KPRC 2.3, 27,750,558 bytes.
+- `native-debug.txt` — separate app log, 932 lines / about 369 KB. The CSV cap does not limit this file.
 
-The new diagnostic APK is installed and the user has begun the four-channel comparison.
+Test-content differences must be retained when interpreting:
+- FOX 26.1: football game through transition into commercials; user intentionally left this channel running longest to accumulate data.
+- KPRC 2.1 and KHOU 11.1: tests began while already showing commercials.
+- KPRC 2.3: original Star Trek episode; user observed a slow-motion/“Matrix”-like effect around 7:46 PM Central during an action scene, and later step → pause → repeat motion during an Enterprise-in-orbit scene. These are qualitative observations, not diagnoses. Correlate them with trace wall-clock and monotonic timestamps.
 
-- The user clarified the FOX capture context: on FOX 26.1, they watched the football game through its transition into commercials. The KPRC 2.1 and KHOU 11.1 tests began while those channels were already showing commercials. These are not identical program-content intervals; preserve this distinction when interpreting results.
-- The user then tested KPRC 2.3 while watching an original Star Trek episode. They believe it is a 4:3 presentation; do not assume encoded dimensions or interlace mode until the trace confirms them.
-- Around 7:46 PM Central, during an action/gun scene, the user observed an unusual slow-motion/Matrix-like presentation effect. The user clarified that the scene/action (not Kirk himself) was the relevant reference.
-- Later, during an Enterprise-in-orbit scene, motion appeared as repeated step → pause → repeat. This is a qualitative playback observation, not yet a diagnosis. Correlate both observations with the KPRC 2.3 trace's wall-clock and monotonic event timing.
-- Before KPRC 2.3 was played, the ONN diagnostics directory contained three new CSV traces:
-  - native-trace-20261213-192342-997-26_1__KRIVDT1.csv — FOX 26.1, 33,554,355 bytes (reached the 32 MiB file cap).
-  - native-trace-20261213-192949-851-2_1__KPRCDT1.csv — KPRC 2.1, 21,375,796 bytes.
-  - native-trace-20261213-193425-155-11_1__KHOUDT1.csv — KHOU 11.1, 9,919,324 bytes.
-- Those three files were copied successfully into a dated local tmp/diagnostics/channel-comparison-* folder, but were not committed or pushed, because the script correctly found only three CSVs.
-- native-debug.txt was also present on the ONN (255 KB), separate from the CSV traces. Do not upload it automatically unless analysis shows it is needed.
-- KPRC 2.3 playback has now completed, but its trace has not yet been collected. Retrieve the newest four CSVs promptly; the app retains only the newest four. Verify the 2.3 filename is present and ensure the four expected channels are represented before committing.
+## Initial format and instrumentation findings
+
+| Channel | Encoded format | MPEG-2 scan characteristics |
+|---|---|---|
+| FOX 26.1 | 1280×720, 59.94 fps | Progressive |
+| KPRC 2.1 | 1920×1080, 29.97 fps | Interlaced |
+| KHOU 11.1 | 1920×1080, 29.97 fps | Interlaced |
+| KPRC 2.3 | 704×480, 29.97 fps | Interlaced |
+
+- KPRC 2.3 bitstream reports `progressive_sequence=0`, `top_field_first=1`, and `progressive_frame=0`.
+- 704×480 alone does not prove 4:3. Aspect-ratio signalling has not yet been confirmed; do not state the encoded aspect ratio as fact.
+- Preliminary `CODEC_CREATE_RESULT` observations indicate all four channels created the same Amlogic decoder; no evidence so far that one channel fell back to software video decoding.
+- FOX trace hit the 32 MiB cap and reports dropped events at the tail. The other three traces were reported to have no cap issue and zero dropped events.
+- The KPRC 2.3 trace has a preliminary video packet-arrival gap of about 175 ms and nearby output callbacks delayed roughly 90–160 ms around the reported slow-motion scene. AudioTrack underruns remained at zero in that section. Re-fetch and validate exact wall-clock correlation before making a stronger claim.
+- KPRC 2.3 end-of-session cumulative figures: 19,890 decoder output frames; 18,812 classified late; 17,304 classified >20 ms late; 1,372 video packet gaps >100 ms; zero AudioTrack underruns. These cumulative metrics are clues, not proof that every late frame was visibly bad or that any single subsystem caused the effect.
+
+## Older FOX capture context
+
+Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. It predates the new event logger and cannot provide the same per-event comparison. It showed 720p59.94 progressive MPEG-2, 14 AudioTrack underruns, and rising late-frame rates near the end, but cumulative metrics do not establish cause. Do not conflate it with the new four-channel trace set.
 
 ## Exact next steps
 
-1. Run the installed app on FOX 26.1, then each of the other three test channels, using the same settings and roughly comparable playback durations.
-2. After all four runs, retrieve the four newest CSVs from the app-private diagnostics directory using `run-as com.tablostream.player.alpha` and ADB; the debug APK should permit `run-as`.
-3. Copy the files into a uniquely named folder under `tmp/diagnostics/` in the local clone, inspect filenames/sizes, then `git add`, commit, and push to the **same active branch**.
-4. Confirm all four expected channel traces are present and include `SESSION_START`, `CODEC_ACTIVE`, demux/codec/audio events, and `TRACE_END` with drop counts.
-5. Compare first divergence across MPEG-2 format/picture structure, bitrate and packet/read gaps, codec input waits, decoder output cadence, release/render callback timing, AudioTrack queue/underruns, and A/V clock relation.
-6. Do not assume a cause before examining comparable traces.
+1. Continue analysis of the four uploaded traces, correlating user observations with both wall-clock and monotonic timestamps.
+2. Identify the earliest meaningful divergence across demux packet arrival/read timing, codec input waits, decoder output cadence, output release/render callbacks, and audio/AudioTrack timing.
+3. Investigate whether stream scan mode, resolution, frame rate, bitrate, and field/picture cadence explain differences; explicitly verify aspect-ratio signalling before asserting 4:3.
+4. Assess whether the 32 MiB CSV cap should be raised or made configurable for long captures. Any logger change should preserve bounded storage and queue behavior, avoid unbounded growth, and remain diagnostic-only. Do not change playback policy.
+5. If another capture is needed, keep the number of uploads low and gather a targeted set that answers a specific unresolved question.
+6. Do not change decoder selection, buffering, timing, or synchronization policy until trace evidence identifies the cause.
 
 ## Exact stopping point
 
-Build and ONN installation succeeded. The next user action is to complete the four channel playback runs. No post-install traces have yet been collected, analyzed, or committed.
+Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit only the CSV trace cap; the separate `native-debug.txt` is unaffected. Initial format differences and KPRC 2.3 timing anomalies are known, but no root cause has been established. The next work is deeper trace analysis, followed by a carefully bounded diagnostic-cap improvement if justified.
