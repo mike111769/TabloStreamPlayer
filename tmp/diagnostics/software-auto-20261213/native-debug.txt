@@ -1,0 +1,16 @@
+SESSION BEGIN channel=2.3  KPRCDT3
+AUDIO DECODER READY: ac3 rate=48000 channels=2
+AUDIO OUTPUT READY: stereo 48000 Hz PCM
+HW STREAM channel=2.3  KPRCDT3 codec=mpeg2video width=704 height=480 fps=29.970 field_order=0 field_order_known=no time_base=1/90000 bitrate=0
+AUDIO MASTER CLOCK BASE pts_us=1785720000
+AUDIO DECODED: rate=48000 channels=2 format=8 samples=1536
+AUDIO RESAMPLER READY: 5.1 to stereo
+MPEG2 BITSTREAM channel=2.3  KPRCDT3 size=704x480 aspect_ratio_code=3 rate_code=4 rate=30000/1001 rate_ext=0/0 effective_fps=29.970 progressive_sequence=0 picture_structure=3 top_field_first=1 repeat_first_field=0 progressive_frame=0 counts(seq/ext/pic)=1/1/1
+MPEG2 BITSTREAM channel=2.3  KPRCDT3 size=704x480 aspect_ratio_code=3 rate_code=4 rate=30000/1001 rate_ext=0/0 effective_fps=29.970 progressive_sequence=0 picture_structure=3 top_field_first=1 repeat_first_field=0 progressive_frame=0 counts(seq/ext/pic)=1/1/2
+MPEG2 BITSTREAM channel=2.3  KPRCDT3 size=704x480 aspect_ratio_code=3 rate_code=4 rate=30000/1001 rate_ext=0/0 effective_fps=29.970 progressive_sequence=0 picture_structure=3 top_field_first=1 repeat_first_field=0 progressive_frame=0 counts(seq/ext/pic)=1/1/3
+MPEG2 BITSTREAM channel=2.3  KPRCDT3 size=704x480 aspect_ratio_code=3 rate_code=4 rate=30000/1001 rate_ext=0/0 effective_fps=29.970 progressive_sequence=0 picture_structure=3 top_field_first=1 repeat_first_field=0 progressive_frame=0 counts(seq/ext/pic)=1/1/4
+MPEG2 BITSTREAM channel=2.3  KPRCDT3 size=704x480 aspect_ratio_code=3 rate_code=4 rate=30000/1001 rate_ext=0/0 effective_fps=29.970 progressive_sequence=0 picture_structure=3 top_field_first=1 repeat_first_field=0 progressive_frame=0 counts(seq/ext/pic)=1/1/5
+MPEG2 BITSTREAM channel=2.3  KPRCDT3 size=704x480 aspect_ratio_code=3 rate_code=4 rate=30000/1001 rate_ext=0/0 effective_fps=29.970 progressive_sequence=0 picture_structure=3 top_field_first=1 repeat_first_field=0 progressive_frame=0 counts(seq/ext/pic)=1/1/6
+MPEG2 BITSTREAM channel=2.3  KPRCDT3 size=704x480 aspect_ratio_code=3 rate_code=4 rate=30000/1001 rate_ext=0/0 effective_fps=29.970 progressive_sequence=0 picture_structure=3 top_field_first=1 repeat_first_field=0 progressive_frame=0 counts(seq/ext/pic)=1/1/7
+MPEG2 BITSTREAM channel=2.3  KPRCDT3 size=704x480 aspect_ratio_code=3 rate_code=4 rate=30000/1001 rate_ext=0/0 effective_fps=29.970 progressive_sequence=0 picture_structure=3 top_field_first=1 repeat_first_field=0 progressive_frame=0 counts(seq/ext/pic)=1/1/8
+SESSION END channel=2.3  KPRCDT3 input_packets=0 output_frames=0
