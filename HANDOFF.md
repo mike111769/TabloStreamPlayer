@@ -3,7 +3,8 @@
 **Updated:** 2026-12-13 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Latest source commit:** `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96` — Increase per-session diagnostic trace cap to 64 MiB
+**Latest source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
+**Previous source commit:** `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96` — Increase per-session diagnostic trace cap to 64 MiB
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
 
 ## Confirmed objective
@@ -71,11 +72,11 @@ Test-content differences must be retained when interpreting:
 | KHOU 11.1 | 1920×1080, 29.97 fps | Interlaced |
 | KPRC 2.3 | 704×480, 29.97 fps | Interlaced |
 
-- KPRC 2.3 bitstream reports `progressive_sequence=0`, `top_field_first=1`, and `progressive_frame=0`.
+- KPRC 2.3 bitstream reports `progressive_sequence=0`, `top_field_first=1`, and `progressive_frame=0`. The original trace did not preserve MPEG-2 sequence-header aspect-ratio code; the current source now logs `aspect_ratio_code` in each `MPEG2_BITSTREAM_HEADER` detail so the next capture can confirm or reject the user's 4:3 impression.
 - 704×480 alone does not prove 4:3. Aspect-ratio signalling has not yet been confirmed; do not state the encoded aspect ratio as fact.
 - Preliminary `CODEC_CREATE_RESULT` observations indicate all four channels created the same Amlogic decoder; no evidence so far that one channel fell back to software video decoding.
 - FOX trace hit the 32 MiB cap and reports dropped events at the tail. The other three traces were reported to have no cap issue and zero dropped events.
-- The KPRC 2.3 trace has a preliminary video packet-arrival gap of about 175 ms and nearby output callbacks delayed roughly 90–160 ms around the reported slow-motion scene. AudioTrack underruns remained at zero in that section. Re-fetch and validate exact wall-clock correlation before making a stronger claim.
+- Around the user's reported 7:46 PM scene, the KPRC 2.3 trace shows a video input queue gap of about 175 ms at approximately 19:46:00.148 Central; the associated demux read itself was only about 1.25 ms. A cluster of five `CODEC_FRAME_RENDERED_CB` records was delivered around 19:46:00.098, with callback dispatch delays roughly 76–160 ms, while the callback's recorded render-system timestamps are spaced at approximately 16.7 ms. These are different clocks: delayed callback delivery is not proof that physical presentation was late. AudioTrack underruns remained zero. This is a useful timing correlation, not a root-cause finding.
 - KPRC 2.3 end-of-session cumulative figures: 19,890 decoder output frames; 18,812 classified late; 17,304 classified >20 ms late; 1,372 video packet gaps >100 ms; zero AudioTrack underruns. These cumulative metrics are clues, not proof that every late frame was visibly bad or that any single subsystem caused the effect.
 
 ## Older FOX capture context
@@ -87,10 +88,10 @@ Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. I
 1. Continue analysis of the four uploaded traces, correlating user observations with both wall-clock and monotonic timestamps.
 2. Identify the earliest meaningful divergence across demux packet arrival/read timing, codec input waits, decoder output cadence, output release/render callbacks, and audio/AudioTrack timing.
 3. Investigate whether stream scan mode, resolution, frame rate, bitrate, and field/picture cadence explain differences; explicitly verify aspect-ratio signalling before asserting 4:3.
-4. Assess whether the 32 MiB CSV cap should be raised or made configurable for long captures. Any logger change should preserve bounded storage and queue behavior, avoid unbounded growth, and remain diagnostic-only. Do not change playback policy.
+4. User-side build/runtime verification is needed for the 64 MiB CSV cap and new MPEG-2 `aspect_ratio_code` field. The cap remains bounded; four full captures could occupy roughly 256 MiB. The aspect-ratio instrumentation is diagnostic-only. Do not change playback policy.
 5. If another capture is needed, keep the number of uploads low and gather a targeted set that answers a specific unresolved question.
 6. Do not change decoder selection, buffering, timing, or synchronization policy until trace evidence identifies the cause.
 
 ## Exact stopping point
 
-Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit only the old 32 MiB CSV trace cap; the separate `native-debug.txt` is unaffected. The cap is now 64 MiB in source, pending local build/runtime verification. Initial format differences and KPRC 2.3 timing anomalies are known, but no root cause has been established. The next work is deeper trace analysis, followed by a carefully bounded diagnostic-cap improvement if justified.
+Four channel traces and the separate debug log are safely committed and pushed in `e88bddf`. FOX's longer run hit only the old 32 MiB CSV trace cap; the separate `native-debug.txt` is unaffected. The cap is now 64 MiB in source, pending local build/runtime verification. The next source build also records the MPEG-2 sequence aspect-ratio code, which the prior parser discarded. Initial format differences and KPRC 2.3 timing anomalies are known, but no root cause has been established. The next work is deeper trace analysis, followed by a carefully bounded diagnostic-cap improvement if justified.
