@@ -1,11 +1,11 @@
-# Playback Cadence Investigation (9)
+# Guide Cache Implementation (1)
 
-**Updated:** 2026-12-13 (Central Time)  
+**Updated:** 2026-12-25 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Latest handoff update:** Playback Cadence Investigation (9) — added an optional BWDIF send_field 59.94-fps mode to the Alpha source to match TabloView Smooth motion; implementation is committed but not yet built or device-tested.  
-**Latest source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
-**Previous source commit:** `b2d79e915c3a6dca28798d2e1aedc4abd4f84a96` — Increase per-session diagnostic trace cap to 64 MiB
+**Latest handoff update:** Guide Cache Implementation (1) — Implemented persistent local OTA channel-guide caching in TabloStreamPlayer, adapting established behavior from TabloSignalToolbox (SharedPreferences storage, JSON serialization of `OtaChannel` fields `identifier`, `major`, `minor`, `callSign`, `network`, 24-hour refresh interval, 7-day maximum retention, profile/server account isolation, and offline startup/refresh failure preservation). Built successfully (`com.tablostream.player.alpha`, version `0.1.0`, ARMv7). ONN device testing pending.  
+**Latest source commit:** (Pending commit) — Implement persistent local OTA channel-guide caching
+**Previous source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
 
 ## Confirmed objective

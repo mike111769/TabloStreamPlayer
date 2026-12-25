@@ -57,8 +57,53 @@ class MainActivity : Activity() {
             email.visibility = View.GONE
             password.visibility = View.GONE
             login.visibility = View.GONE
-            status.text = "Saved Tablo session found. Load the channel guide."
-            guide.requestFocus()
+
+            val cached = loadCachedChannels()
+            if (cached.isNotEmpty()) {
+                displayChannelList(cached)
+                status.text = "Saved guide loaded (${cached.size} channels). Checking for updates..."
+            } else {
+                status.text = "Saved Tablo session found. Load the channel guide."
+                guide.requestFocus()
+            }
+
+            worker.execute {
+                try {
+                    api.validateConnection()
+                    val age = System.currentTimeMillis() - cachedGuideTime()
+                    if (age > GUIDE_REFRESH_MS || cached.isEmpty()) {
+                        try {
+                            val refreshed = refreshGuideOnWorker()
+                            runOnUiThread {
+                                displayChannelList(refreshed)
+                                status.text = "Guide refreshed: ${refreshed.size} OTA channels."
+                            }
+                        } catch (guideError: Exception) {
+                            runOnUiThread {
+                                if (cached.isNotEmpty()) {
+                                    status.text = "Tablo reachable, but refresh failed; using saved guide: ${guideError.message ?: guideError.javaClass.simpleName}"
+                                } else {
+                                    status.text = "Guide load failed: ${guideError.message ?: guideError.javaClass.simpleName}"
+                                }
+                            }
+                        }
+                    } else {
+                        runOnUiThread {
+                            if (cached.isNotEmpty()) {
+                                status.text = "Connected session found. Saved guide is current (${cached.size} channels)."
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        if (cached.isNotEmpty()) {
+                            status.text = "Offline / Tablo unreachable; using saved guide (${cached.size} channels)."
+                        } else {
+                            status.text = "Could not reach Tablo: ${e.message ?: e.javaClass.simpleName}"
+                        }
+                    }
+                }
+            }
         } else {
             status.text = "Sign in to your Tablo account."
             email.requestFocus()
@@ -265,8 +310,26 @@ class MainActivity : Activity() {
                     email.visibility = View.GONE
                     password.visibility = View.GONE
                     login.visibility = View.GONE
-                    busy(false, "Signed in. Load the channel guide.")
-                    guide.requestFocus()
+                    status.text = "Signed in. Downloading channel guide..."
+                }
+
+                try {
+                    val result = refreshGuideOnWorker()
+                    runOnUiThread {
+                        displayChannelList(result)
+                        busy(false, "Signed in. Loaded ${result.size} OTA channels. Select one to watch.")
+                    }
+                } catch (guideError: Exception) {
+                    runOnUiThread {
+                        val cached = loadCachedChannels()
+                        if (cached.isNotEmpty()) {
+                            displayChannelList(cached)
+                            busy(false, "Signed in, but guide download failed; using saved guide: ${guideError.message ?: guideError.javaClass.simpleName}")
+                        } else {
+                            busy(false, "Signed in, but guide download failed: ${guideError.message ?: guideError.javaClass.simpleName}")
+                            guide.requestFocus()
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 runOnUiThread {
@@ -277,39 +340,68 @@ class MainActivity : Activity() {
     }
 
     private fun loadGuide() {
-        busy(true, "Loading OTA channel guide…")
+        val cached = loadCachedChannels()
+        if (cached.isNotEmpty()) {
+            displayChannelList(cached)
+            status.text = "Displaying saved guide while fetching fresh data…"
+        } else {
+            busy(true, "Loading OTA channel guide…")
+        }
+
         worker.execute {
             try {
-                val result = api.fetchOtaChannels()
+                val result = refreshGuideOnWorker()
                 runOnUiThread {
-                    channels.removeAllViews()
-                    result.forEach { channel ->
-                        val savedResolution = resolutionPrefs.getString(channel.identifier, "—")
-                        val row = TextView(this).apply {
-                            text = "${channel.displayName}    ${channel.network}    ${savedResolution}"
-                            textSize = 19f
-                            setTextColor(Color.WHITE)
-                            setPadding(18, 17, 18, 17)
-                            isFocusable = true
-                            isFocusableInTouchMode = true
-                            background = channelRowBackground()
-                            setOnFocusChangeListener { v, focused ->
-                                v.isSelected = focused
-                            }
-                            setOnClickListener { tuneChannel(channel) }
-                        }
-                        channelRows[channel.identifier] = row
-                        channels.addView(row)
-                    }
+                    displayChannelList(result)
                     busy(false, "Loaded ${result.size} OTA channels. Select one to watch.")
-                    if (channels.childCount > 0) channels.getChildAt(0).requestFocus()
                 }
             } catch (e: Exception) {
                 runOnUiThread {
-                    busy(false, "Guide load failed: ${e.message ?: e.javaClass.simpleName}")
+                    val currentCached = loadCachedChannels()
+                    if (currentCached.isNotEmpty()) {
+                        displayChannelList(currentCached)
+                        busy(false, "Guide refresh failed; keeping saved guide (${currentCached.size} channels): ${e.message ?: e.javaClass.simpleName}")
+                    } else {
+                        busy(false, "Guide load failed: ${e.message ?: e.javaClass.simpleName}")
+                    }
                 }
             }
         }
+    }
+
+    private fun displayChannelList(result: List<OtaChannel>) {
+        channels.removeAllViews()
+        channelRows.clear()
+        result.forEach { channel ->
+            val savedResolution = resolutionPrefs.getString(channel.identifier, "—")
+            val row = TextView(this).apply {
+                text = "${channel.displayName}    ${channel.network}    ${savedResolution}"
+                textSize = 19f
+                setTextColor(Color.WHITE)
+                setPadding(18, 17, 18, 17)
+                isFocusable = true
+                isFocusableInTouchMode = true
+                background = channelRowBackground()
+                setOnFocusChangeListener { v, focused ->
+                    v.isSelected = focused
+                }
+                setOnClickListener { tuneChannel(channel) }
+            }
+            channelRows[channel.identifier] = row
+            channels.addView(row)
+        }
+        if (channels.childCount > 0 && channels.focusedChild == null) {
+            channels.getChildAt(0).requestFocus()
+        }
+    }
+
+    private fun refreshGuideOnWorker(): List<OtaChannel> {
+        val loaded = api.fetchOtaChannels()
+        if (loaded.isEmpty()) {
+            throw ApiException(0, "Tablo returned an empty OTA channel list.")
+        }
+        saveCachedChannels(loaded)
+        return loaded
     }
 
     private fun tuneChannel(channel: OtaChannel) {
@@ -571,5 +663,87 @@ class MainActivity : Activity() {
         }
         worker.shutdown()
         super.onDestroy()
+    }
+
+    private fun saveCachedChannels(list: List<OtaChannel>) {
+        val array = org.json.JSONArray()
+        list.forEach { channel ->
+            array.put(org.json.JSONObject().apply {
+                put("identifier", channel.identifier)
+                put("major", channel.major)
+                put("minor", channel.minor)
+                put("callSign", channel.callSign)
+                put("network", channel.network)
+            })
+        }
+        val currentSession = api.session
+        getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE).edit()
+            .putString(KEY_CHANNELS, array.toString())
+            .putLong(KEY_GUIDE_TIME, System.currentTimeMillis())
+            .putString(KEY_PROFILE_ID, currentSession?.profileId.orEmpty())
+            .putString(KEY_SERVER_ID, currentSession?.serverId.orEmpty())
+            .apply()
+    }
+
+    private fun loadCachedChannels(): List<OtaChannel> {
+        val prefs = getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE)
+        val savedAt = prefs.getLong(KEY_GUIDE_TIME, 0L)
+        val savedProfileId = prefs.getString(KEY_PROFILE_ID, "")
+        val savedServerId = prefs.getString(KEY_SERVER_ID, "")
+        val currentSession = api.session
+
+        if (currentSession != null) {
+            if (!savedProfileId.isNullOrBlank() && savedProfileId != currentSession.profileId) {
+                clearGuideCache()
+                return emptyList()
+            }
+            if (!savedServerId.isNullOrBlank() && savedServerId != currentSession.serverId) {
+                clearGuideCache()
+                return emptyList()
+            }
+        }
+
+        if (savedAt <= 0L || System.currentTimeMillis() - savedAt > GUIDE_RETENTION_MS) {
+            clearGuideCache()
+            return emptyList()
+        }
+        return try {
+            val array = org.json.JSONArray(prefs.getString(KEY_CHANNELS, "[]"))
+            buildList {
+                for (i in 0 until array.length()) {
+                    val item = array.getJSONObject(i)
+                    add(OtaChannel(
+                        identifier = item.getString("identifier"),
+                        major = item.optInt("major"),
+                        minor = item.optInt("minor"),
+                        callSign = item.getString("callSign"),
+                        network = item.optString("network")
+                    ))
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun cachedGuideTime(): Long = getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE).getLong(KEY_GUIDE_TIME, 0L)
+
+    private fun clearGuideCache() {
+        getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE).edit()
+            .remove(KEY_CHANNELS)
+            .remove(KEY_GUIDE_TIME)
+            .remove(KEY_PROFILE_ID)
+            .remove(KEY_SERVER_ID)
+            .apply()
+    }
+
+    companion object {
+        private const val GUIDE_PREFS = "tablostream_player_guide_prefs"
+        private const val KEY_CHANNELS = "ota_channels"
+        private const val KEY_GUIDE_TIME = "ota_channels_saved_at"
+        private const val KEY_PROFILE_ID = "profile_id"
+        private const val KEY_SERVER_ID = "server_id"
+        private const val GUIDE_REFRESH_MS = 24L * 60L * 60L * 1000L
+        private const val GUIDE_RETENTION_MS = 7L * GUIDE_REFRESH_MS
     }
 }
