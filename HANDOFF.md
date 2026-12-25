@@ -1,10 +1,10 @@
-# Guide Cache Implementation (1)
+# Guide Cache Implementation (2)
 
 **Updated:** 2026-12-25 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Latest handoff update:** Guide Cache Implementation (1) — Implemented persistent local OTA channel-guide caching in TabloStreamPlayer, adapting established behavior from TabloSignalToolbox (SharedPreferences storage, JSON serialization of `OtaChannel` fields `identifier`, `major`, `minor`, `callSign`, `network`, 24-hour refresh interval, 7-day maximum retention, profile/server account isolation, and offline startup/refresh failure preservation). Built successfully (`com.tablostream.player.alpha`, version `0.1.0`, ARMv7). ONN device testing pending.  
-**Latest source commit:** (Pending commit) — Implement persistent local OTA channel-guide caching
+**Latest handoff update:** Guide Cache Implementation (2) — Persistent local OTA channel-guide caching implemented and successfully verified working on the ONN hardware device. Handles cold startup with valid cache, background refresh validation, offline fallback, and profile/server account isolation.  
+**Latest source commit:** `fc6a78a7b4d9dd129663b06867df5fd70f2917cd` — Implement persistent local OTA channel-guide caching and update handoff
 **Previous source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
 
