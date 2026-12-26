@@ -1,12 +1,22 @@
-# Guide Cache Implementation (2)
+# Guide Cache Hardening (3)
 
 **Updated:** 2026-12-25 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
-**Latest handoff update:** Guide Cache Implementation (2) — Persistent local OTA channel-guide caching implemented and successfully verified working on the ONN hardware device. Handles cold startup with valid cache, background refresh validation, offline fallback, and profile/server account isolation.  
-**Latest source commit:** `fc6a78a7b4d9dd129663b06867df5fd70f2917cd` — Implement persistent local OTA channel-guide caching and update handoff
+**Latest handoff update:** Guide Cache Hardening (3) — versioned cache envelope, account fingerprint isolation, corruption and timestamp validation, and duplicate-refresh guard are implemented. Production Kotlin cache logic passed the standalone JVM regression harness and the debug build. No additional ONN cache lifecycle testing was performed in this hardening task.
+**Original guide-cache implementation commit:** fc6a78a7b4d9dd129663b06867df5fd70f2917cd — Implement persistent local OTA channel-guide caching and update handoff
 **Previous source commit:** `bd2fbc79ade3cfbbf9c310c3575d68949a85644c` — Trace MPEG-2 sequence aspect-ratio signalling
 **Latest trace-upload commit:** `e88bddf` — Add four-channel MPEG-2 playback diagnostic traces
+
+## Guide-cache hardening status (2026-12-25)
+
+- Production cache serialization, schema handling, freshness, and account/profile/server fingerprinting live in GuideCacheStore.kt. MainActivity uses a SharedPreferences adapter that stores one complete envelope in one key with a synchronous commit.
+- Cached channels still display before startup refresh. Entries at least 24 hours old remain usable while refresh runs; entries older than seven days, with an unsupported schema, malformed data, incomplete identity, a fingerprint mismatch, or future timestamps are cleared.
+- The previous unversioned cache format is intentionally invalidated rather than migrated because it did not contain an account fingerprint.
+- A refresh guard covers startup validation/refresh, sign-in refresh, and manual guide loads.
+- GuideCacheStoreHarness.java executes the production Kotlin store and passed six JVM regression groups. The normal debug build passed. The harness does not exercise Android SharedPreferences or Activity lifecycle.
+- Cache cold-start, offline, refresh success/failure, and cross-account behavior have not been independently verified on ONN in this hardening task. Do not describe those as hardware-tested.
+- Engineering report: GUIDE-CACHE-HARDENING-2026-12-25-REPORT.md. Execution log: GUIDE-CACHE-HARDENING-2026-12-25-EXECUTION-LOG.md.
 
 ## Confirmed objective
 

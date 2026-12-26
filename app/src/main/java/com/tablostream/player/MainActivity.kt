@@ -26,6 +26,29 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
+    private val guideRefreshGuard = GuideRefreshGuard()
+    private val guideCache by lazy {
+        val prefs = getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE)
+        GuideCacheStore(object : GuideCacheStorage {
+            override fun read(): String? {
+                val envelope = prefs.getString(KEY_GUIDE_ENVELOPE, null)
+                if (envelope == null &&
+                    (prefs.contains(KEY_CHANNELS) || prefs.contains(KEY_GUIDE_TIME) ||
+                        prefs.contains(KEY_PROFILE_ID) || prefs.contains(KEY_SERVER_ID))) {
+                    clear()
+                }
+                return envelope
+            }
+
+            override fun write(payload: String): Boolean =
+                prefs.edit().putString(KEY_GUIDE_ENVELOPE, payload).commit()
+
+            override fun clear(): Boolean =
+                prefs.edit().remove(KEY_GUIDE_ENVELOPE)
+                    .remove(KEY_CHANNELS).remove(KEY_GUIDE_TIME)
+                    .remove(KEY_PROFILE_ID).remove(KEY_SERVER_ID).commit()
+        })
+    }
     private lateinit var api: TabloApi
     private lateinit var status: TextView
     private lateinit var email: EditText
@@ -67,11 +90,12 @@ class MainActivity : Activity() {
                 guide.requestFocus()
             }
 
+            check(guideRefreshGuard.tryStart())
+            guide.isEnabled = false
             worker.execute {
                 try {
                     api.validateConnection()
-                    val age = System.currentTimeMillis() - cachedGuideTime()
-                    if (age > GUIDE_REFRESH_MS || cached.isEmpty()) {
+                    if (guideCache.shouldRefresh(readGuideCache())) {
                         try {
                             val refreshed = refreshGuideOnWorker()
                             runOnUiThread {
@@ -102,6 +126,9 @@ class MainActivity : Activity() {
                             status.text = "Could not reach Tablo: ${e.message ?: e.javaClass.simpleName}"
                         }
                     }
+                } finally {
+                    guideRefreshGuard.finish()
+                    runOnUiThread { guide.isEnabled = true }
                 }
             }
         } else {
@@ -300,6 +327,10 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Enter your Tablo email and password.", Toast.LENGTH_SHORT).show()
             return
         }
+        if (!guideRefreshGuard.tryStart()) {
+            status.text = "A guide refresh is already in progress."
+            return
+        }
         busy(true, "Signing in to Tablo…")
         worker.execute {
             try {
@@ -312,7 +343,6 @@ class MainActivity : Activity() {
                     login.visibility = View.GONE
                     status.text = "Signed in. Downloading channel guide..."
                 }
-
                 try {
                     val result = refreshGuideOnWorker()
                     runOnUiThread {
@@ -335,11 +365,19 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     busy(false, "Sign-in failed: ${e.message ?: e.javaClass.simpleName}")
                 }
+            } finally {
+                guideRefreshGuard.finish()
+                runOnUiThread { guide.isEnabled = true }
             }
         }
     }
 
     private fun loadGuide() {
+        if (!guideRefreshGuard.tryStart()) {
+            status.text = "A guide refresh is already in progress."
+            return
+        }
+        guide.isEnabled = false
         val cached = loadCachedChannels()
         if (cached.isNotEmpty()) {
             displayChannelList(cached)
@@ -347,7 +385,6 @@ class MainActivity : Activity() {
         } else {
             busy(true, "Loading OTA channel guide…")
         }
-
         worker.execute {
             try {
                 val result = refreshGuideOnWorker()
@@ -365,6 +402,9 @@ class MainActivity : Activity() {
                         busy(false, "Guide load failed: ${e.message ?: e.javaClass.simpleName}")
                     }
                 }
+            } finally {
+                guideRefreshGuard.finish()
+                runOnUiThread { guide.isEnabled = true }
             }
         }
     }
@@ -665,85 +705,37 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    private fun currentGuideIdentity(): GuideCacheIdentity? {
+        val session = api.session ?: return null
+        return GuideCacheIdentity(session.email, session.profileId, session.serverId)
+    }
+
+    private fun readGuideCache(): GuideCacheRead {
+        val identity = currentGuideIdentity()
+            ?: return GuideCacheRead(emptyList(), GuideCacheState.INVALID, 0L)
+        return guideCache.read(identity, System.currentTimeMillis())
+    }
+
     private fun saveCachedChannels(list: List<OtaChannel>) {
-        val array = org.json.JSONArray()
-        list.forEach { channel ->
-            array.put(org.json.JSONObject().apply {
-                put("identifier", channel.identifier)
-                put("major", channel.major)
-                put("minor", channel.minor)
-                put("callSign", channel.callSign)
-                put("network", channel.network)
-            })
+        val identity = currentGuideIdentity()
+            ?: throw IllegalStateException("Cannot save a guide without an active Tablo session.")
+        val channels = list.map {
+            GuideCacheChannel(it.identifier, it.major, it.minor, it.callSign, it.network)
         }
-        val currentSession = api.session
-        getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE).edit()
-            .putString(KEY_CHANNELS, array.toString())
-            .putLong(KEY_GUIDE_TIME, System.currentTimeMillis())
-            .putString(KEY_PROFILE_ID, currentSession?.profileId.orEmpty())
-            .putString(KEY_SERVER_ID, currentSession?.serverId.orEmpty())
-            .apply()
+        guideCache.save(identity, channels, System.currentTimeMillis())
     }
 
-    private fun loadCachedChannels(): List<OtaChannel> {
-        val prefs = getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE)
-        val savedAt = prefs.getLong(KEY_GUIDE_TIME, 0L)
-        val savedProfileId = prefs.getString(KEY_PROFILE_ID, "")
-        val savedServerId = prefs.getString(KEY_SERVER_ID, "")
-        val currentSession = api.session
-
-        if (currentSession != null) {
-            if (!savedProfileId.isNullOrBlank() && savedProfileId != currentSession.profileId) {
-                clearGuideCache()
-                return emptyList()
-            }
-            if (!savedServerId.isNullOrBlank() && savedServerId != currentSession.serverId) {
-                clearGuideCache()
-                return emptyList()
-            }
+    private fun loadCachedChannels(): List<OtaChannel> =
+        readGuideCache().channels.map {
+            OtaChannel(it.identifier, it.major, it.minor, it.callSign, it.network)
         }
-
-        if (savedAt <= 0L || System.currentTimeMillis() - savedAt > GUIDE_RETENTION_MS) {
-            clearGuideCache()
-            return emptyList()
-        }
-        return try {
-            val array = org.json.JSONArray(prefs.getString(KEY_CHANNELS, "[]"))
-            buildList {
-                for (i in 0 until array.length()) {
-                    val item = array.getJSONObject(i)
-                    add(OtaChannel(
-                        identifier = item.getString("identifier"),
-                        major = item.optInt("major"),
-                        minor = item.optInt("minor"),
-                        callSign = item.getString("callSign"),
-                        network = item.optString("network")
-                    ))
-                }
-            }
-        } catch (_: Exception) {
-            emptyList()
-        }
-    }
-
-    private fun cachedGuideTime(): Long = getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE).getLong(KEY_GUIDE_TIME, 0L)
-
-    private fun clearGuideCache() {
-        getSharedPreferences(GUIDE_PREFS, MODE_PRIVATE).edit()
-            .remove(KEY_CHANNELS)
-            .remove(KEY_GUIDE_TIME)
-            .remove(KEY_PROFILE_ID)
-            .remove(KEY_SERVER_ID)
-            .apply()
-    }
 
     companion object {
         private const val GUIDE_PREFS = "tablostream_player_guide_prefs"
+        private const val KEY_GUIDE_ENVELOPE = "ota_guide_envelope"
         private const val KEY_CHANNELS = "ota_channels"
         private const val KEY_GUIDE_TIME = "ota_channels_saved_at"
         private const val KEY_PROFILE_ID = "profile_id"
         private const val KEY_SERVER_ID = "server_id"
-        private const val GUIDE_REFRESH_MS = 24L * 60L * 60L * 1000L
-        private const val GUIDE_RETENTION_MS = 7L * GUIDE_REFRESH_MS
     }
 }
