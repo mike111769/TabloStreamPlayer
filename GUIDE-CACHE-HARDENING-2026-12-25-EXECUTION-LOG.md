@@ -2535,3 +2535,41 @@ app/src/main/java/com/tablostream/player/GuideCacheStore.kt
 app/src/main/java/com/tablostream/player/MainActivity.kt
 app/src/test/java/com/tablostream/player/GuideCacheStoreHarness.java
 
+
+### Source and documentation commit
+COMMAND: git commit -m Harden persistent OTA guide cache
+RAW OUTPUT:
+[alpha-alpha-mpeg2-inspection f622191] Harden persistent OTA guide cache
+ 6 files changed, 3010 insertions(+), 74 deletions(-)
+ create mode 100644 GUIDE-CACHE-HARDENING-2026-12-25-EXECUTION-LOG.md
+ create mode 100644 GUIDE-CACHE-HARDENING-2026-12-25-REPORT.md
+ create mode 100644 app/src/main/java/com/tablostream/player/GuideCacheStore.kt
+ create mode 100644 app/src/test/java/com/tablostream/player/GuideCacheStoreHarness.java
+
+### Normal push of source and documentation commit
+COMMAND: git push origin alpha-alpha-mpeg2-inspection
+EXIT: 0
+RAW OUTPUT:
+To https://github.com/mike111769/TabloStreamPlayer.git
+   29b9f5c..f622191  alpha-alpha-mpeg2-inspection -> alpha-alpha-mpeg2-inspection
+
+### Post-push local tracking state for source/documentation commit
+
+COMMAND: git rev-parse HEAD | exit=0
+RAW OUTPUT:
+f622191b1db314bfc6d586741246e5f6301010e7
+
+COMMAND: git status --short --branch | exit=0
+RAW OUTPUT:
+## alpha-alpha-mpeg2-inspection...origin/alpha-alpha-mpeg2-inspection
+ M GUIDE-CACHE-HARDENING-2026-12-25-EXECUTION-LOG.md
+?? alpha-experiments/ffmpegkit-armv7-neon-build/ffbuild/config.sh.pre-path-fix
+?? tmp/diagnostics/channel-comparison-20261213-193830/
+
+COMMAND: git rev-parse --abbrev-ref --symbolic-full-name @{u} | exit=0
+RAW OUTPUT:
+origin/alpha-alpha-mpeg2-inspection
+
+COMMAND: git rev-list --left-right --count HEAD...@{u} | exit=0
+RAW OUTPUT:
+0	0
