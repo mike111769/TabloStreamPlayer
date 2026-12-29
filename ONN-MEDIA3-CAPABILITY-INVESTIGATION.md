@@ -209,7 +209,7 @@ Use Android framework APIs on-device:
 - Install only this temporary diagnostic package on the ONN; do not install or replace TabloStreamPlayer.
 - Capture complete logcat output and a concise text report. Save results under a clearly named local diagnostic directory. Preserve raw output.
 - Do not paste a long report into ChatGPT. A report/log over approximately 100 lines belongs in GitHub under `diagnostics/onn/`.
-- Before committing or pushing new project-repository artifacts, respect the existing approval boundary; the user has asked for >100-line artifacts to be stored in GitHub. Record exact paths, command results, and commit SHA in the handoff.
+- The user has explicitly directed that reports/logs over approximately 100 lines must be stored in GitHub. Commit and push the diagnostic report and complete raw logs under `diagnostics/onn/` on the existing `alpha-alpha-mpeg2-inspection` branch, preserving original output and redacting secrets. This authorization covers documentation and diagnostic artifacts only; do not commit the scratch harness source, modify production source/build/UI/playback behavior, or change branches. Record exact paths, commands, results, and commit SHA in the handoff.
 - No source changes to TabloStreamPlayer and no dual-stream or LibVLC tests in this task.
 
 ### Interpretation / acceptance
