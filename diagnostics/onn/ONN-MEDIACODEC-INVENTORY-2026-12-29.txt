@@ -1,0 +1,723 @@
+ONN MEDIACODEC INVENTORY
+started_epoch_ms=1798559955486
+Build.MODEL=onn. 4K Streaming Box
+Build.MANUFACTURER=onn
+Build.BRAND=onn
+Build.DEVICE=YOC
+Build.PRODUCT=onn_4k_gtv
+Build.BOARD=onn_4k_gtv
+Build.HARDWARE=amlogic
+Build.DISPLAY=URO4.260304.092.16202347
+Build.VERSION.RELEASE=14
+Build.VERSION.SDK_INT=34
+Build.FINGERPRINT=onn/onn_4k_gtv/YOC:14/URO4.260304.092/16202347:user/release-keys
+Build.SOC_MODEL=AMLS905Y4
+Build.SOC_MANUFACTURER=Amlogic
+
+codec_count=75
+===== CODEC 0 =====
+name=c2.android.aac.decoder
+canonical_name=c2.android.aac.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/mp4a-latm]
+===== CODEC 1 =====
+name=OMX.google.aac.decoder
+canonical_name=c2.android.aac.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/mp4a-latm]
+===== CODEC 2 =====
+name=c2.android.aac.encoder
+canonical_name=c2.android.aac.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/mp4a-latm]
+===== CODEC 3 =====
+name=OMX.google.aac.encoder
+canonical_name=c2.android.aac.encoder
+is_alias=true
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/mp4a-latm]
+===== CODEC 4 =====
+name=c2.android.amrnb.decoder
+canonical_name=c2.android.amrnb.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/3gpp]
+===== CODEC 5 =====
+name=OMX.google.amrnb.decoder
+canonical_name=c2.android.amrnb.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/3gpp]
+===== CODEC 6 =====
+name=c2.android.amrnb.encoder
+canonical_name=c2.android.amrnb.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/3gpp]
+===== CODEC 7 =====
+name=OMX.google.amrnb.encoder
+canonical_name=c2.android.amrnb.encoder
+is_alias=true
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/3gpp]
+===== CODEC 8 =====
+name=c2.android.amrwb.decoder
+canonical_name=c2.android.amrwb.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/amr-wb]
+===== CODEC 9 =====
+name=OMX.google.amrwb.decoder
+canonical_name=c2.android.amrwb.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/amr-wb]
+===== CODEC 10 =====
+name=c2.android.amrwb.encoder
+canonical_name=c2.android.amrwb.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/amr-wb]
+===== CODEC 11 =====
+name=OMX.google.amrwb.encoder
+canonical_name=c2.android.amrwb.encoder
+is_alias=true
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/amr-wb]
+===== CODEC 12 =====
+name=c2.android.flac.decoder
+canonical_name=c2.android.flac.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/flac]
+===== CODEC 13 =====
+name=OMX.google.flac.decoder
+canonical_name=c2.android.flac.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/flac]
+===== CODEC 14 =====
+name=c2.android.flac.encoder
+canonical_name=c2.android.flac.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/flac]
+===== CODEC 15 =====
+name=OMX.google.flac.encoder
+canonical_name=c2.android.flac.encoder
+is_alias=true
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/flac]
+===== CODEC 16 =====
+name=c2.android.g711.alaw.decoder
+canonical_name=c2.android.g711.alaw.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/g711-alaw]
+===== CODEC 17 =====
+name=OMX.google.g711.alaw.decoder
+canonical_name=c2.android.g711.alaw.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/g711-alaw]
+===== CODEC 18 =====
+name=c2.android.g711.mlaw.decoder
+canonical_name=c2.android.g711.mlaw.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/g711-mlaw]
+===== CODEC 19 =====
+name=OMX.google.g711.mlaw.decoder
+canonical_name=c2.android.g711.mlaw.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/g711-mlaw]
+===== CODEC 20 =====
+name=c2.android.mp3.decoder
+canonical_name=c2.android.mp3.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/mpeg]
+===== CODEC 21 =====
+name=OMX.google.mp3.decoder
+canonical_name=c2.android.mp3.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/mpeg]
+===== CODEC 22 =====
+name=c2.android.opus.decoder
+canonical_name=c2.android.opus.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/opus]
+===== CODEC 23 =====
+name=OMX.google.opus.decoder
+canonical_name=c2.android.opus.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/opus]
+===== CODEC 24 =====
+name=c2.android.opus.encoder
+canonical_name=c2.android.opus.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/opus]
+===== CODEC 25 =====
+name=c2.android.raw.decoder
+canonical_name=c2.android.raw.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/raw]
+===== CODEC 26 =====
+name=OMX.google.raw.decoder
+canonical_name=c2.android.raw.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/raw]
+===== CODEC 27 =====
+name=c2.android.vorbis.decoder
+canonical_name=c2.android.vorbis.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/vorbis]
+===== CODEC 28 =====
+name=OMX.google.vorbis.decoder
+canonical_name=c2.android.vorbis.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[audio/vorbis]
+===== CODEC 29 =====
+name=c2.amlogic.audio.decoder.ac3
+canonical_name=c2.amlogic.audio.decoder.ac3
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[audio/ac3]
+===== CODEC 30 =====
+name=c2.amlogic.audio.decoder.eac3
+canonical_name=c2.amlogic.audio.decoder.eac3
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[audio/eac3]
+===== CODEC 31 =====
+name=c2.amlogic.av1.decoder
+canonical_name=c2.amlogic.av1.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/av01]
+===== CODEC 32 =====
+name=c2.amlogic.av1.decoder.secure
+canonical_name=c2.amlogic.av1.decoder.secure
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/av01]
+===== CODEC 33 =====
+name=c2.amlogic.avc.decoder
+canonical_name=c2.amlogic.avc.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/avc]
+===== CODEC 34 =====
+name=c2.amlogic.avc.decoder.secure
+canonical_name=c2.amlogic.avc.decoder.secure
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/avc]
+===== CODEC 35 =====
+name=c2.amlogic.h263.decoder.sw
+canonical_name=c2.amlogic.h263.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/3gpp]
+===== CODEC 36 =====
+name=c2.amlogic.hevc.decoder
+canonical_name=c2.amlogic.hevc.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/hevc]
+===== CODEC 37 =====
+name=c2.amlogic.hevc.decoder.secure
+canonical_name=c2.amlogic.hevc.decoder.secure
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/hevc]
+===== CODEC 38 =====
+name=c2.amlogic.jpeg.decoder
+canonical_name=c2.amlogic.jpeg.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[image/jpeg]
+===== CODEC 39 =====
+name=c2.amlogic.mjpeg.decoder
+canonical_name=c2.amlogic.mjpeg.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/x-motion-jpeg]
+===== CODEC 40 =====
+name=c2.amlogic.mpeg2.decoder
+canonical_name=c2.amlogic.mpeg2.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/mpeg2]
+--- MPEG2 DECODER CAPABILITIES codec_index=40 mime=video/mpeg2 ---
+variant=REGULAR_NAMED
+max_supported_instances=9
+feature name=secure-playback supported=false required=false
+feature name=tunneled-playback supported=true required=false
+feature name=adaptive-playback supported=true required=false
+feature name=partial-frame supported=false required=false
+feature name=low-latency supported=false required=false
+feature name=dynamic-timestamp supported=false required=false
+feature name=frame-parsing supported=false required=false
+feature name=hdr-editing supported=false required=false
+secure_playback_supported=false
+secure_playback_required=false
+profile_levels_begin
+profile_level profile=0 level=4
+profile_level profile=1 level=4
+profile_level profile=3 level=4
+profile_level profile=4 level=4
+profile_level profile=5 level=4
+profile_levels_end
+color_formats=[2130708361, 2135033992, 19, 21, 20, 39]
+video_supported_widths=[96, 1920]
+video_supported_heights=[96, 1088]
+video_width_alignment=2
+video_height_alignment=2
+video_supported_frame_rates=[12, 60]
+video_bitrate_range=[1, 300000000]
+performance_points=[PerformancePoint(1920x1088@60)]
+query_1280x720_at_59_94=true
+query_1920x1080_at_29_97=true
+===== CODEC 41 =====
+name=c2.amlogic.mpeg4.decoder
+canonical_name=c2.amlogic.mpeg4.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/mp4v-es]
+===== CODEC 42 =====
+name=c2.amlogic.rm10.decoder.sw
+canonical_name=c2.amlogic.rm10.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/rm10]
+===== CODEC 43 =====
+name=c2.amlogic.rm20.decoder.sw
+canonical_name=c2.amlogic.rm20.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/rm20]
+===== CODEC 44 =====
+name=c2.amlogic.rm30.decoder.sw
+canonical_name=c2.amlogic.rm30.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/rm30]
+===== CODEC 45 =====
+name=c2.amlogic.rm40.decoder.sw
+canonical_name=c2.amlogic.rm40.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/rm40]
+===== CODEC 46 =====
+name=c2.amlogic.vc1.decoder.sw
+canonical_name=c2.amlogic.vc1.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/vc1]
+===== CODEC 47 =====
+name=c2.amlogic.vp6a.decoder.sw
+canonical_name=c2.amlogic.vp6a.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/x-vnd.on2.vp6a]
+===== CODEC 48 =====
+name=c2.amlogic.vp6f.decoder.sw
+canonical_name=c2.amlogic.vp6f.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/x-vnd.on2.vp6f]
+===== CODEC 49 =====
+name=c2.amlogic.vp8.decoder.sw
+canonical_name=c2.amlogic.vp8.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/x-vnd.on2.vp8]
+===== CODEC 50 =====
+name=c2.amlogic.vp9.decoder
+canonical_name=c2.amlogic.vp9.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/x-vnd.on2.vp9]
+===== CODEC 51 =====
+name=c2.amlogic.vp9.decoder.secure
+canonical_name=c2.amlogic.vp9.decoder.secure
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/x-vnd.on2.vp9]
+===== CODEC 52 =====
+name=c2.amlogic.wmv3.decoder.sw
+canonical_name=c2.amlogic.wmv3.decoder.sw
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=true
+is_software_only=false
+is_vendor=true
+supported_mime_types=[video/wmv3]
+===== CODEC 53 =====
+name=c2.android.av1.decoder
+canonical_name=c2.android.av1.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/av01]
+===== CODEC 54 =====
+name=c2.android.av1.encoder
+canonical_name=c2.android.av1.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/av01]
+===== CODEC 55 =====
+name=c2.android.avc.decoder
+canonical_name=c2.android.avc.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/avc]
+===== CODEC 56 =====
+name=OMX.google.h264.decoder
+canonical_name=c2.android.avc.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/avc]
+===== CODEC 57 =====
+name=c2.android.avc.encoder
+canonical_name=c2.android.avc.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/avc]
+===== CODEC 58 =====
+name=OMX.google.h264.encoder
+canonical_name=c2.android.avc.encoder
+is_alias=true
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/avc]
+===== CODEC 59 =====
+name=c2.android.h263.decoder
+canonical_name=c2.android.h263.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/3gpp]
+===== CODEC 60 =====
+name=OMX.google.h263.decoder
+canonical_name=c2.android.h263.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/3gpp]
+===== CODEC 61 =====
+name=c2.android.h263.encoder
+canonical_name=c2.android.h263.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/3gpp]
+===== CODEC 62 =====
+name=OMX.google.h263.encoder
+canonical_name=c2.android.h263.encoder
+is_alias=true
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/3gpp]
+===== CODEC 63 =====
+name=c2.android.hevc.decoder
+canonical_name=c2.android.hevc.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/hevc]
+===== CODEC 64 =====
+name=OMX.google.hevc.decoder
+canonical_name=c2.android.hevc.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/hevc]
+===== CODEC 65 =====
+name=c2.android.mpeg4.decoder
+canonical_name=c2.android.mpeg4.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/mp4v-es]
+===== CODEC 66 =====
+name=OMX.google.mpeg4.decoder
+canonical_name=c2.android.mpeg4.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/mp4v-es]
+===== CODEC 67 =====
+name=c2.android.mpeg4.encoder
+canonical_name=c2.android.mpeg4.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/mp4v-es]
+===== CODEC 68 =====
+name=OMX.google.mpeg4.encoder
+canonical_name=c2.android.mpeg4.encoder
+is_alias=true
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/mp4v-es]
+===== CODEC 69 =====
+name=c2.android.vp8.decoder
+canonical_name=c2.android.vp8.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/x-vnd.on2.vp8]
+===== CODEC 70 =====
+name=OMX.google.vp8.decoder
+canonical_name=c2.android.vp8.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/x-vnd.on2.vp8]
+===== CODEC 71 =====
+name=c2.android.vp8.encoder
+canonical_name=c2.android.vp8.encoder
+is_alias=false
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/x-vnd.on2.vp8]
+===== CODEC 72 =====
+name=OMX.google.vp8.encoder
+canonical_name=c2.android.vp8.encoder
+is_alias=true
+is_encoder=true
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/x-vnd.on2.vp8]
+===== CODEC 73 =====
+name=c2.android.vp9.decoder
+canonical_name=c2.android.vp9.decoder
+is_alias=false
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/x-vnd.on2.vp9]
+===== CODEC 74 =====
+name=OMX.google.vp9.decoder
+canonical_name=c2.android.vp9.decoder
+is_alias=true
+is_encoder=false
+is_hardware_accelerated=false
+is_software_only=true
+is_vendor=false
+supported_mime_types=[video/x-vnd.on2.vp9]
+inventory_complete_epoch_ms=1798559956003
