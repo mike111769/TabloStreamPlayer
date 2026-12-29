@@ -112,3 +112,11 @@ User ran the initial ONN capture using the explicit ADB serial `ZY22JRC76G`.
 3. Locate the exact XML declaration for `c2.amlogic.mpeg2.decoder` and any other MPEG-2 decoder components.
 
 Do not infer sustainable simultaneous playback from XML limits. No playback or source-code changes have been made.
+
+
+### Clarification: the “Lahaina Secure decoder capabilities” table
+
+The excerpt's heading says **“Lahaina Secure decoder capabilities.”** Lahaina is Qualcomm's codename for the SM8350 / Snapdragon 888 platform, not the ONN's previously identified Amlogic S4 platform. Therefore, the MPEG-2 row shown beneath that heading must **not** be treated as the ONN's decoder limit. The actual file may bundle multiple platform-specific tables; inspect the surrounding lines and file path to establish context, but exclude the Lahaina table from ONN capability conclusions.
+
+Reference: Qualcomm Lahaina device configuration identifies it as Qualcomm SM8350 / Snapdragon 888: https://github.com/AOSPA/android_device_qcom_lahaina.
+
