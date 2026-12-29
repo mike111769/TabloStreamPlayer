@@ -180,44 +180,54 @@ This confirms the captured device is the ONN box, not the Motorola phone.
 ### Next action
 Create/use a small Android-side diagnostic harness to query `MediaCodecList` and `MediaCodecInfo` on the ONN itself. Query regular and secure MPEG-2 components, record all capability fields and exceptions, and distinguish framework-advertised maximum instances from real-world sustained performance. Investigation only; no playback/source changes.
 
-
 ## Next implementation unit — isolated Android API diagnostic harness
 
-The static XML capture is archived, and the next task is to query the Android framework directly. The active investigation remains **inspection only**: do not edit production source, production Gradle files, playback policy, or application UI.
+The static XML capture is archived. The next task is an on-device Android framework query. Use a scratch Android app outside the production repository; do not change TabloStreamPlayer source, Gradle files, manifest, UI, decoder, buffering, timing, or playback behavior.
 
-### Required method
+### Project setup
 
-Create a minimal, temporary Android diagnostic application in a scratch directory **outside the TabloStreamPlayer repository**, e.g. `/tmp/onn-codec-inspector`. Do not create a new branch or add scratch app code to the project repository.
+- Scratch project location: `/tmp/onn-codec-inspector` (outside all project repositories).
+- Build independently using Android Gradle Plugin 8.9.2, Kotlin 2.1.0, Gradle 8.11.1 if a Gradle project is used. Use installed Gradle/SDK locations and already cached dependencies where possible; avoid changing global configuration or installing unrelated tools.
+- A small Java Activity is sufficient and avoids a Kotlin plugin dependency. Use compileSdk 35, minSdk 24, targetSdk 34, Java 17.
+- Give the diagnostic app a unique temporary application ID such as `local.diagnostics.onncodec`; never use or replace `com.tablostream.player.alpha`.
+- Keep every source/build artifact in the scratch directory or a dated local diagnostic folder.
 
-Build and run the diagnostic on the ONN identified as `192.168.0.137:5555` (product `onn_4k_gtv`, model `onn__4K_Streaming_Box`). The Motorola phone `ZY22JRC76G` may remain connected; all ADB commands must explicitly use `adb -s 192.168.0.137:5555`.
+### Device target
 
-### API inventory
+Use only `adb -s 192.168.0.137:5555` for the ONN while it remains present as `product:onn_4k_gtv model:onn__4K_Streaming_Box device:YOC`. The phone `ZY22JRC76G` may remain connected. Never use unqualified ADB shell/install/logcat commands.
 
-Use Android framework APIs on-device:
-- Enumerate `MediaCodecList(MediaCodecList.ALL_CODECS)` and list decoders, encoders, aliases, canonical names, and all supported MIME types.
-- For every MPEG-2 decoder supporting `video/mpeg2`, query and record `getName()`, `getCanonicalName()` (when available), `isAlias()`, `isEncoder()`, `isHardwareAccelerated()`, `isSoftwareOnly()`, and `isVendor()`.
-- Query `getCapabilitiesForType("video/mpeg2")`, `getMaxSupportedInstances()`, `profileLevels`, `colorFormats`, supported features, and `VideoCapabilities`.
-- Record width and height ranges, width/height alignment, supported frame-rate range, bitrate range if exposed, and supported performance points if API returns them.
-- Include specific `areSizeAndRateSupported`/format probes for 1280×720 at 59.94 fps and 1920×1080 at 29.97 fps; label these as capability queries, not playback measurements.
-- Query both regular and secure MPEG-2 decoder components if exposed by MediaCodecList.
-- Also print device model, device/product, board, SoC, Android release/API, and build fingerprint.
-- Catch and log exceptions per codec/component so one failure does not abort the inventory.
+### Framework query
 
-### Runtime and artifact handling
+On the ONN, use `MediaCodecList(MediaCodecList.ALL_CODECS)` and enumerate every codec. For every codec, print:
+- name, canonical name, alias status, encoder/decoder status, supported MIME types;
+- vendor, hardware-accelerated, and software-only flags (API 29+, available on this API 34 device);
+- for each `video/mpeg2` decoder, regular or secure: complete capabilities query result;
+- `getMaxSupportedInstances()`;
+- all `profileLevels` and `colorFormats`;
+- supported feature names and required/supported state, including secure playback if exposed;
+- `VideoCapabilities`: width/height range, alignment, supported frame-rate range, bitrate range when available, supported performance points when the API returns them;
+- results of `areSizeAndRateSupported(1280, 720, 59.94)` and `areSizeAndRateSupported(1920, 1080, 29.97)`; report these only as framework capability queries, not actual playback tests.
 
-- Keep all scratch source/build output outside the project repository.
-- Install only this temporary diagnostic package on the ONN; do not install or replace TabloStreamPlayer.
-- Capture complete logcat output and a concise text report. Save results under a clearly named local diagnostic directory. Preserve raw output.
-- Do not paste a long report into ChatGPT. A report/log over approximately 100 lines belongs in GitHub under `diagnostics/onn/`.
-- The user has explicitly directed that reports/logs over approximately 100 lines must be stored in GitHub. Commit and push the diagnostic report and complete raw logs under `diagnostics/onn/` on the existing `alpha-alpha-mpeg2-inspection` branch, preserving original output and redacting secrets. This authorization covers documentation and diagnostic artifacts only; do not commit the scratch harness source, modify production source/build/UI/playback behavior, or change branches. Record exact paths, commands, results, and commit SHA in the handoff.
-- No source changes to TabloStreamPlayer and no dual-stream or LibVLC tests in this task.
+Also print device model, device, product, board, SoC, Android version/API and full build fingerprint. Catch exceptions per component and per query so an exception does not terminate the entire inventory. Print the complete codec list, not just MPEG-2, to expose aliases or alternate decoders.
 
-### Interpretation / acceptance
+### Execution and artifact handling
+
+- Build and install only the scratch diagnostic package on the ONN. Do not install/uninstall/replace TabloStreamPlayer.
+- Launch it, capture the app report and relevant logcat output, and save all full output to a dated local directory.
+- Keep a concise summary and complete raw report/log. Any output over approximately 100 lines must be committed to GitHub under `diagnostics/onn/` on `alpha-alpha-mpeg2-inspection`; the user has explicitly authorized GitHub archival of diagnostic artifacts. This does not authorize production source changes or committing scratch harness source.
+- Update this task document and project `HANDOFF.md` with exact paths, actual commands/results, commit SHA, interpretation, and next action.
+- Do not ask the user to paste long logs; archive them in GitHub and link the exact artifact.
+
+### Interpretation and acceptance
 
 The report must distinguish:
-1. API-advertised maximum instances (upper-bound hint, not guaranteed concurrent performance).
-2. Vendor XML performance point (1920×1080 @ 60 for regular and secure MPEG-2 components).
-3. Measured sustainable concurrency (not yet tested; do not claim a count).
+1. API-advertised maximum codec instances. `getMaxSupportedInstances()` is a capability upper-bound hint, not proof the device can sustain that many real-time sessions.
+2. Vendor XML performance-point declaration (1920×1080 @ 60) for both regular and secure MPEG-2 components.
+3. Measured sustainable concurrency (not yet tested; do not state a count).
 
-Android's API documentation explicitly characterizes `getMaxSupportedInstances()` as an upper-bound hint; actual concurrently operable instances can be lower depending on available resources: https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities#getMaxSupportedInstances().
-The hardware/software/vendor flags are manufacturer-provided classifications; report them as the framework returns them, not as independent proof of performance.
+The MediaCodec classification flags are device-manufacturer-provided attributes; report the framework's values as declared and do not present them as independent performance validation.
+
+Official Android references:
+- `MediaCodecInfo` flags, names, aliases and supported types: https://developer.android.com/reference/android/media/MediaCodecInfo
+- `CodecCapabilities.getMaxSupportedInstances()`, color formats, profiles and video capabilities: https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities
+- Codec performance points and manufacturer-provided acceleration classifications: https://developer.android.com/media/optimize/performance/codec
