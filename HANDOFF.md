@@ -5,7 +5,7 @@
 **Current local branch:** `alpha-media3`
 
 **Base HEAD:** `4310f9de5dd3ed44bf8f53d686ffbca112a6e2e1`
-**Source branch:** `dev/media3-playback-baseline`, which remains at the same base commit. `alpha-media3` was created from the current worktree state; all existing modified files and untracked source files were preserved. No commit, push, upstream change, or build was performed for this transition. The new branch has no upstream configured. The existing `dev/media3-playback-baseline` upstream mismatch was left unchanged.
+**Source branch:** `dev/media3-playback-baseline`, which remains at the same base commit. `alpha-media3` was created from the current worktree state; all existing modified files and untracked source files were preserved. At branch creation, no commit, push, upstream change, or build was performed. The new branch has no upstream configured. The existing `dev/media3-playback-baseline` upstream mismatch was left unchanged.
 
 ## Alpha identity and versioning
 
@@ -16,7 +16,16 @@
 - Debug APK: `app/build/outputs/apk/debug/tablo-stream-player-alpha-debug.apk`
 - Increment `versionCode` for every installable build. Never reuse a code, including after a failed or abandoned release.
 - Increment the Alpha prerelease identifier for each subsequent Alpha build (`0.1.0-alpha.2`, then `.3`, etc.); do not reset the integer code when the semantic version changes.
-- The Alpha identity changes have not been built or installed yet, per the user's request to avoid another full build during this transition.
+- No ONN installation was performed for the Alpha build; see the publication record below.
+
+## Alpha baseline publication (2026-12-29)
+
+- Baseline commit: `f8cb925121a272132adf35d930a2c669a579717a` (`Establish TabloStream Player Alpha baseline`). It contains the ten intended Alpha source, UI, diagnostics, and documentation files.
+- Pushed explicitly with `git push origin alpha-media3`; the remote created `alpha-media3`. No other branch was pushed. The existing `dev/media3-playback-baseline` and main/Alpha-Alpha worktrees were not modified.
+- Build command: `./gradlew --offline --no-daemon assembleDebug` — **BUILD SUCCESSFUL** (37 actionable tasks).
+- Verified APK: `app/build/outputs/apk/debug/tablo-stream-player-alpha-debug.apk`, 78,427,240 bytes. APK metadata and `aapt dump badging` confirm package `com.tablostream.player.alpha.mediadev`, label `TabloStream Player – Alpha`, version `0.1.0-alpha.1`, versionCode `2`.
+- No ONN install was performed for the Alpha build.
+- `gh` is installed (2.46.0), but `gh auth status` reports the configured GitHub token is invalid. The GitHub prerelease `v0.1.0-alpha.1` and APK release asset were therefore not created. The APK is ready locally; prerelease URL is not available yet.
 
 ## Current working features
 
