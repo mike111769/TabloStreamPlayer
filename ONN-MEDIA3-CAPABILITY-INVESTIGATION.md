@@ -179,3 +179,45 @@ This confirms the captured device is the ONN box, not the Motorola phone.
 
 ### Next action
 Create/use a small Android-side diagnostic harness to query `MediaCodecList` and `MediaCodecInfo` on the ONN itself. Query regular and secure MPEG-2 components, record all capability fields and exceptions, and distinguish framework-advertised maximum instances from real-world sustained performance. Investigation only; no playback/source changes.
+
+
+## Next implementation unit — isolated Android API diagnostic harness
+
+The static XML capture is archived, and the next task is to query the Android framework directly. The active investigation remains **inspection only**: do not edit production source, production Gradle files, playback policy, or application UI.
+
+### Required method
+
+Create a minimal, temporary Android diagnostic application in a scratch directory **outside the TabloStreamPlayer repository**, e.g. `/tmp/onn-codec-inspector`. Do not create a new branch or add scratch app code to the project repository.
+
+Build and run the diagnostic on the ONN identified as `192.168.0.137:5555` (product `onn_4k_gtv`, model `onn__4K_Streaming_Box`). The Motorola phone `ZY22JRC76G` may remain connected; all ADB commands must explicitly use `adb -s 192.168.0.137:5555`.
+
+### API inventory
+
+Use Android framework APIs on-device:
+- Enumerate `MediaCodecList(MediaCodecList.ALL_CODECS)` and list decoders, encoders, aliases, canonical names, and all supported MIME types.
+- For every MPEG-2 decoder supporting `video/mpeg2`, query and record `getName()`, `getCanonicalName()` (when available), `isAlias()`, `isEncoder()`, `isHardwareAccelerated()`, `isSoftwareOnly()`, and `isVendor()`.
+- Query `getCapabilitiesForType("video/mpeg2")`, `getMaxSupportedInstances()`, `profileLevels`, `colorFormats`, supported features, and `VideoCapabilities`.
+- Record width and height ranges, width/height alignment, supported frame-rate range, bitrate range if exposed, and supported performance points if API returns them.
+- Include specific `areSizeAndRateSupported`/format probes for 1280×720 at 59.94 fps and 1920×1080 at 29.97 fps; label these as capability queries, not playback measurements.
+- Query both regular and secure MPEG-2 decoder components if exposed by MediaCodecList.
+- Also print device model, device/product, board, SoC, Android release/API, and build fingerprint.
+- Catch and log exceptions per codec/component so one failure does not abort the inventory.
+
+### Runtime and artifact handling
+
+- Keep all scratch source/build output outside the project repository.
+- Install only this temporary diagnostic package on the ONN; do not install or replace TabloStreamPlayer.
+- Capture complete logcat output and a concise text report. Save results under a clearly named local diagnostic directory. Preserve raw output.
+- Do not paste a long report into ChatGPT. A report/log over approximately 100 lines belongs in GitHub under `diagnostics/onn/`.
+- Before committing or pushing new project-repository artifacts, respect the existing approval boundary; the user has asked for >100-line artifacts to be stored in GitHub. Record exact paths, command results, and commit SHA in the handoff.
+- No source changes to TabloStreamPlayer and no dual-stream or LibVLC tests in this task.
+
+### Interpretation / acceptance
+
+The report must distinguish:
+1. API-advertised maximum instances (upper-bound hint, not guaranteed concurrent performance).
+2. Vendor XML performance point (1920×1080 @ 60 for regular and secure MPEG-2 components).
+3. Measured sustainable concurrency (not yet tested; do not claim a count).
+
+Android's API documentation explicitly characterizes `getMaxSupportedInstances()` as an upper-bound hint; actual concurrently operable instances can be lower depending on available resources: https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities#getMaxSupportedInstances().
+The hardware/software/vendor flags are manufacturer-provided classifications; report them as the framework returns them, not as independent proof of performance.
