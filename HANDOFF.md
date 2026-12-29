@@ -21,7 +21,7 @@ Controls are more important than dual-picture support. Do not begin dual-stream 
 
 ## Device targeting — critical
 
-The ONN was confirmed connected and authorized on 2026-12-29. The user's phone may also be connected to ADB. **Always use `adb -s <ONN_SERIAL>` for every ONN command. Never use unqualified `adb shell`.** The current serial is recorded in the private cross-project development reference. The historical IP `192.168.0.137:5555` is stale unless a fresh device list confirms it.
+The ONN was confirmed connected and authorized on 2026-12-29. The user's phone may also be connected to ADB. **Always use `adb -s <ONN_SERIAL>` for every ONN command. Never use unqualified `adb shell`.** The current serial is recorded in the private cross-project development reference. Do not use the old IP-based ADB target recorded in historical notes.
 
 The user runs commands locally. Start user-run terminal blocks with `clear`; do not use `exit`, `exit 1`, or `|| exit`.
 
@@ -56,7 +56,7 @@ FOX 26.1 plays substantially better than the other three test channels. Determin
 - Continue on `alpha-alpha-mpeg2-inspection`; never create or switch branches without explicit permission.
 - Keep TabloView Player, TabloView Player Alpha, TabloStream Player Alpha, and other TabloStream variants distinct.
 - Current target package: `com.tablostream.player.alpha`. Verify package identity before any APK installation.
-- ONN ADB target: `adb -s 192.168.0.137:5555`.
+- ONN ADB target: `adb -s <ONN_SERIAL>`.
 - Ubuntu clone: `~/Downloads/TabloStreamPlayer-Alpha-GitSync`.
 - Gradle wrapper: `~/.local/share/tablo-gradle-wrapper/gradlew assembleDebug`.
 - Android SDK: `/home/mike/android-sdk`.
@@ -136,8 +136,8 @@ Older capture: `tmp/diagnostics/native-debug-program-commercial-20261213.txt`. I
 
 - User reports the earlier stop/catch-up behavior is no longer occurring, but motion still follows a repeating timed **play → pause → play → pause** rhythm. Do not describe this as smooth playback, a slideshow, or simply slow motion; user's clarification is explicit.
 - The test was run on KPRC 2.3 with FFmpeg software decoding and Automatic deinterlacing. The result indicates a behavioral change but not a fix. Since both settings changed together, their individual contributions remain unknown.
-- User agreed to stop playback and collect diagnostics. Playback should be stopped without changing either setting. Do not clear `native-debug.txt` or delete any existing traces. First list `files/diagnostics` and identify the current session CSV and debug log, then retrieve both. ADB target remains `192.168.0.137:5555`; package remains `com.tablostream.player.alpha`.
-- First local command given: `adb -s 192.168.0.137:5555 shell run-as com.tablostream.player.alpha ls -lht files/diagnostics`. Await its output before giving exact export commands so the current trace filename is selected and preserved.
+- User agreed to stop playback and collect diagnostics. Playback should be stopped without changing either setting. Do not clear `native-debug.txt` or delete any existing traces. First list `files/diagnostics` and identify the current session CSV and debug log, then retrieve both. ADB target remains the explicit ONN serial recorded in the private cross-project development reference; package remains `com.tablostream.player.alpha`.
+- First local command given: `adb -s <ONN_SERIAL> shell run-as com.tablostream.player.alpha ls -lht files/diagnostics`. Await its output before giving exact export commands so the current trace filename is selected and preserved.
 
 ## Exact next steps
 
