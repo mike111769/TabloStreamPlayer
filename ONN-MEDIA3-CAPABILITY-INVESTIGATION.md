@@ -118,3 +118,23 @@ Do not infer sustainable simultaneous playback from XML limits. No playback or s
 
 The grep output places the MPEG-2 row at line 58 and the heading `Lahaina Secure decoder capabilities` at line 61. The row therefore appears **before** that heading in the concatenated output. The earlier statement attributing that MPEG-2 row to the Lahaina table was unsupported and is withdrawn. The source-file boundary and full preceding table heading must be inspected before assigning the row to any platform. Do not classify the row as Qualcomm or Amlogic based on the excerpt alone.
 
+
+
+## 2026-12-29 correction — initial diagnostic targeted the phone, not ONN
+
+The serial `ZY22JRC76G` was incorrectly assumed to be the ONN. The latest diagnostic output proves it is a **Motorola moto g stylus 5G (2024)**:
+- `ro.product.model=moto g stylus 5G - 2024`
+- `ro.board.platform=parrot`
+- `ro.soc.model=SM6450`
+- `ro.soc.manufacturer=QTI`
+- `ro.hardware=qcom`
+
+Therefore, all three files from the first capture are phone data, not ONN data:
+- `/tmp/onn-getprop.txt`
+- `/tmp/onn-media-codec.txt` (empty because `dumpsys media.codec` is not a registered service)
+- `/tmp/onn-codec-config.txt`
+
+Do not use these artifacts to draw conclusions about the ONN's codec capabilities. The `media_codecs.xml` excerpt is from the phone's `/vendor/etc/media_codecs.xml`; its Lahaina section is a commented-out Qualcomm performance table and is unrelated to the ONN. The active ONN serial remains unknown until a fresh `adb devices -l` result is reviewed and the ONN entry is confirmed.
+
+**Process correction:** Never infer device identity from a bare ADB serial alone. Check `adb devices -l` and validate model/board/SoC properties before labeling a capture. Keep the phone connected; target the confirmed ONN serial explicitly.
+
