@@ -89,3 +89,26 @@ A concise, evidence-backed hardware capability report that:
 5. Recommends the next Media3 single-stream test without making source changes.
 
 After the report, update this document with the actual results, commands, artifacts, unresolved questions, and next action. Do not claim test completion without the corresponding output.
+
+
+## 2026-12-29 — Initial shell diagnostics
+
+User ran the initial ONN capture using the explicit ADB serial `ZY22JRC76G`.
+
+**Observed results (user-provided terminal output):**
+- `getprop` was captured to `/tmp/onn-getprop.txt` (53 KiB).
+- Vendor/system codec configuration was captured to `/tmp/onn-codec-config.txt` (171 KiB).
+- `dumpsys media.codec` returned `Can't find service: media.codec`; the redirected `/tmp/onn-media-codec.txt` is empty (0 bytes).
+- A codec-configuration excerpt contains a vendor capability-table row for `mpeg2`: maximum dimensions shown as 1920×1088, frame-rate columns shown as 30 and 40, and a final value 244800. The full table header and originating configuration file have not yet been reviewed, so the meaning of the last columns and whether this table applies to the active ONN decoder are **not yet established**.
+
+**Interpretation:**
+- The missing `media.codec` dumpsys service means this Android build does not expose a service under that exact dumpsys name. It does not mean MPEG-2 decoding is absent or broken.
+- The XML/vendor table is preliminary evidence only. It cannot provide the required per-component Android API classification or `getMaxSupportedInstances()` result.
+- The authoritative next step remains a small Android-side query using `MediaCodecList` and each decoder's `MediaCodecInfo` / `CodecCapabilities` APIs.
+
+**Next targeted shell inspection:**
+1. List available dumpsys services with media/codec/resource-related names.
+2. Show the codec-config filenames and the complete context/header around the MPEG-2 capability table.
+3. Locate the exact XML declaration for `c2.amlogic.mpeg2.decoder` and any other MPEG-2 decoder components.
+
+Do not infer sustainable simultaneous playback from XML limits. No playback or source-code changes have been made.
