@@ -165,44 +165,148 @@ class TabloApi(private val context: Context) {
 
     fun fetchOtaChannels(): List<OtaChannel> {
         DiagnosticLogger.log("GUIDE", "API_FETCH_START")
-        val s = requireSession()
-        val path = "/api/v2/account/${s.lighthouseToken}/guide/channels/"
-        val headers = mapOf(
-            "Authorization" to "${s.tokenType} ${s.accountToken}",
-            "Lighthouse" to s.lighthouseToken,
-            "Accept" to "*/*",
-            "User-Agent" to CLOUD_AGENT,
-            "Content-Type" to "application/json"
-        )
-        // The endpoint returns a top-level JSON array, not an object.
-        val raw = requestText("GET", "$CLOUD_HOST$path", null, headers)
-        val array = JSONArray(raw)
+        val paths = localRequest("GET", "/guide/channels") as? JSONArray
+            ?: throw ApiException(0, "The Tablo did not return its local guide channels.")
         val channels = ArrayList<OtaChannel>()
-        for (i in 0 until array.length()) {
-            val item = array.optJSONObject(i) ?: continue
-            val kind = item.optString("kind", item.optString("source", "ota")).lowercase()
-            if (kind != "ota") continue
-            val info = item.optJSONObject("ota") ?: item.optJSONObject("channel") ?: item
-            val call = info.optString("callSign").ifBlank {
-                info.optString("call_sign").ifBlank {
-                    item.optString("name").ifBlank { item.optString("identifier") }
+        val pathList = jsonPaths(paths)
+        for (batch in pathList.chunked(BATCH_SIZE)) {
+            val response = localRequest("POST", "/batch", JSONArray(batch).toString()) as? JSONObject
+                ?: throw ApiException(0, "The Tablo returned an invalid channel batch.")
+            batch.forEach { path ->
+                val item = response.optJSONObject(path) ?: return@forEach
+                val info = item.optJSONObject("channel") ?: item
+                val kind = info.optString("source", "ota").lowercase()
+                if (kind != "ota") return@forEach
+                val call = info.optString("call_sign").ifBlank {
+                    info.optString("callSign").ifBlank { info.optString("name") }
                 }
+                val identifier = path.substringAfterLast('/')
+                if (identifier.isBlank() || call.isBlank()) return@forEach
+                channels += OtaChannel(
+                    identifier = identifier,
+                    major = info.optInt("major", 0),
+                    minor = info.optInt("minor", 0),
+                    callSign = call,
+                    network = info.optString("network")
+                )
             }
-            val identifier = item.optString("identifier", item.optString("id"))
-            if (identifier.isBlank()) continue
-            channels += OtaChannel(
-                identifier = identifier,
-                major = info.optInt("major", 0),
-                minor = info.optInt("minor", 0),
-                callSign = call,
-                network = info.optString("network")
-            )
         }
         val sorted = channels.sortedWith(
             compareBy<OtaChannel> { it.major }.thenBy { it.minor }.thenBy { it.callSign }
         )
         DiagnosticLogger.log("GUIDE", "API_FETCH_COMPLETE", "otaChannels=${sorted.size}")
         return sorted
+    }
+
+    fun fetchGuideAirings(onProgress: (Int, Int) -> Unit = { _, _ -> }): List<ProgramAiring> {
+        DiagnosticLogger.log("GUIDE", "LOCAL_AIRINGS_FETCH_START")
+        val paths = localRequest("GET", "/guide/airings") as? JSONArray
+            ?: throw ApiException(0, "The Tablo did not return its local program schedule.")
+        val pathList = jsonPaths(paths)
+        val batches = pathList.chunked(BATCH_SIZE)
+        val result = ArrayList<ProgramAiring>()
+        var failedBatchCount = 0
+        batches.forEachIndexed { index, batch ->
+            try {
+                val response = localRequest("POST", "/batch", JSONArray(batch).toString()) as? JSONObject
+                    ?: throw ApiException(0, "The Tablo returned an invalid program batch.")
+                if (index == 0) {
+                    val firstRecord = response.optJSONObject(batch.firstOrNull().orEmpty())
+                    val nestedShape = firstRecord?.keys()?.asSequence()?.sorted()?.joinToString(",").orEmpty()
+                    val childShape = firstRecord?.keys()?.asSequence()?.mapNotNull { key ->
+                        firstRecord.optJSONObject(key)?.let { "$key:${it.keys().asSequence().sorted().joinToString(",")}" }
+                    }?.sorted()?.joinToString(";").orEmpty()
+                    val dateValue = firstRecord?.optJSONObject("airing_details")?.opt("datetime")
+                    val dateShape = when (dateValue) {
+                        is Number -> "numeric"
+                        is String -> when {
+                            dateValue.matches(Regex("\\d{10,13}")) -> "epoch_digits_${dateValue.length}"
+                            dateValue.contains('T') && (dateValue.endsWith("Z") || dateValue.contains('+') || dateValue.lastIndexOf('-') > 9) -> "iso_with_zone"
+                            dateValue.contains('T') -> "iso_without_zone"
+                            else -> "string_length_${dateValue.length}"
+                        }
+                        else -> dateValue?.javaClass?.simpleName ?: "missing"
+                    }
+                    DiagnosticLogger.log(
+                        "GUIDE",
+                        "AIRING_RESPONSE_SHAPE",
+                        "responseKeys=${response.length()} firstRecordKeys=$nestedShape childKeys=$childShape datetimeShape=$dateShape"
+                    )
+                }
+                batch.forEach { path ->
+                    val record = response.optJSONObject(path) ?: return@forEach
+                    TabloGuideDataParser.airing(path, record)?.let(result::add)
+                }
+            } catch (e: Exception) {
+                failedBatchCount++
+                DiagnosticLogger.error("GUIDE", "LOCAL_AIRINGS_BATCH_FAILED index=${index + 1} total=${batches.size}", e)
+            }
+            onProgress(index + 1, batches.size)
+        }
+        if (result.isEmpty() && pathList.isNotEmpty()) {
+            throw ApiException(0, "The Tablo schedule returned no readable program airings.")
+        }
+        val sorted = result.distinctBy { it.path }.sortedBy(ProgramAiring::startMs)
+        DiagnosticLogger.log(
+            "GUIDE",
+            "LOCAL_AIRINGS_FETCH_COMPLETE",
+            "paths=${pathList.size} resolved=${sorted.size} failedBatches=$failedBatchCount"
+        )
+        return sorted
+    }
+
+    fun fetchRecordings(): List<TabloRecording> {
+        DiagnosticLogger.log("RECORDINGS", "LOCAL_LIBRARY_FETCH_START")
+        val paths = localRequest("GET", "/recordings/airings") as? JSONArray
+            ?: throw ApiException(0, "The Tablo did not return its recording library.")
+        val pathList = jsonPaths(paths)
+        val recordings = ArrayList<TabloRecording>()
+        pathList.chunked(BATCH_SIZE).forEachIndexed { index, batch ->
+            try {
+                val response = localRequest("POST", "/batch", JSONArray(batch).toString()) as? JSONObject
+                    ?: throw ApiException(0, "The Tablo returned an invalid recording batch.")
+                batch.forEach { path ->
+                    val record = response.optJSONObject(path) ?: return@forEach
+                    TabloGuideDataParser.recording(path, record)?.let(recordings::add)
+                }
+            } catch (e: Exception) {
+                DiagnosticLogger.error("RECORDINGS", "LIBRARY_BATCH_FAILED index=${index + 1} total=${pathList.size / BATCH_SIZE + 1}", e)
+            }
+        }
+        DiagnosticLogger.log(
+            "RECORDINGS",
+            "LOCAL_LIBRARY_FETCH_COMPLETE",
+            "paths=${pathList.size} resolved=${recordings.size}"
+        )
+        return recordings.sortedByDescending(TabloRecording::recordedAtMs)
+    }
+
+    fun serverInfo(): JSONObject = localRequest("GET", "/server/info") as? JSONObject
+        ?: throw ApiException(0, "The Tablo did not return device information.")
+
+    fun guideStatus(): JSONObject = localRequest("GET", "/server/guide/status") as? JSONObject
+        ?: throw ApiException(0, "The Tablo did not return guide status.")
+
+    fun startRecordingWatch(path: String): TabloWatchStream {
+        require(path.startsWith("/recordings/")) { "Invalid Tablo recording path." }
+        DiagnosticLogger.log("RECORDINGS", "PLAY_REQUEST", "recordingPathPresent=true")
+        val response = localRequest("POST", "$path/watch") as? JSONObject
+            ?: throw ApiException(0, "The Tablo did not return a recording stream.")
+        val playlist = response.optString("playlist_url")
+        val token = response.optString("token")
+        if (playlist.isBlank()) throw ApiException(0, "The Tablo did not return a recording playlist.")
+        DiagnosticLogger.log(
+            "RECORDINGS",
+            "PLAY_SESSION_CREATED",
+            "tokenPresent=${token.isNotBlank()} playlistPresent=true"
+        )
+        return TabloWatchStream(playlist, token)
+    }
+
+    private fun jsonPaths(array: JSONArray): List<String> = buildList {
+        for (i in 0 until array.length()) {
+            array.optString(i).takeIf(String::isNotBlank)?.let(::add)
+        }
     }
 
     fun getTunerSnapshot(): TunerSnapshot {
@@ -345,7 +449,8 @@ class TabloApi(private val context: Context) {
             "Authorization" to auth,
             "Date" to date,
             "User-Agent" to LOCAL_AGENT,
-            "Accept" to "*/*"
+            "Accept" to "*/*",
+            "Lighthouse" to s.lighthouseToken
         )
         if (!body.isNullOrEmpty()) headers["Content-Type"] = "application/json"
         val url = s.localUrl.trimEnd('/') + pathWithQuery
@@ -462,6 +567,10 @@ class TabloApi(private val context: Context) {
     }
 
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
+
+    companion object {
+        private const val BATCH_SIZE = 50
+    }
 }
 
 class InvalidCredentialsException :

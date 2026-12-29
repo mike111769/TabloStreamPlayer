@@ -8,6 +8,7 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 
 /**
  * Central diagnostic logger for Tablo Signal Toolbox.
@@ -32,6 +33,9 @@ object DiagnosticLogger {
 
     @Volatile
     private var crashHandlerInstalled = false
+
+    @Volatile
+    private var sessionId: String = "uninitialized"
 
     fun initialize(context: Context) {
         synchronized(lock) {
@@ -80,6 +84,21 @@ object DiagnosticLogger {
         log("CRASH", "HANDLER_INSTALLED", "Uncaught exception logging enabled.")
     }
 
+    fun beginSession(): String {
+        sessionId = UUID.randomUUID().toString()
+        log("APP", "SESSION_STARTED", "sessionId=$sessionId")
+        return sessionId
+    }
+
+    fun logFiles(): List<File> {
+        val current = logFile ?: return emptyList()
+        return (0..ROTATED_LOG_COUNT).map { index ->
+            if (index == 0) current else File(current.parentFile, "$LOG_FILENAME.$index")
+        }.filter(File::exists)
+    }
+
+    fun persistentLogPath(): String = logFile?.absolutePath ?: "files/$LOG_DIRECTORY/$LOG_FILENAME"
+
     fun log(component: String, event: String, detail: String = "") {
         write("I", component, event, detail, null)
     }
@@ -124,7 +143,7 @@ object DiagnosticLogger {
 
         val safeMessage = redact(message)
         val tag = "TSB_${component.uppercase(Locale.US).take(15)}"
-        val consoleMessage = "$timestamp $component: $safeMessage"
+        val consoleMessage = "$timestamp session=$sessionId $component: $safeMessage"
 
         when (level) {
             "E" -> Log.e(tag, consoleMessage)
@@ -208,9 +227,17 @@ object DiagnosticLogger {
         ).replace(result, "[URL REDACTED]")
 
         result = Regex(
-            """(?i)\b(authorization|lighthouse|access_token|refresh_token|password|passwd|client_secret|session_token|token)\b(\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;]+)"""
+            """(?i)(["']?\b(?:authorization|lighthouse|access[_-]?token|refresh[_-]?token|password|passwd|client[_-]?secret|session[_-]?(?:token|id)|watch[_-]?token|account[_-]?token|token)\b["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;}\]]+)"""
         ).replace(result) {
-            "${it.groupValues[1]}${it.groupValues[2]}[REDACTED]"
+            "${it.groupValues[1]}[REDACTED]"
+        }
+
+        // Tablo can echo a watch-session UUID under a generic JSON `details` field.
+        // Keep the error code and description intact while masking only that opaque value.
+        result = Regex(
+            """(?i)(["']details["']\s*:\s*["'])([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(["'])"""
+        ).replace(result) {
+            "${it.groupValues[1]}[SESSION ID REDACTED]${it.groupValues[3]}"
         }
 
         result = Regex(

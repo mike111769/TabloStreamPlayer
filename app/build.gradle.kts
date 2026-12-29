@@ -9,8 +9,8 @@ android {
         applicationId = "com.tablostream.player.alpha"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.0-alpha.1"
         ndk {
             abiFilters += listOf("armeabi-v7a")
         }
@@ -28,6 +28,7 @@ android {
         }
     }
     buildTypes {
+        debug { applicationIdSuffix = ".mediadev" }
         release { isMinifyEnabled = false }
     }
     compileOptions {
@@ -39,6 +40,16 @@ android {
         resources.excludes += setOf("META-INF/DEPENDENCIES")
     }
 }
+
+android.applicationVariants.all {
+    if (buildType.name == "debug") {
+        outputs.all {
+            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+                "tablo-stream-player-alpha-debug.apk"
+        }
+    }
+}
+
 dependencies {
     implementation(files("libs/ffmpeg-kit-yadif-alpha.aar"))
     implementation("com.arthenica:smart-exception-java:0.2.1")

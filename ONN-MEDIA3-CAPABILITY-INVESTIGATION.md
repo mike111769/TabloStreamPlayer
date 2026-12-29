@@ -1,10 +1,32 @@
 # ONN Android Capabilities and Media3 Investigation
 
+## TV Guide and Media3 Dev usability implementation (2026-12-29)
+
+The separate Media3 development worktree now has a real schedule-grid implementation path and expanded Settings/diagnostics. It starts at the EPG screen, renders channels as rows and actual Tablo airing records as duration-sized blocks, positions around now, and draws a NOW indicator. Remote CHANNEL UP/DOWN page the visible channel rows without tuning; guide LEFT opens Settings / Watch Recorded Video; D-pad vertical navigation and BACK return behavior are implemented. The debug application identity and label remain `com.tablostream.player.alpha.mediadev` and `TabloStream Player – Media3 Dev`.
+
+The app uses the selected Tablo's local server/session request path. Reverse-engineered endpoint references indicate `GET /guide/channels`, `GET /guide/airings`, `POST /batch`, `GET /recordings/airings`, and a recording-specific watch request. ONN observations confirm the channel endpoint returned 47 channel references and the schedule endpoint returned 14,464 airing references in 290 batches. A first batch resolved to objects containing `airing_details.channel_path`, `datetime`, `duration`, `show_title`, and nested episode metadata. The initial parser rejected the Tablo ISO timestamp; the focused parser now handles ISO timestamps with or without an explicit zone and numeric epoch seconds/milliseconds. Final ONN output: `LOCAL_AIRINGS_FETCH_COMPLETE | paths=14464 resolved=14464 failedBatches=0`. The app wrote a 4,585,349-byte cache, and after force-stop/relaunch logged `SCHEDULE_CACHE_LOADED | programs=14464` and `SCHEDULE_CACHE_CURRENT | programs=14464`. Real schedule data and cache reload are verified on this ONN/account. The user's visual/readability and remote-navigation check is pending.
+
+These routes are an unofficial reverse-engineered Tablo local protocol, not an official API guarantee. Do not use an online EPG provider. The ONN returned one existing recording (`paths=1 resolved=1`), and the user confirmed the recording “The Rundown” appeared in the list. Playback of that recording remains untested. This app never schedules new recordings.
+
+Schedule caching is local, identity-scoped, schema-versioned and atomic (`AtomicFile`); stale cached data stays visible while a refresh runs and after a refresh failure. The UI does not fabricate program blocks. Diagnostics persist at `/data/user/0/com.tablostream.player.alpha.mediadev/files/diagnostics/diagnostics.log`, rolling at 2 MiB with the current log plus three backups. Settings offers ZIP export through the document picker. Retrieval command:
+
+```sh
+adb -s 192.168.0.137:5555 exec-out run-as com.tablostream.player.alpha.mediadev cat files/diagnostics/diagnostics.log > diagnostics.log
+```
+
+The logs include session/stream/decoder state, configuration, Media3 format, buffer/load failures and retry attempts, surfaces, first frame, dropped frames, and playback errors. Authentication values, tokens, and full stream URLs are excluded. Interlace state, raw MPEG-2 sequence-header frame rate, and parser frame duration are not available through the currently used public Media3 callbacks and are explicitly marked unavailable. The existing 480-line 29.97 fps renderer hint is unchanged; no operating-rate or other codec parameter, decoder-selection change, surface change, buffering change, or forced recreation was introduced.
+
+**Final build and install:** `./gradlew --offline --no-daemon assembleDebug` — **BUILD SUCCESSFUL** after guide-view sizing, typography, timeline-start, and compact-row corrections. APK `app/build/outputs/apk/debug/tablo-stream-player-media3-dev-debug.apk`, 78,504,778 bytes; application ID `com.tablostream.player.alpha.mediadev`; label `TabloStream Player – Media3 Dev`; version `0.1.0`. ONN serial `192.168.0.137:5555` returned `device`; `adb -s 192.168.0.137:5555 install -r app/build/outputs/apk/debug/tablo-stream-player-media3-dev-debug.apk` returned `Success`. Package code path/version verified after install. Force-stop/relaunch preserved data and loaded 14,464 cached airings. The user initially saw a Settings string saying no schedule was cached while the long initial fetch was still running; the message was stale when observed, and the subsequent cache load confirms the write completed.
+
+The user then reported that the guide looked like a large gray screen with only the bottom options. Inspection found `EpgGuideView.onMeasure` passed a resolved pixel height as a measure-spec. This was corrected to delegate the original width and height specs to the base View. The ONN log confirms `GRID_VIEWPORT | widthPx=1920 heightPx=1080 density=2.0` and `GRID_DATA_SUBMITTED | channels=47 airings=14464 channelMatchedAirings=14336`. The user next reported oversized text and a blank 1 PM column at 2:15 PM. Typography was reduced and the initial timeline starts at the current hour. The user then reported two bottom channels clipped offscreen. Rows now show a single compact channel-number/station line and single program-title/time line where space permits; the row-page count includes only fully visible rows. The latest compact build is installed and launched. The user said the earlier version was good enough for testing; no visual confirmation of this latest compact-row build has yet been reported.
+
+No live channel was started as part of this UI task. The recording list resolved one existing entry and the user confirmed it appeared, but no recording stream was started. Guide data retrieval/cache and the corrected viewport/data-binding values are device-verified; guide visual usability/remote navigation and recording playback remain user verification items. Work remains local and uncommitted/unpushed.
+
 **Date opened:** 2026-12-29 (America/Chicago)  
 **Repository:** `mike111769/TabloStreamPlayer`  
-**Branch:** `alpha-alpha-mpeg2-inspection`  
-**Target package:** `com.tablostream.player.alpha`  
-**Status:** Investigation only; no source modifications authorized by this handoff.
+**Branch:** dev/media3-playback-baseline (based on alpha-alpha-mpeg2-inspection)
+**Target package:** com.tablostream.player.alpha.mediadev (debug)
+**Status:** MediaCodec API inventory complete. Media3 playback-path changes are authorized only in the separate dev/media3-playback-baseline worktree; the Alpha-Alpha worktree remains untouched.
 
 ## Objective
 
@@ -22,13 +44,13 @@ Read the general `CHATGPT-CODEX-HANDOFF.md` protocol and the private `mike111769
 
 ## Priority and sequence
 
-1. Inventory Android/ONN decoder capabilities.
-2. Test Media3 single-stream controls and stability.
-3. Verify the actual Tablo stream/session/time-shift support required for pause and seek.
-4. Only then test two concurrent streams.
-5. Only after Media3 baseline, perform an equivalent LibVLC comparison.
+1. Establish basic single-stream Media3 playback with FOX 26.1 (historically 1280×720 at approximately 59.94 fps, progressive). Capture watch creation, decoder, first rendered frame, reported dimensions/pixel aspect ratio, buffering/ready state, errors, and sustained-playback snapshots. Do not infer success from a build or player UI; require actual stream output.
+2. After FOX playback works, test KPRC 2.1 (historically 1920×1080 at approximately 29.97 fps, interlaced) and record the same Media3 diagnostics.
+3. Only after those baselines, investigate pause/resume, seek, rewind, and fast-forward with the actual Tablo source/session/time-shift buffer.
+4. Only after controls work reliably, investigate multiple simultaneous streams.
+5. Keep LibVLC comparison deferred until the Media3 baseline and controls are established.
 
-Controls are the priority over dual-picture playback. The required controls are pause/resume, seek, rewind, and fast-forward. Do not assume these operations are supported merely because Media3 exposes UI controls; verify the upstream stream/session and buffer behavior.
+Controls remain important, but basic stream playback and the second format baseline come first. Media3 controls alone do not create upstream seekability.
 
 ## Investigation 1 — Android hardware limits
 
@@ -72,9 +94,10 @@ Do not start this comparison until Media3 single-stream results are documented. 
 
 ## Guardrails
 
-- Investigation only. Do not modify production playback behavior, decoder policy, buffering, synchronization, or UI without the user's explicit approval.
+- Keep the original Alpha-Alpha worktree and branch unchanged.
+- Approved Media3 playback-path changes belong only in the separate dev/media3-playback-baseline worktree.
+- Do not implement playback controls, dual-stream support, or a LibVLC migration as part of the current baseline.
 - Do not implement dual-stream support or migrate to LibVLC as part of this task.
-- Stay on `alpha-alpha-mpeg2-inspection`; do not create or switch branches.
 - Preserve all user changes and untracked files.
 - The user runs local commands; report exact commands and actual output.
 - Keep logs free of credentials, tokens, cookies, and other secrets.
@@ -256,3 +279,24 @@ Those are advertised framework capabilities. The second query does not verify in
 ### Next action
 
 Review the API secure-decoder exposure mismatch, then begin the planned Media3 single-stream controls investigation. Secure MPEG-2 runtime usability and sustainable decoder concurrency remain unverified.
+
+
+## 2026-12-29 — Separate Media3 playback baseline worktree
+
+- New worktree: /home/mike/Git/TabloStreamPlayer-Media3-Dev.
+- Branch: dev/media3-playback-baseline, created at base commit 7737769e89b4839acbd48df1a8b946609d7c6eda from the fetched origin/alpha-alpha-mpeg2-inspection.
+- The original Alpha-Alpha worktree remains at f16db1c (0 ahead, 27 behind its origin tracking reference), with no tracked changes and the same two preserved untracked items. It was not moved, merged, rebased, reset, or modified; only the remote-tracking reference advanced.
+- Existing Media3 ExoPlayer, HLS, and UI 1.7.1 dependencies were already present and left unchanged.
+- Debug package ID is com.tablostream.player.alpha.mediadev. The manifest uses the fully qualified Activity class com.tablostream.player.MainActivity so the application ID suffix does not alter Kotlin class resolution.
+- The test flow now uses api.startWatch(channel) followed by showPlayer(); NativeFfmpeg.decodeTest() is not called from tuneChannel(). Native playback code remains intact.
+- Media3 event logging covers watch session lifecycle, player initialization, decoder name, first rendered frame, dimensions/pixel aspect ratio, buffering/ready/loading/playing states, errors, dropped frames, and 15-second sustained playback snapshots. No playlist URL or watch token is included in new diagnostic details. Existing PlayerView aspect-ratio behavior is unchanged.
+- Final project-wrapper build command: ./gradlew --offline --no-daemon assembleDebug; result BUILD SUCCESSFUL, 37 tasks. Output: /tmp/TabloStreamPlayer-Media3-Dev-assembleDebug-20261229-manifest-fix.log.
+- APK verified as com.tablostream.player.alpha.mediadev, installed side-by-side on ONN target 192.168.0.137:5555, and launched successfully. The existing com.tablostream.player.alpha package remains installed.
+- No credentials or stored app data were copied. The package is waiting for normal user sign-in. FOX 26.1 playback and KPRC 2.1 playback have not yet been tested; no runtime success is claimed.
+- No commit or push has been made. Changes remain local for review.
+
+### Current next steps
+
+1. User signs into the separate Media3 package and tests FOX 26.1. When available, retrieve its complete files/diagnostics/diagnostics.log and evaluate actual playback.
+2. If FOX playback works, test KPRC 2.1 and capture its diagnostics.
+3. Then proceed to playback controls, followed by multiple simultaneous streams.
