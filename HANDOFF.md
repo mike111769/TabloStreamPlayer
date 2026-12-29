@@ -1,5 +1,39 @@
 # Current Active Investigation — ONN Capabilities and Media3 (2026-12-29)
 
+## Latest Codex Git synchronization inspection — 2026-12-29
+
+**Task:** Read-only inspection after the user approved `git fetch origin alpha-alpha-mpeg2-inspection`.
+
+**User-reported Codex results:**
+- Current local branch: `alpha-alpha-mpeg2-inspection`.
+- Tracked working tree: no modifications reported.
+- Local commits ahead of `origin/alpha-alpha-mpeg2-inspection`: `0`.
+- Remote commits ahead of local: `21`.
+- Fast-forward: reported possible.
+- Two untracked user items remain and must be preserved:
+  - `alpha-experiments/ffmpegkit-armv7-neon-build/ffbuild/config.sh.pre-path-fix`
+  - `tmp/diagnostics/channel-comparison-20261213-193830/`
+
+**Commands Codex reports running:**
+```bash
+git fetch origin alpha-alpha-mpeg2-inspection
+git status --short --branch
+git branch --show-current
+git rev-list --left-right --count HEAD...origin/alpha-alpha-mpeg2-inspection
+```
+
+**Interpretation and boundary:**
+- The fetch was approved and completed.
+- No merge, rebase, reset, or fast-forward was performed.
+- The local branch is reported to be 21 commits behind and has no unique local commits; the untracked items are separate user data and must remain untouched.
+- Fast-forward readiness is only an observation, **not approval** to move the branch.
+- Await the user's explicit instruction before fast-forwarding. Do not delete, stage, overwrite, or otherwise alter the two untracked items as part of synchronization.
+
+**Source of evidence:** Results were reported by Codex and supplied by the user in chat; ChatGPT has not independently inspected the local Ubuntu worktree. The GitHub branch can be inspected remotely, but that does not reveal the local untracked files or local HEAD.
+
+**Next task after synchronization is explicitly authorized and completed:** Resume the isolated Android MediaCodec API inventory in `ONN-MEDIA3-CAPABILITY-INVESTIGATION.md`. Keep the scratch harness outside the project repository and target the ONN with `adb -s 192.168.0.137:5555`.
+
+
 ## Next action — isolated Android MediaCodec API inventory
 
 Use the task-specific section in `ONN-MEDIA3-CAPABILITY-INVESTIGATION.md` titled “Next implementation unit — isolated Android API diagnostic harness.” Build a temporary diagnostic app outside the project repository, query Android `MediaCodecList` / `MediaCodecInfo` on the verified ONN (`adb -s 192.168.0.137:5555`), and record complete results. No production source/build/UI/playback changes. The official API describes max instances as an upper-bound hint, not a guarantee of sustainable concurrency. After obtaining the API inventory, review it before proceeding to Media3 single-stream controls.
