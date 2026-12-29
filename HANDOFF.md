@@ -5,9 +5,11 @@
 Use the task-specific section in `ONN-MEDIA3-CAPABILITY-INVESTIGATION.md` titled “Next implementation unit — isolated Android API diagnostic harness.” Build a temporary diagnostic app outside the project repository, query Android `MediaCodecList` / `MediaCodecInfo` on the verified ONN (`adb -s 192.168.0.137:5555`), and record complete results. No production source/build/UI/playback changes. The official API describes max instances as an upper-bound hint, not a guarantee of sustainable concurrency. After obtaining the API inventory, review it before proceeding to Media3 single-stream controls.
 
 
-## Latest ONN hardware capture — 2026-12-29
+## Current task and next action — 2026-12-29
 
-The verified ONN target is `192.168.0.137:5555`; the captured properties identify model `onn. 4K Streaming Box`, board `s4`, SoC `AMLS905Y4`, Amlogic, Android 14/API 34. The vendor performance config advertises both `c2.amlogic.mpeg2.decoder` and `c2.amlogic.mpeg2.decoder.secure` at a 1920×1080 @ 60 performance point. This is not a concurrent-instance count. No MPEG-2 `concurrent-instances` limit appears in the provided excerpt. Full console capture is archived at `diagnostics/onn/ONN-HARDWARE-CODEC-CAPTURE-2026-12-29.txt` (commit `d4c86f90adfe17cf5151c415da83d71bd8e003ca`). Next is an Android API harness querying `MediaCodecList`, component classification, capabilities, and `getMaxSupportedInstances()`. Details in `ONN-MEDIA3-CAPABILITY-INVESTIGATION.md`.
+The correctly targeted ONN diagnostic capture is archived at `diagnostics/onn/ONN-HARDWARE-CODEC-CAPTURE-2026-12-29.txt`. The device identifies as ONN 4K Streaming Box / YOC, Amlogic S4, SoC `AMLS905Y4`, Android 14/API 34. Vendor XML advertises regular and secure MPEG-2 decoder performance points of 1920×1080 @ 60; no MPEG-2 `concurrent-instances` limit is declared in the shown entries.
+
+**Next:** execute the isolated Android API diagnostic harness defined in `ONN-MEDIA3-CAPABILITY-INVESTIGATION.md` under “Next implementation unit — isolated Android API diagnostic harness.” Use scratch path `/tmp/onn-codec-inspector`, unique temporary application ID, and explicit target `adb -s 192.168.0.137:5555`. Query `MediaCodecList`, MPEG-2 codec identity/classification, profiles, video capabilities, supported performance points, secure variants, and `getMaxSupportedInstances()`. Preserve and archive all output over 100 lines under `diagnostics/onn/`. Do not modify production source/build/UI/playback or install over TabloStreamPlayer.
 
 
 ## Confirmed ONN ADB target — 2026-12-29
