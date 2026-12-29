@@ -1,5 +1,36 @@
 # Current Active Investigation — ONN Capabilities and Media3 (2026-12-29)
 
+## ONN MediaCodec API inventory completed
+
+The isolated Java diagnostic app was built and run on the verified ONN 4K Streaming Box using only ADB serial `192.168.0.137:5555`. App-reported identity: Android 14/API 34, Amlogic S4, SoC `AMLS905Y4`, fingerprint `onn/onn_4k_gtv/YOC:14/URO4.260304.092/16202347:user/release-keys`. Package was uniquely named `local.diagnostics.onncodec`; no TabloStreamPlayer package was installed, replaced, or modified.
+
+- `MediaCodecList.ALL_CODECS` returned 75 entries, with no query exceptions.
+- One non-encoder advertised `video/mpeg2`: `c2.amlogic.mpeg2.decoder` (canonical name same, not alias; hardware-accelerated=true, software-only=false, vendor=true).
+- `getMaxSupportedInstances()` returned **9**. This is a framework-advertised upper-bound capability, not a tested sustainable concurrency result.
+- The secure MPEG-2 component named in prior vendor XML was **not exposed** in this app's ALL_CODECS enumeration. The regular component reports secure playback unsupported/not required.
+- Profile/level integer pairs: `(0,4), (1,4), (3,4), (4,4), (5,4)`; color formats: `2130708361, 2135033992, 19, 21, 20, 39`.
+- Widths 96–1920, heights 96–1088, both alignments 2; frame rates 12–60; bitrate 1–300000000; performance point `1920x1088@60`.
+- Both framework size/rate queries returned true: 1280×720@59.94 and 1920×1080@29.97. The latter is not an interlace-specific playback test.
+- No media playback or concurrent-instance test was performed.
+
+**Build:** final offline Gradle command completed **BUILD SUCCESSFUL**: `/home/mike/.local/share/tablo-gradle-wrapper/gradlew --offline --no-daemon --project-dir /tmp/onn-codec-inspector assembleDebug`. The first offline build lacked cached transitive artifacts; the first online build found invalid calls to non-existent feature-array methods in the temporary source. Those were corrected to per-feature queries; final offline build passed. No production Gradle files were changed.
+
+**Install/run:** `aapt dump badging` verified `local.diagnostics.onncodec` (minSdk 24, targetSdk 34). The explicit ONN-targeted install returned **Success**; `am start -W` returned `Status: ok`; the complete app report was captured from app-private storage.
+
+Artifacts:
+- Complete raw framework report, 723 lines / 18,689 bytes: `diagnostics/onn/ONN-MEDIACODEC-INVENTORY-2026-12-29.txt`, commit `84260a1f378321f379b834cbc62ff93b18c52370`.
+- Concise report with exact commands, results, and limitations: `diagnostics/onn/ONN-MEDIACODEC-INVENTORY-2026-12-29-REPORT.md`, commit `c14265b64954b87f1e8c3ff05781d758de6356a9`.
+- Investigation document results update: commit `78ac202b065c8af89fc95d40a5a13fe364bd4578`.
+- Scratch source/APK are only under `/tmp/onn-codec-inspector`; source was not uploaded.
+
+The local Alpha-Alpha worktree was **not fast-forwarded, merged, rebased, or reset**. Its two untracked items remain preserved. No production source, playback behavior, UI, or production build configuration was changed.
+
+**Next action:** review the API vs vendor-XML secure-decoder exposure difference, then start the Media3 single-stream control investigation. Secure MPEG-2 runtime usability and sustained/concurrent decoder performance remain unknown.
+
+---
+
+# Current Active Investigation — ONN Capabilities and Media3 (2026-12-29)
+
 ## Latest Codex Git synchronization inspection — 2026-12-29
 
 **Task:** Read-only inspection after the user approved `git fetch origin alpha-alpha-mpeg2-inspection`.
