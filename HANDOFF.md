@@ -29,8 +29,6 @@ The local Alpha-Alpha worktree was **not fast-forwarded, merged, rebased, or res
 
 ---
 
-# Current Active Investigation — ONN Capabilities and Media3 (2026-12-29)
-
 ## Latest Codex Git synchronization inspection — 2026-12-29
 
 **Task:** Read-only inspection after the user approved `git fetch origin alpha-alpha-mpeg2-inspection`.
