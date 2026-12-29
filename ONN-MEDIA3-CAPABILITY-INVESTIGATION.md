@@ -114,9 +114,7 @@ User ran the initial ONN capture using the explicit ADB serial `ZY22JRC76G`.
 Do not infer sustainable simultaneous playback from XML limits. No playback or source-code changes have been made.
 
 
-### Clarification: the “Lahaina Secure decoder capabilities” table
+### Correction to earlier interpretation (2026-12-29)
 
-The excerpt's heading says **“Lahaina Secure decoder capabilities.”** Lahaina is Qualcomm's codename for the SM8350 / Snapdragon 888 platform, not the ONN's previously identified Amlogic S4 platform. Therefore, the MPEG-2 row shown beneath that heading must **not** be treated as the ONN's decoder limit. The actual file may bundle multiple platform-specific tables; inspect the surrounding lines and file path to establish context, but exclude the Lahaina table from ONN capability conclusions.
-
-Reference: Qualcomm Lahaina device configuration identifies it as Qualcomm SM8350 / Snapdragon 888: https://github.com/AOSPA/android_device_qcom_lahaina.
+The grep output places the MPEG-2 row at line 58 and the heading `Lahaina Secure decoder capabilities` at line 61. The row therefore appears **before** that heading in the concatenated output. The earlier statement attributing that MPEG-2 row to the Lahaina table was unsupported and is withdrawn. The source-file boundary and full preceding table heading must be inspected before assigning the row to any platform. Do not classify the row as Qualcomm or Amlogic based on the excerpt alone.
 
