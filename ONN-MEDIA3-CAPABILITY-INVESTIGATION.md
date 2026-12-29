@@ -211,3 +211,48 @@ Official Android references:
 - `MediaCodecInfo` flags, names, aliases and supported types: https://developer.android.com/reference/android/media/MediaCodecInfo
 - `CodecCapabilities.getMaxSupportedInstances()`, color formats, profiles and video capabilities: https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities
 - Codec performance points and manufacturer-provided acceleration classifications: https://developer.android.com/media/optimize/performance/codec
+
+
+## 2026-12-29 — Android MediaCodec API inventory completed
+
+**Scratch app:** `/tmp/onn-codec-inspector`  
+**Package:** `local.diagnostics.onncodec`  
+**Device:** ONN 4K Streaming Box, ADB serial `192.168.0.137:5555`, Android 14 / API 34, Amlogic S4 / `AMLS905Y4`. The app and explicit ADB property query both reported the expected device identity and fingerprint `onn/onn_4k_gtv/YOC:14/URO4.260304.092/16202347:user/release-keys`.
+
+### Framework result
+
+`MediaCodecList.ALL_CODECS` returned **75** codec entries and no per-component/query exceptions. Exactly one non-encoder advertised `video/mpeg2`:
+
+- Component/canonical name: `c2.amlogic.mpeg2.decoder`; alias=false, encoder=false.
+- Framework classification: hardware-accelerated=true, software-only=false, vendor=true.
+- Advertised maximum supported instances: **9**. This is not a measured sustained or concurrent playback count.
+- The framework inventory did **not** expose a secure MPEG-2 decoder. The regular component reports secure playback unsupported and not required. This differs from the prior vendor XML capture, which lists `c2.amlogic.mpeg2.decoder.secure`; API availability to this app remains unresolved.
+- Profile/level integer pairs: `(0,4), (1,4), (3,4), (4,4), (5,4)`.
+- Color-format integers: `2130708361, 2135033992, 19, 21, 20, 39`.
+- Width range 96–1920, height range 96–1088; width and height alignment 2.
+- Frame-rate range 12–60; bitrate range 1–300000000.
+- Framework performance point: `PerformancePoint(1920x1088@60)`.
+- `areSizeAndRateSupported(1280,720,59.94)=true`.
+- `areSizeAndRateSupported(1920,1080,29.97)=true`.
+
+Those are advertised framework capabilities. The second query does not verify interlaced playback, and neither the max-instance count nor performance point proves simultaneous real-time performance. No playback or concurrency test was performed.
+
+### Commands and results
+
+- Final build: `/home/mike/.local/share/tablo-gradle-wrapper/gradlew --offline --no-daemon --project-dir /tmp/onn-codec-inspector assembleDebug` — **BUILD SUCCESSFUL**, 32 actionable tasks (8 executed, 24 up-to-date). The first offline attempt lacked cached AGP transitive artifacts; the first online attempt exposed two unsupported API methods in the temporary Java source, which were replaced with individual `isFeatureSupported`/`isFeatureRequired` queries. No production Gradle files changed.
+- Package verification: `/home/mike/android-sdk/build-tools/35.0.0/aapt dump badging /tmp/onn-codec-inspector/app/build/outputs/apk/debug/app-debug.apk` — package `local.diagnostics.onncodec`, minSdk 24, targetSdk 34.
+- ONN identity query: `adb -s 192.168.0.137:5555 shell 'for p in ro.product.model ro.product.device ro.product.name ro.board.platform ro.soc.model ro.soc.manufacturer ro.hardware ro.build.version.release ro.build.version.sdk ro.build.fingerprint; do printf "%s=" "$p"; getprop "$p"; done'` — expected ONN identity confirmed.
+- Install: `adb -s 192.168.0.137:5555 install /tmp/onn-codec-inspector/app/build/outputs/apk/debug/app-debug.apk` — **Success**.
+- Launch: `adb -s 192.168.0.137:5555 shell am start -W -n local.diagnostics.onncodec/.DiagnosticActivity` — status ok; activity completed.
+- Capture: `adb -s 192.168.0.137:5555 exec-out run-as local.diagnostics.onncodec cat files/codec-inventory.txt` — complete 723-line output captured.
+
+### Artifacts and boundaries
+
+- Complete raw report (723 lines / 18,689 bytes): `diagnostics/onn/ONN-MEDIACODEC-INVENTORY-2026-12-29.txt`; artifact commit `84260a1f378321f379b834cbc62ff93b18c52370`.
+- Concise interpretation, exact commands, build/install results, and limitations: `diagnostics/onn/ONN-MEDIACODEC-INVENTORY-2026-12-29-REPORT.md`; report commit `c14265b64954b87f1e8c3ff05781d758de6356a9`.
+- Temporary Java source and APK remain under `/tmp/onn-codec-inspector`; harness source was not uploaded.
+- No production source, production Gradle configuration, UI, or playback behavior was changed. The local Alpha-Alpha checkout was not fast-forwarded; its two preserved untracked items remain outside this work.
+
+### Next action
+
+Review the API secure-decoder exposure mismatch, then begin the planned Media3 single-stream controls investigation. Secure MPEG-2 runtime usability and sustainable decoder concurrency remain unverified.
