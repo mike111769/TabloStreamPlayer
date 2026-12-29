@@ -1,0 +1,291 @@
+===== Verify ONN identity =====
+[ro.board.platform]: [s4]
+[ro.build.fingerprint]: [onn/onn_4k_gtv/YOC:14/URO4.260304.092/16202347:user/release-keys]
+[ro.build.version.release]: [14]
+[ro.build.version.release_or_codename]: [14]
+[ro.build.version.release_or_preview_display]: [14]
+[ro.build.version.sdk]: [34]
+[ro.hardware]: [amlogic]
+[ro.hardware.egl]: [mali]
+[ro.hardware.vulkan]: [amlogic]
+[ro.product.device]: [YOC]
+[ro.product.model]: [onn. 4K Streaming Box]
+[ro.soc.model]: [AMLS905Y4]
+
+===== Capture ONN codec configuration =====
+
+===== Available media services =====
+  android.hardware.cas.IMediaCasService/default
+  media.aaudio
+  media.audio_flinger
+  media.audio_policy
+  media.camera
+  media.camera.proxy
+  media.extractor
+  media.metrics
+  media.player
+  media.resource_manager
+  media.resource_observer
+  media_communication
+  media_metrics
+  media_projection
+  media_router
+  media_session
+  resources
+
+===== MPEG-2 decoder declarations =====
+247-    Video decoders that advertise this quirk must be accompanied by a
+248-    corresponding color space converter for thumbnail extraction,
+249-    matching surfaceflinger support that can render the custom format to
+250-    a texture and possibly other code, so just DON'T USE THIS QUIRK.
+251-
+252--->
+253-<Included>
+254-    <Decoders>
+255:        <MediaCodec name="c2.amlogic.audio.decoder.ac3" type="audio/ac3" />
+256:        <MediaCodec name="c2.amlogic.audio.decoder.eac3" type="audio/eac3" />
+257-    </Decoders>
+258-</Included>
+259-===== /vendor/etc/media_codecs_amlogic_encoder.xml =====
+260-<?xml version="1.0" encoding="utf-8" ?>
+261-<!-- Copyright (C) 2012 The Android Open Source Project
+262-
+263-     Licensed under the Apache License, Version 2.0 (the "License");
+264-     you may not use this file except in compliance with the License.
+265-     You may obtain a copy of the License at
+266-
+267-          http://www.apache.org/licenses/LICENSE-2.0
+268-
+269-     Unless required by applicable law or agreed to in writing, software
+270-     distributed under the License is distributed on an "AS IS" BASIS,
+271-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+--
+330-    Video decoders that advertise this quirk must be accompanied by a
+331-    corresponding color space converter for thumbnail extraction,
+332-    matching surfaceflinger support that can render the custom format to
+333-    a texture and possibly other code, so just DON'T USE THIS QUIRK.
+334-
+335--->
+336-<Included>
+337-    <Encoders>
+338:        <MediaCodec name="c2.amlogic.hevc.encoder" type="video/hevc" >
+339-            <Limit name="size" min="256x144" max="1920x1088" />
+340-            <Limit name="alignment" value="16x16" />
+341-            <Limit name="block-size" value="16x16" />
+342-            <Limit name="blocks-per-second" min="1" max="244800" />
+343-            <Limit name="bitrate" range="1-10000000" />
+344-            <Limit name="concurrent-instances" max="1" />
+345-        </MediaCodec>
+346:        <MediaCodec name="c2.amlogic.avc.encoder" type="video/avc" >
+347-            <Limit name="size" min="64x64" max="1920x1088" />
+348-            <Limit name="alignment" value="16x16" />
+349-            <Limit name="block-size" value="16x16" />
+350-            <Limit name="blocks-per-second" min="1" max="244800" />
+351-            <Limit name="bitrate" range="1-20000000" />
+352-            <Limit name="concurrent-instances" max="3" />
+353-        </MediaCodec>
+354-    </Encoders>
+355-</Included>===== /vendor/etc/media_codecs_amlogic_performance_encoder.xml =====
+356-<?xml version="1.0" encoding="utf-8" ?>
+357-<!-- Copyright (C) 2012 The Android Open Source Project
+358-
+359-     Licensed under the Apache License, Version 2.0 (the "License");
+360-     you may not use this file except in compliance with the License.
+361-     You may obtain a copy of the License at
+--
+365-     Unless required by applicable law or agreed to in writing, software
+366-     distributed under the License is distributed on an "AS IS" BASIS,
+367-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+368-     See the License for the specific language governing permissions and
+369-     limitations under the License.
+370--->
+371-<Included>
+372-    <Encoders>
+373:        <MediaCodec name="c2.amlogic.avc.encoder" type="video/avc" update="true">
+374-            <Limit name="measured-frame-rate-320x240" range="300-525" />
+375-            <Limit name="measured-frame-rate-720x480" range="185-186" />
+376-            <Limit name="measured-frame-rate-1280x720" range="77-78" />
+377-            <Limit name="performance-point-1280x720" range="30-30" />
+378-        </MediaCodec>
+379:        <MediaCodec name="c2.amlogic.hevc.encoder" type="video/hevc" update="true">
+380-            <Limit name="measured-frame-rate-320x240" range="184-189" />
+381-            <Limit name="measured-frame-rate-720x480" range="187-188" />
+382-            <Limit name="measured-frame-rate-1280x720" range="79-80" />
+383-            <Limit name="performance-point-1280x720" range="30-30" />
+384-        </MediaCodec>
+385-        <MediaCodec name="c2.google.h263.encoder" type="video/3gpp" update="true">
+386-            <Limit name="measured-frame-rate-176x144" range="267-267" />
+387-        </MediaCodec>
+388-        <MediaCodec name="c2.google.mpeg4.encoder" type="video/mp4v-es" update="true">
+389-            <Limit name="measured-frame-rate-176x144" range="223-223" />
+390-        </MediaCodec>
+391-        <MediaCodec name="c2.google.vp8.encoder" type="video/x-vnd.on2.vp8" update="true">
+392-            <Limit name="measured-frame-rate-320x180" range="120-120" />
+393-            <Limit name="measured-frame-rate-640x360" range="37-37" />
+394-        </MediaCodec>
+--
+433-     distributed under the License is distributed on an "AS IS" BASIS,
+434-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+435-     See the License for the specific language governing permissions and
+436-     limitations under the License.
+437--->
+438-
+439-<Included>
+440-    <Decoders>
+441:        <MediaCodec name="c2.amlogic.av1.decoder" type="video/av01" update="true">
+442-            <Limit name="measured-frame-rate-352x288" range="222-222" />
+443-            <Limit name="measured-frame-rate-640x360" range="221-223" />
+444-            <Limit name="measured-frame-rate-720x480" range="221-222" />
+445-            <Limit name="measured-frame-rate-1280x720" range="220-221" />
+446-            <Limit name="measured-frame-rate-1920x1080" range="186-187" />
+447-            <Limit name="performance-point-3840x2160" range="60-60" />
+448-        </MediaCodec>
+449:        <MediaCodec name="c2.amlogic.av1.decoder.secure" type="video/av01" update="true">
+450-            <Limit name="performance-point-3840x2160" range="60-60" />
+451-        </MediaCodec>
+452:        <MediaCodec name="c2.amlogic.avc.decoder" type="video/avc" update="true">
+453-            <Limit name="measured-frame-rate-320x240" range="213-215" />
+454-            <Limit name="measured-frame-rate-720x480" range="205-206" />
+455-            <Limit name="measured-frame-rate-1280x720" range="213-213" />
+456-            <Limit name="measured-frame-rate-1920x1080" range="134-134" />
+457-            <Limit name="performance-point-1920x1088" range="60-60" />
+458-            <Limit name="performance-point-3840x2160" range="30-30" />
+459-        </MediaCodec>
+460:        <MediaCodec name="c2.amlogic.avc.decoder.secure" type="video/avc" update="true">
+461-            <Limit name="performance-point-1920x1088" range="60-60" />
+462-            <Limit name="performance-point-3840x2160" range="30-30" />
+463-        </MediaCodec>
+464:        <MediaCodec name="c2.amlogic.hevc.decoder" type="video/hevc" update="true">
+465-            <Limit name="measured-frame-rate-352x288" range="190-191" />
+466-            <Limit name="measured-frame-rate-640x360" range="189-190" />
+467-            <Limit name="measured-frame-rate-720x480" range="190-190" />
+468-            <Limit name="measured-frame-rate-1280x720" range="191-191" />
+469-            <Limit name="measured-frame-rate-1920x1080" range="246-247" />
+470-            <Limit name="measured-frame-rate-3840x2160" range="103-103" />
+471-            <Limit name="performance-point-3840x2160" range="60-60" />
+472-        </MediaCodec>
+473:        <MediaCodec name="c2.amlogic.hevc.decoder.secure" type="video/hevc" update="true">
+474-            <Limit name="performance-point-3840x2160" range="60-60" />
+475-        </MediaCodec>
+476:        <MediaCodec name="c2.amlogic.mjpeg.decoder" type="video/x-motion-jpeg" update="true">
+477-            <Limit name="performance-point-1920x1080" range="60-60" />
+478-        </MediaCodec>
+479:        <MediaCodec name="c2.amlogic.mpeg2.decoder" type="video/mpeg2" update="true">
+480-            <Limit name="performance-point-1920x1080" range="60-60" />
+481-        </MediaCodec>
+482:        <MediaCodec name="c2.amlogic.mpeg2.decoder.secure" type="video/mpeg2" update="true">
+483-            <Limit name="performance-point-1920x1080" range="60-60" />
+484-        </MediaCodec>
+485:        <MediaCodec name="c2.amlogic.mpeg4.decoder" type="video/mp4v-es" update="true">
+486-            <Limit name="measured-frame-rate-176x144" range="214-215" />
+487-            <Limit name="measured-frame-rate-480x360" range="214-215" />
+488-            <Limit name="performance-point-480x360" range="60-60" />
+489-        </MediaCodec>
+490:        <MediaCodec name="c2.amlogic.vp9.decoder" type="video/x-vnd.on2.vp9" update="true">
+491-            <Limit name="measured-frame-rate-320x180" range="250-251" />
+492-            <Limit name="measured-frame-rate-640x360" range="250-251" />
+493-            <Limit name="measured-frame-rate-1280x720" range="251-252" />
+494-            <Limit name="measured-frame-rate-1920x1080" range="220-221" />
+495-            <Limit name="measured-frame-rate-3840x2160" range="86-87" />
+496-            <Limit name="performance-point-3840x2160" range="60-60" />
+497-        </MediaCodec>
+498:        <MediaCodec name="c2.amlogic.vp9.decoder.secure" type="video/x-vnd.on2.vp9" update="true">
+499-            <Limit name="performance-point-3840x2160" range="60-60" />
+500-        </MediaCodec>
+501-
+502-        <!--Ext -->
+503:        <MediaCodec name="c2.amlogic.avs.decoder" type="video/avs" update="true">
+504-            <Limit name="performance-point-1920x1080" range="60-60" />
+505-        </MediaCodec>
+506:        <MediaCodec name="c2.amlogic.avs2.decoder" type="video/avs2" update="true">
+507-            <Limit name="performance-point-1920x1080" range="60-60" />
+508-        </MediaCodec>
+509:        <MediaCodec name="c2.amlogic.vc1.decoder" type="video/vc1" update="true">
+510-            <Limit name="performance-point-1920x1080" range="60-60" />
+511-        </MediaCodec>
+512:        <MediaCodec name="c2.amlogic.h263.decoder.sw" type="video/3gpp" update="true">
+513-            <Limit name="measured-frame-rate-176x144" range="594-595" />
+514-            <Limit name="measured-frame-rate-352x288" range="407-407" />
+515-            <Limit name="performance-point-1920x1080" range="60-60" />
+516-        </MediaCodec>
+517:        <MediaCodec name="c2.amlogic.rm10.decoder.sw" type="video/rm10" update="true">
+518-            <Limit name="performance-point-1920x1080" range="60-60" />
+519-        </MediaCodec>
+520:        <MediaCodec name="c2.amlogic.rm20.decoder.sw" type="video/rm20" update="true">
+521-            <Limit name="performance-point-1920x1080" range="60-60" />
+522-        </MediaCodec>
+523:        <MediaCodec name="c2.amlogic.rm30.decoder.sw" type="video/rm30" update="true">
+524-            <Limit name="performance-point-1920x1080" range="60-60" />
+525-        </MediaCodec>
+526:        <MediaCodec name="c2.amlogic.rm40.decoder.sw" type="video/rm40" update="true">
+527-            <Limit name="performance-point-1920x1080" range="60-60" />
+528-        </MediaCodec>
+529:        <MediaCodec name="c2.amlogic.vc1.decoder.sw" type="video/vc1" update="true">
+530-            <Limit name="performance-point-1280x720" range="60-60" />
+531-        </MediaCodec>
+532:        <MediaCodec name="c2.amlogic.vp6a.decoder.sw" type="video/x-vnd.on2.vp6a" update="true">
+533-            <Limit name="performance-point-1920x1080" range="60-60" />
+534-        </MediaCodec>
+535:        <MediaCodec name="c2.amlogic.vp6f.decoder.sw" type="video/x-vnd.on2.vp6f" update="true">
+536-            <Limit name="performance-point-1920x1080" range="60-60" />
+537-        </MediaCodec>
+538:        <MediaCodec name="c2.amlogic.vp8.decoder.sw" type="video/x-vnd.on2.vp8" update="true">
+539-            <Limit name="measured-frame-rate-320x180" range="501-504" />
+540-            <Limit name="measured-frame-rate-640x360" range="150-150" />
+541-            <Limit name="measured-frame-rate-1280x720" range="101-102" />
+542-            <Limit name="measured-frame-rate-1920x1080" range="44-45" />
+543-            <Limit name="performance-point-1920x1080" range="30-30" />
+544-        </MediaCodec>
+545:        <MediaCodec name="c2.amlogic.wmv3.decoder.sw" type="video/wmv3" update="true">
+546-            <Limit name="performance-point-1920x1080" range="60-60" />
+547-        </MediaCodec>
+548-    </Decoders>
+549-</Included>
+550-===== /vendor/etc/media_codecs_amlogic_video.xml =====
+551-<?xml version="1.0" encoding="utf-8" ?>
+552-<!-- Copyright (C) 2012 The Android Open Source Project
+553-
+554-     Licensed under the Apache License, Version 2.0 (the "License");
+555-     you may not use this file except in compliance with the License.
+556-     You may obtain a copy of the License at
+557-
+558-          http://www.apache.org/licenses/LICENSE-2.0
+559-
+560-     Unless required by applicable law or agreed to in writing, software
+--
+621-    Video decoders that advertise this quirk must be accompanied by a
+622-    corresponding color space converter for thumbnail extraction,
+623-    matching surfaceflinger support that can render the custom format to
+624-    a texture and possibly other code, so just DON'T USE THIS QUIRK.
+625-
+626--->
+627-<Included>
+628-    <Decoders>
+629:        <MediaCodec name="c2.amlogic.avc.decoder" type="video/avc">
+630-            <Limit name="alignment" value="2x2" />
+631-            <Limit name="block-size" value="16x16" />
+632-            <Limit name="size" min="96x96" max="4096x4096" />
+633-            <Limit name="block-count" range="1-34560" /> <!-- max 4096x2160 -->
+634-            <Limit name="blocks-per-second" range="1-1036800" />
+635-            <Limit name="bitrate" range="1-300000000" />
+636-            <Feature name="adaptive-playback" />
+637-            <Feature name="tunneled-playback" />
+638-            <Feature name="low-latency" />
+639-            <Limit name="concurrent-instances" max="9" />
+640-        </MediaCodec>
+641:        <MediaCodec name="c2.amlogic.hevc.decoder" type="video/hevc">
+642-            <Limit name="alignment" value="2x2" />
+643-            <Limit name="block-size" value="16x16" />
+644-            <Limit name="size" min="128x128" max="4096x4096" />
+645-            <Limit name="block-count" range="1-34560" /> <!-- max 4096x2160 -->
+646-            <Limit name="blocks-per-second" range="1-2073600" />
+647-            <Limit name="bitrate" range="1-300000000" />
+648-            <Feature name="adaptive-playback" />
+649-            <Feature name="tunneled-playback" />
+650-            <Feature name="low-latency" />
+651-            <Limit name="concurrent-instances" max="9" />
+
+===== Captured files =====
+-rw-rw-r-- 1 mike mike 51K Dec 29 09:21 /tmp/onn-codec-config.txt
+-rw-rw-r-- 1 mike mike 458 Dec 29 09:21 /tmp/onn-identity.txt
+mike@mike-Ubuntu:~/Git$ 
