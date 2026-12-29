@@ -1,5 +1,10 @@
 # Current Active Investigation — ONN Capabilities and Media3 (2026-12-29)
 
+## Latest investigation note — 2026-12-29
+
+The user's first shell capture used the explicit ONN ADB serial `ZY22JRC76G`. `dumpsys media.codec` is not registered on this Android build (`Can't find service: media.codec`), so its redirected file is empty; this is not evidence that MPEG-2 decoding is unavailable. The codec configuration excerpt includes a vendor MPEG-2 limits row (1920×1088; frame-rate columns 30/40; trailing value 244800), but its table heading/source and applicability to the active component still need verification. See `ONN-MEDIA3-CAPABILITY-INVESTIGATION.md`. Next: inspect the XML table context and exact decoder component declaration, then query Android `MediaCodecList` / `getMaxSupportedInstances()` through an Android-side diagnostic harness. No source changes or playback tests have been made.
+
+
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Branch:** `alpha-alpha-mpeg2-inspection`  
 **Package:** `com.tablostream.player.alpha`  
