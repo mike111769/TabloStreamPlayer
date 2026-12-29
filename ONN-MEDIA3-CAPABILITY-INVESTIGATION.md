@@ -1,0 +1,91 @@
+# ONN Android Capabilities and Media3 Investigation
+
+**Date opened:** 2026-12-29 (America/Chicago)  
+**Repository:** `mike111769/TabloStreamPlayer`  
+**Branch:** `alpha-alpha-mpeg2-inspection`  
+**Target package:** `com.tablostream.player.alpha`  
+**Status:** Investigation only; no source modifications authorized by this handoff.
+
+## Objective
+
+Establish the ONN box's actual Android media capabilities, then evaluate Media3 single-stream playback controls before considering dual streams or LibVLC.
+
+Read the general `CHATGPT-CODEX-HANDOFF.md` protocol and the private `mike111769/AI-Development-Logs/DEVELOPMENT-REFERENCE.md` before running commands. The latter holds the current ONN ADB serial and cross-project operating rules.
+
+## Confirmed device context
+
+- ONN 4K Streaming Box, Android 14 / API 34.
+- Amlogic S4 platform.
+- Previously observed hardware MPEG-2 component: `c2.amlogic.mpeg2.decoder`, hardware-accelerated.
+- The ONN was confirmed connected and authorized by the user on 2026-12-29.
+- The user's phone may be connected to ADB simultaneously. **Every ADB command must target the ONN explicitly with `adb -s <ONN_SERIAL>`. Never use unqualified `adb shell`.** Do not assume the historical network address remains current.
+
+## Priority and sequence
+
+1. Inventory Android/ONN decoder capabilities.
+2. Test Media3 single-stream controls and stability.
+3. Verify the actual Tablo stream/session/time-shift support required for pause and seek.
+4. Only then test two concurrent streams.
+5. Only after Media3 baseline, perform an equivalent LibVLC comparison.
+
+Controls are the priority over dual-picture playback. The required controls are pause/resume, seek, rewind, and fast-forward. Do not assume these operations are supported merely because Media3 exposes UI controls; verify the upstream stream/session and buffer behavior.
+
+## Investigation 1 — Android hardware limits
+
+Use a small diagnostic app or focused Android-side harness to query the platform APIs:
+- `MediaCodecList` (all codecs and encoder/decoder distinction).
+- `MediaCodecInfo.isHardwareAccelerated()`, `isSoftwareOnly()`, and `isVendor()`.
+- Supported MIME types, profiles/levels, color formats, size/rate ranges, and video capabilities.
+- `CodecCapabilities.getMaxSupportedInstances()` where available.
+- MPEG-2 decoder component identity and advertised constraints.
+- Any vendor codec XML declarations relevant to concurrent instances.
+
+Record Android build fingerprint, model/device/SoC identifiers, API level, codec name, supported capabilities, and query exceptions. Keep raw output and a concise interpretation. Distinguish advertised maximum instances from a measured sustainable real-time concurrency limit; do not infer actual simultaneous performance from the declaration alone.
+
+A shell-only inventory may help, but Android API output is the authoritative first deliverable for codec capabilities.
+
+## Investigation 2 — Media3 single stream
+
+After the hardware inventory, establish a one-stream Media3 baseline. Verify each control with the actual Tablo source:
+- Play and pause.
+- Resume from pause without reconnecting or losing position.
+- Seek backward and forward by repeatable intervals.
+- Fast-forward and rewind behavior, including boundaries and recovery.
+- Audio/video synchronization after seek and resume.
+- Buffer window, live edge, and behavior when the requested position is no longer available.
+- Stability over a sustained viewing session.
+
+Explicitly identify which layer supplies the time-shift buffer and seekable range. Do not treat a Media3 control bar as proof that the upstream Tablo stream supports the operation.
+
+## Deferred tests
+
+### Dual streams
+
+Only after single-stream controls work reliably:
+- FOX 26.1 (previously measured at 720p/59.94 progressive) as primary picture plus a second OTA stream in a smaller picture.
+- Then test two 1080i streams.
+- Measure independent controls, video/audio behavior, decoder-resource failures, dropped frames, stutter, and sustained stability.
+
+### LibVLC
+
+Do not start this comparison until Media3 single-stream results are documented. Repeat equivalent source, format, control, and duration tests.
+
+## Guardrails
+
+- Investigation only. Do not modify production playback behavior, decoder policy, buffering, synchronization, or UI without the user's explicit approval.
+- Do not implement dual-stream support or migrate to LibVLC as part of this task.
+- Stay on `alpha-alpha-mpeg2-inspection`; do not create or switch branches.
+- Preserve all user changes and untracked files.
+- The user runs local commands; report exact commands and actual output.
+- Keep logs free of credentials, tokens, cookies, and other secrets.
+
+## First deliverable / acceptance criteria
+
+A concise, evidence-backed hardware capability report that:
+1. Identifies every relevant MPEG-2 decoder and whether Android classifies it as hardware, software, or vendor.
+2. Lists the codec's advertised maximum instances and relevant size/rate/profile constraints, including whether any values are absent or unknown.
+3. Separates declarations from measured performance claims.
+4. Includes raw diagnostic artifact paths and exact device/build identification.
+5. Recommends the next Media3 single-stream test without making source changes.
+
+After the report, update this document with the actual results, commands, artifacts, unresolved questions, and next action. Do not claim test completion without the corresponding output.
