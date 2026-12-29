@@ -1,5 +1,12 @@
 # Current Active Investigation — ONN Capabilities and Media3 (2026-12-29)
 
+## Critical correction — initial ADB target was the phone, not ONN (2026-12-29)
+
+The serial `ZY22JRC76G` used for the first capture is the user's Motorola moto g stylus 5G (2024), not the ONN. Evidence: model `moto g stylus 5G - 2024`, board platform `parrot`, SoC `SM6450`, manufacturer `QTI`, hardware `qcom`. The files `/tmp/onn-getprop.txt`, `/tmp/onn-media-codec.txt`, and `/tmp/onn-codec-config.txt` are therefore phone-side output and must not be used for ONN conclusions. The media-codecs excerpt and its commented Lahaina table are phone data.
+
+The current ONN ADB serial is **not yet identified**. Before further device diagnostics, obtain `adb devices -l`, identify the ONN by model/product information and user confirmation, then use only `adb -s <confirmed_ONN_SERIAL>`. Do not use `ZY22JRC76G` or assume the historical `192.168.0.137:5555` address.
+
+
 ## Latest investigation note — 2026-12-29
 
 The user's first shell capture used the explicit ONN ADB serial `ZY22JRC76G`. `dumpsys media.codec` is not registered on this Android build (`Can't find service: media.codec`), so its redirected file is empty; this is not evidence that MPEG-2 decoding is unavailable. The codec configuration excerpt includes a vendor MPEG-2 limits row (1920×1088; frame-rate columns 30/40; trailing value 244800), but its table heading/source and applicability to the active component still need verification. See `ONN-MEDIA3-CAPABILITY-INVESTIGATION.md`. Next: inspect the XML table context and exact decoder component declaration, then query Android `MediaCodecList` / `getMaxSupportedInstances()` through an Android-side diagnostic harness. No source changes or playback tests have been made.
