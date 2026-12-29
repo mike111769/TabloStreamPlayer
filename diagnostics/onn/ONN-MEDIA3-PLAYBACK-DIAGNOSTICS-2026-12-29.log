@@ -1,0 +1,335 @@
+2026-12-29 10:50:35.048 LOGGER: INITIALIZED | Persistent diagnostic logging started. File=diagnostics/diagnostics.log
+2026-12-29 10:51:39.683 AUTH: LOGIN_START | emailProvided=true passwordProvided=true
+2026-12-29 10:51:39.736 HTTP: REQUEST | method=POST host=lighthousetv.ewscloud.com path=/api/v2/login/ bodyBytes=58 headerNames=
+2026-12-29 10:51:41.171 HTTP: RESPONSE | method=POST host=lighthousetv.ewscloud.com path=/api/v2/login/ status=200 responseChars=100 durationMs=1461
+2026-12-29 10:51:41.187 AUTH: CREDENTIALS_ACCEPTED
+2026-12-29 10:51:41.206 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/ bodyBytes=0 headerNames=Authorization
+2026-12-29 10:51:41.363 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/ status=200 responseChars=962 durationMs=159
+2026-12-29 10:51:41.380 AUTH: ACCOUNT_LOADED | profiles=1 devices=1
+2026-12-29 10:51:41.395 HTTP: REQUEST | method=POST host=lighthousetv.ewscloud.com path=/api/v2/account/select/ bodyBytes=71 headerNames=Authorization
+2026-12-29 10:51:41.534 HTTP: RESPONSE | method=POST host=lighthousetv.ewscloud.com path=/api/v2/account/select/ status=200 responseChars=76 durationMs=139
+2026-12-29 10:51:41.733 AUTH: LOGIN_COMPLETE | deviceName=Tablo sessionStored=true
+2026-12-29 10:51:41.749 GUIDE: API_FETCH_START
+2026-12-29 10:51:41.772 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 10:51:42.027 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=263
+2026-12-29 10:51:42.207 GUIDE: API_FETCH_COMPLETE | otaChannels=47
+2026-12-29 10:51:55.394 TUNER: SNAPSHOT_REQUEST
+2026-12-29 10:51:55.423 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:51:55.513 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=95
+2026-12-29 10:51:55.534 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:51:55.619 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=300 durationMs=86
+2026-12-29 10:51:55.633 TUNER: SNAPSHOT_COMPLETE | total=2 busy=1 free=1 recording=0
+2026-12-29 10:51:55.645 WATCH: SESSION_CREATE_REQUEST | channel=26.1  KRIVDT1
+2026-12-29 10:51:55.659 WATCH: API_START_REQUEST | channel=26.1  KRIVDT1 identifier=S21252_026_01
+2026-12-29 10:51:55.688 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S21252_026_01/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 10:52:01.494 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S21252_026_01/watch?[REDACTED] status=200 responseChars=291 durationMs=5806
+2026-12-29 10:52:01.507 WATCH: API_START_COMPLETE | channel=26.1  KRIVDT1 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 10:52:01.535 WATCH: SESSION_CREATED | channel=26.1  KRIVDT1 tokenPresent=true playlistUrlPresent=true
+2026-12-29 10:52:02.067 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=26.1  KRIVDT1 playlistUrlPresent=true
+2026-12-29 10:52:02.308 MEDIA3: PLAYER_INITIALIZED | channel=26.1  KRIVDT1
+2026-12-29 10:52:02.391 MEDIA3: PLAYBACK_STATE | channel=26.1  KRIVDT1 state=BUFFERING
+2026-12-29 10:52:02.525 MEDIA3: LOADING_STATE | channel=26.1  KRIVDT1 isLoading=true
+2026-12-29 10:52:03.693 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=26.1  KRIVDT1 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=76
+2026-12-29 10:52:03.954 MEDIA3: VIDEO_SIZE | channel=26.1  KRIVDT1 width=1280 height=720 pixelAspectRatio=1.0 unappliedRotationDegrees=0
+2026-12-29 10:52:03.991 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=26.1  KRIVDT1 renderTimeMs=270354774
+2026-12-29 10:52:04.095 MEDIA3: PLAYBACK_STATE | channel=26.1  KRIVDT1 state=READY
+2026-12-29 10:52:04.115 MEDIA3: IS_PLAYING_CHANGED | channel=26.1  KRIVDT1 isPlaying=true
+2026-12-29 10:52:17.326 MEDIA3: SUSTAINED_PLAYBACK | channel=26.1  KRIVDT1 state=READY isPlaying=true positionMs=14327 bufferedPositionMs=17067 droppedVideoFrames=0
+2026-12-29 10:52:20.641 MEDIA3: PLAYER_RELEASE_REQUESTED | reason=stop_or_back
+2026-12-29 10:52:20.706 MEDIA3: PLAYER_RELEASED | reason=stop_or_back
+2026-12-29 10:52:20.732 WATCH: SESSION_RELEASE_QUEUED | tokenPresent=true
+2026-12-29 10:52:20.747 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 10:52:20.769 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:52:20.859 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=92
+2026-12-29 10:52:20.870 WATCH: RELEASE_COMPLETE
+2026-12-29 10:52:21.174 GUIDE: API_FETCH_START
+2026-12-29 10:52:21.187 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 10:52:21.294 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=108
+2026-12-29 10:52:21.416 GUIDE: API_FETCH_COMPLETE | otaChannels=47
+2026-12-29 10:52:23.173 TUNER: SNAPSHOT_REQUEST
+2026-12-29 10:52:23.191 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:52:23.279 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=89
+2026-12-29 10:52:23.297 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:52:23.379 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=327 durationMs=83
+2026-12-29 10:52:23.391 TUNER: SNAPSHOT_COMPLETE | total=2 busy=2 free=0 recording=0
+2026-12-29 10:52:23.402 WATCH: SESSION_CREATE_REQUEST | channel=2.1  KPRCDT1
+2026-12-29 10:52:23.413 WATCH: API_START_REQUEST | channel=2.1  KPRCDT1 identifier=S21250_002_01
+2026-12-29 10:52:23.441 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S21250_002_01/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 10:52:29.601 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S21250_002_01/watch?[REDACTED] status=200 responseChars=291 durationMs=6159
+2026-12-29 10:52:29.613 WATCH: API_START_COMPLETE | channel=2.1  KPRCDT1 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 10:52:29.623 WATCH: SESSION_CREATED | channel=2.1  KPRCDT1 tokenPresent=true playlistUrlPresent=true
+2026-12-29 10:52:29.821 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=2.1  KPRCDT1 playlistUrlPresent=true
+2026-12-29 10:52:29.844 MEDIA3: PLAYER_INITIALIZED | channel=2.1  KPRCDT1
+2026-12-29 10:52:29.892 MEDIA3: PLAYBACK_STATE | channel=2.1  KPRCDT1 state=BUFFERING
+2026-12-29 10:52:30.015 MEDIA3: LOADING_STATE | channel=2.1  KPRCDT1 isLoading=true
+2026-12-29 10:52:30.151 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=2.1  KPRCDT1 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=71
+2026-12-29 10:52:30.268 MEDIA3: VIDEO_SIZE | channel=2.1  KPRCDT1 width=1920 height=1080 pixelAspectRatio=1.0 unappliedRotationDegrees=0
+2026-12-29 10:52:30.304 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=2.1  KPRCDT1 renderTimeMs=270381108
+2026-12-29 10:52:30.384 MEDIA3: PLAYBACK_STATE | channel=2.1  KPRCDT1 state=READY
+2026-12-29 10:52:30.405 MEDIA3: IS_PLAYING_CHANGED | channel=2.1  KPRCDT1 isPlaying=true
+2026-12-29 10:52:43.101 MEDIA3: PLAYER_RELEASE_REQUESTED | reason=stop_or_back
+2026-12-29 10:52:43.150 MEDIA3: PLAYER_RELEASED | reason=stop_or_back
+2026-12-29 10:52:43.166 WATCH: SESSION_RELEASE_QUEUED | tokenPresent=true
+2026-12-29 10:52:43.193 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 10:52:43.219 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:52:43.302 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=85
+2026-12-29 10:52:43.314 WATCH: RELEASE_COMPLETE
+2026-12-29 10:52:43.537 GUIDE: API_FETCH_START
+2026-12-29 10:52:43.550 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 10:52:43.641 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=92
+2026-12-29 10:52:43.748 GUIDE: API_FETCH_COMPLETE | otaChannels=47
+2026-12-29 10:52:46.573 TUNER: SNAPSHOT_REQUEST
+2026-12-29 10:52:46.593 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:52:46.674 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=82
+2026-12-29 10:52:46.690 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:52:46.770 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=355 durationMs=81
+2026-12-29 10:52:46.781 TUNER: SNAPSHOT_COMPLETE | total=2 busy=2 free=0 recording=0
+2026-12-29 10:52:46.792 WATCH: SESSION_CREATE_REQUEST | channel=2.4  KPRCDT4
+2026-12-29 10:52:46.802 WATCH: API_START_REQUEST | channel=2.4  KPRCDT4 identifier=S110584_002_04
+2026-12-29 10:52:46.826 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S110584_002_04/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 10:52:51.977 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S110584_002_04/watch?[REDACTED] status=200 responseChars=291 durationMs=5151
+2026-12-29 10:52:51.992 WATCH: API_START_COMPLETE | channel=2.4  KPRCDT4 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 10:52:52.004 WATCH: SESSION_CREATED | channel=2.4  KPRCDT4 tokenPresent=true playlistUrlPresent=true
+2026-12-29 10:52:52.226 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=2.4  KPRCDT4 playlistUrlPresent=true
+2026-12-29 10:52:52.250 MEDIA3: PLAYER_INITIALIZED | channel=2.4  KPRCDT4
+2026-12-29 10:52:52.293 MEDIA3: PLAYBACK_STATE | channel=2.4  KPRCDT4 state=BUFFERING
+2026-12-29 10:52:52.402 MEDIA3: LOADING_STATE | channel=2.4  KPRCDT4 isLoading=true
+2026-12-29 10:52:52.520 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=2.4  KPRCDT4 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=97
+2026-12-29 10:52:52.633 MEDIA3: VIDEO_SIZE | channel=2.4  KPRCDT4 width=704 height=480 pixelAspectRatio=1.2121212 unappliedRotationDegrees=0
+2026-12-29 10:52:52.650 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=2.4  KPRCDT4 renderTimeMs=270403477
+2026-12-29 10:52:52.737 MEDIA3: PLAYBACK_STATE | channel=2.4  KPRCDT4 state=READY
+2026-12-29 10:52:52.760 MEDIA3: IS_PLAYING_CHANGED | channel=2.4  KPRCDT4 isPlaying=true
+2026-12-29 10:53:07.262 MEDIA3: SUSTAINED_PLAYBACK | channel=2.4  KPRCDT4 state=READY isPlaying=true positionMs=14970 bufferedPositionMs=17150 droppedVideoFrames=0
+2026-12-29 10:53:22.277 MEDIA3: SUSTAINED_PLAYBACK | channel=2.4  KPRCDT4 state=READY isPlaying=true positionMs=29980 bufferedPositionMs=32866 droppedVideoFrames=0
+2026-12-29 10:53:37.293 MEDIA3: SUSTAINED_PLAYBACK | channel=2.4  KPRCDT4 state=READY isPlaying=true positionMs=45000 bufferedPositionMs=46980 droppedVideoFrames=0
+2026-12-29 10:53:52.306 MEDIA3: SUSTAINED_PLAYBACK | channel=2.4  KPRCDT4 state=READY isPlaying=true positionMs=60011 bufferedPositionMs=62796 droppedVideoFrames=0
+2026-12-29 10:54:07.323 MEDIA3: SUSTAINED_PLAYBACK | channel=2.4  KPRCDT4 state=READY isPlaying=true positionMs=75033 bufferedPositionMs=77177 droppedVideoFrames=0
+2026-12-29 10:54:22.343 MEDIA3: SUSTAINED_PLAYBACK | channel=2.4  KPRCDT4 state=READY isPlaying=true positionMs=90051 bufferedPositionMs=92058 droppedVideoFrames=0
+2026-12-29 10:54:25.719 MEDIA3: PLAYER_RELEASE_REQUESTED | reason=stop_or_back
+2026-12-29 10:54:25.750 MEDIA3: PLAYER_RELEASED | reason=stop_or_back
+2026-12-29 10:54:25.762 WATCH: SESSION_RELEASE_QUEUED | tokenPresent=true
+2026-12-29 10:54:25.774 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 10:54:25.807 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:54:25.882 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=76
+2026-12-29 10:54:25.892 WATCH: RELEASE_COMPLETE
+2026-12-29 10:54:26.089 GUIDE: API_FETCH_START
+2026-12-29 10:54:26.100 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 10:54:26.204 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=105
+2026-12-29 10:54:26.217 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.4  KPRCDT4 droppedFrames=32 elapsedMs=93096 totalDroppedFrames=32
+2026-12-29 10:54:26.297 GUIDE: API_FETCH_COMPLETE | otaChannels=47
+2026-12-29 10:54:28.548 TUNER: SNAPSHOT_REQUEST
+2026-12-29 10:54:28.563 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:54:28.642 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=79
+2026-12-29 10:54:28.655 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:54:28.734 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=328 durationMs=79
+2026-12-29 10:54:28.744 TUNER: SNAPSHOT_COMPLETE | total=2 busy=2 free=0 recording=0
+2026-12-29 10:54:28.753 WATCH: SESSION_CREATE_REQUEST | channel=2.3  KPRCDT3
+2026-12-29 10:54:28.761 WATCH: API_START_REQUEST | channel=2.3  KPRCDT3 identifier=S40466_002_03
+2026-12-29 10:54:28.780 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S40466_002_03/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 10:54:35.333 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S40466_002_03/watch?[REDACTED] status=200 responseChars=291 durationMs=6552
+2026-12-29 10:54:35.343 WATCH: API_START_COMPLETE | channel=2.3  KPRCDT3 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 10:54:35.353 WATCH: SESSION_CREATED | channel=2.3  KPRCDT3 tokenPresent=true playlistUrlPresent=true
+2026-12-29 10:54:35.537 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=2.3  KPRCDT3 playlistUrlPresent=true
+2026-12-29 10:54:35.557 MEDIA3: PLAYER_INITIALIZED | channel=2.3  KPRCDT3
+2026-12-29 10:54:35.595 MEDIA3: PLAYBACK_STATE | channel=2.3  KPRCDT3 state=BUFFERING
+2026-12-29 10:54:35.700 MEDIA3: LOADING_STATE | channel=2.3  KPRCDT3 isLoading=true
+2026-12-29 10:54:35.798 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=2.3  KPRCDT3 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=77
+2026-12-29 10:54:35.919 MEDIA3: VIDEO_SIZE | channel=2.3  KPRCDT3 width=704 height=480 pixelAspectRatio=1.2121212 unappliedRotationDegrees=0
+2026-12-29 10:54:35.945 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=2.3  KPRCDT3 renderTimeMs=270506764
+2026-12-29 10:54:36.029 MEDIA3: PLAYBACK_STATE | channel=2.3  KPRCDT3 state=READY
+2026-12-29 10:54:36.042 MEDIA3: IS_PLAYING_CHANGED | channel=2.3  KPRCDT3 isPlaying=true
+2026-12-29 10:54:36.641 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=718 totalDroppedFrames=50
+2026-12-29 10:54:38.426 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1783 totalDroppedFrames=100
+2026-12-29 10:54:39.956 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1533 totalDroppedFrames=150
+2026-12-29 10:54:41.750 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1792 totalDroppedFrames=200
+2026-12-29 10:54:43.281 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1533 totalDroppedFrames=250
+2026-12-29 10:54:44.832 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1547 totalDroppedFrames=300
+2026-12-29 10:54:46.619 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1787 totalDroppedFrames=350
+2026-12-29 10:54:48.151 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1534 totalDroppedFrames=400
+2026-12-29 10:54:49.938 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1788 totalDroppedFrames=450
+2026-12-29 10:54:50.568 MEDIA3: SUSTAINED_PLAYBACK | channel=2.3  KPRCDT3 state=READY isPlaying=true positionMs=16603 bufferedPositionMs=18651 droppedVideoFrames=450
+2026-12-29 10:54:51.752 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1807 totalDroppedFrames=500
+2026-12-29 10:54:53.279 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1531 totalDroppedFrames=550
+2026-12-29 10:54:55.067 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1790 totalDroppedFrames=600
+2026-12-29 10:54:56.597 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1529 totalDroppedFrames=650
+2026-12-29 10:54:58.384 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=50 elapsedMs=1788 totalDroppedFrames=700
+2026-12-29 10:54:59.532 MEDIA3: PLAYER_RELEASE_REQUESTED | reason=stop_or_back
+2026-12-29 10:54:59.565 MEDIA3: PLAYER_RELEASED | reason=stop_or_back
+2026-12-29 10:54:59.577 WATCH: SESSION_RELEASE_QUEUED | tokenPresent=true
+2026-12-29 10:54:59.587 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 10:54:59.601 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:54:59.678 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=78
+2026-12-29 10:54:59.695 WATCH: RELEASE_COMPLETE
+2026-12-29 10:54:59.899 GUIDE: API_FETCH_START
+2026-12-29 10:54:59.909 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 10:54:59.999 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=90
+2026-12-29 10:55:00.023 MEDIA3: VIDEO_FRAMES_DROPPED | channel=2.3  KPRCDT3 droppedFrames=39 elapsedMs=1162 totalDroppedFrames=739
+2026-12-29 10:55:00.095 GUIDE: API_FETCH_COMPLETE | otaChannels=47
+2026-12-29 10:55:04.305 TUNER: SNAPSHOT_REQUEST
+2026-12-29 10:55:04.319 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:55:04.402 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=84
+2026-12-29 10:55:04.416 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:55:04.490 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=327 durationMs=75
+2026-12-29 10:55:04.499 TUNER: SNAPSHOT_COMPLETE | total=2 busy=2 free=0 recording=0
+2026-12-29 10:55:04.508 WATCH: SESSION_CREATE_REQUEST | channel=8.1  KUHTDT1
+2026-12-29 10:55:04.517 WATCH: API_START_REQUEST | channel=8.1  KUHTDT1 identifier=S26193_008_01
+2026-12-29 10:55:04.535 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S26193_008_01/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 10:55:09.883 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S26193_008_01/watch?[REDACTED] status=200 responseChars=291 durationMs=5348
+2026-12-29 10:55:09.896 WATCH: API_START_COMPLETE | channel=8.1  KUHTDT1 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 10:55:09.905 WATCH: SESSION_CREATED | channel=8.1  KUHTDT1 tokenPresent=true playlistUrlPresent=true
+2026-12-29 10:55:10.097 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=8.1  KUHTDT1 playlistUrlPresent=true
+2026-12-29 10:55:10.118 MEDIA3: PLAYER_INITIALIZED | channel=8.1  KUHTDT1
+2026-12-29 10:55:10.156 MEDIA3: PLAYBACK_STATE | channel=8.1  KUHTDT1 state=BUFFERING
+2026-12-29 10:55:10.272 MEDIA3: LOADING_STATE | channel=8.1  KUHTDT1 isLoading=true
+2026-12-29 10:55:10.393 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=8.1  KUHTDT1 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=79
+2026-12-29 10:55:10.502 MEDIA3: VIDEO_SIZE | channel=8.1  KUHTDT1 width=1920 height=1080 pixelAspectRatio=1.0 unappliedRotationDegrees=0
+2026-12-29 10:55:10.525 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=8.1  KUHTDT1 renderTimeMs=270541345
+2026-12-29 10:55:10.603 MEDIA3: PLAYBACK_STATE | channel=8.1  KUHTDT1 state=READY
+2026-12-29 10:55:10.621 MEDIA3: IS_PLAYING_CHANGED | channel=8.1  KUHTDT1 isPlaying=true
+2026-12-29 10:55:15.680 MEDIA3: PLAYER_RELEASE_REQUESTED | reason=stop_or_back
+2026-12-29 10:55:15.709 MEDIA3: PLAYER_RELEASED | reason=stop_or_back
+2026-12-29 10:55:15.721 WATCH: SESSION_RELEASE_QUEUED | tokenPresent=true
+2026-12-29 10:55:15.732 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 10:55:15.762 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:55:15.836 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=75
+2026-12-29 10:55:15.845 WATCH: RELEASE_COMPLETE
+2026-12-29 10:55:16.043 GUIDE: API_FETCH_START
+2026-12-29 10:55:16.058 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 10:55:16.163 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=107
+2026-12-29 10:55:16.284 GUIDE: API_FETCH_COMPLETE | otaChannels=47
+2026-12-29 10:57:55.305 TUNER: SNAPSHOT_REQUEST
+2026-12-29 10:57:55.319 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:57:55.394 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=76
+2026-12-29 10:57:55.408 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:57:55.482 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=299 durationMs=75
+2026-12-29 10:57:55.491 TUNER: SNAPSHOT_COMPLETE | total=2 busy=2 free=0 recording=0
+2026-12-29 10:57:55.499 WATCH: SESSION_CREATE_REQUEST | channel=11.3  KHOUDT3
+2026-12-29 10:57:55.507 WATCH: API_START_REQUEST | channel=11.3  KHOUDT3 identifier=S45598_011_03
+2026-12-29 10:57:55.524 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S45598_011_03/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 10:58:05.086 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S45598_011_03/watch?[REDACTED] status=200 responseChars=291 durationMs=9562
+2026-12-29 10:58:05.095 WATCH: API_START_COMPLETE | channel=11.3  KHOUDT3 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 10:58:05.104 WATCH: SESSION_CREATED | channel=11.3  KHOUDT3 tokenPresent=true playlistUrlPresent=true
+2026-12-29 10:58:05.225 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=11.3  KHOUDT3 playlistUrlPresent=true
+2026-12-29 10:58:05.244 MEDIA3: PLAYER_INITIALIZED | channel=11.3  KHOUDT3
+2026-12-29 10:58:05.276 MEDIA3: PLAYBACK_STATE | channel=11.3  KHOUDT3 state=BUFFERING
+2026-12-29 10:58:05.370 MEDIA3: LOADING_STATE | channel=11.3  KHOUDT3 isLoading=true
+2026-12-29 10:58:05.478 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=11.3  KHOUDT3 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=63
+2026-12-29 10:58:05.702 MEDIA3: VIDEO_SIZE | channel=11.3  KHOUDT3 width=720 height=480 pixelAspectRatio=1.1851852 unappliedRotationDegrees=0
+2026-12-29 10:58:05.740 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=11.3  KHOUDT3 renderTimeMs=270716451
+2026-12-29 10:58:05.768 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=8 elapsedMs=121 totalDroppedFrames=8
+2026-12-29 10:58:05.785 MEDIA3: PLAYBACK_STATE | channel=11.3  KHOUDT3 state=READY
+2026-12-29 10:58:11.197 MEDIA3: IS_PLAYING_CHANGED | channel=11.3  KHOUDT3 isPlaying=true
+2026-12-29 10:58:11.537 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=342 totalDroppedFrames=58
+2026-12-29 10:58:12.563 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1026 totalDroppedFrames=108
+2026-12-29 10:58:14.104 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1541 totalDroppedFrames=158
+2026-12-29 10:58:15.644 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1539 totalDroppedFrames=208
+2026-12-29 10:58:17.177 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1533 totalDroppedFrames=258
+2026-12-29 10:58:18.965 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1789 totalDroppedFrames=308
+2026-12-29 10:58:20.254 MEDIA3: SUSTAINED_PLAYBACK | channel=11.3  KHOUDT3 state=READY isPlaying=true positionMs=12641 bufferedPositionMs=21221 droppedVideoFrames=308
+2026-12-29 10:58:20.510 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1542 totalDroppedFrames=358
+2026-12-29 10:58:22.036 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1529 totalDroppedFrames=408
+2026-12-29 10:58:23.583 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1546 totalDroppedFrames=458
+2026-12-29 10:58:25.365 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1782 totalDroppedFrames=508
+2026-12-29 10:58:26.907 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1540 totalDroppedFrames=558
+2026-12-29 10:58:28.694 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1789 totalDroppedFrames=608
+2026-12-29 10:58:30.236 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=50 elapsedMs=1540 totalDroppedFrames=658
+2026-12-29 10:58:30.534 MEDIA3: PLAYER_RELEASE_REQUESTED | reason=stop_or_back
+2026-12-29 10:58:30.565 MEDIA3: PLAYER_RELEASED | reason=stop_or_back
+2026-12-29 10:58:30.575 WATCH: SESSION_RELEASE_QUEUED | tokenPresent=true
+2026-12-29 10:58:30.588 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 10:58:30.610 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:58:30.689 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=79
+2026-12-29 10:58:30.697 WATCH: RELEASE_COMPLETE
+2026-12-29 10:58:30.859 GUIDE: API_FETCH_START
+2026-12-29 10:58:30.869 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 10:58:30.964 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=96
+2026-12-29 10:58:30.986 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.3  KHOUDT3 droppedFrames=12 elapsedMs=311 totalDroppedFrames=670
+2026-12-29 10:58:31.071 GUIDE: API_FETCH_COMPLETE | otaChannels=47
+2026-12-29 10:58:37.402 TUNER: SNAPSHOT_REQUEST
+2026-12-29 10:58:37.415 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:58:37.490 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=75
+2026-12-29 10:58:37.503 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:58:37.577 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=327 durationMs=75
+2026-12-29 10:58:37.586 TUNER: SNAPSHOT_COMPLETE | total=2 busy=2 free=0 recording=0
+2026-12-29 10:58:37.594 WATCH: SESSION_CREATE_REQUEST | channel=11.5  KHOUDT5
+2026-12-29 10:58:37.602 WATCH: API_START_REQUEST | channel=11.5  KHOUDT5 identifier=S114758_011_05
+2026-12-29 10:58:37.622 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S114758_011_05/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 10:58:46.138 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S114758_011_05/watch?[REDACTED] status=200 responseChars=291 durationMs=8519
+2026-12-29 10:58:46.147 WATCH: API_START_COMPLETE | channel=11.5  KHOUDT5 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 10:58:46.156 WATCH: SESSION_CREATED | channel=11.5  KHOUDT5 tokenPresent=true playlistUrlPresent=true
+2026-12-29 10:58:46.164 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 10:58:46.179 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:58:46.256 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=79
+2026-12-29 10:58:46.265 WATCH: RELEASE_COMPLETE
+2026-12-29 10:58:46.273 TUNER: SNAPSHOT_REQUEST
+2026-12-29 10:58:46.285 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:58:46.313 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=11.5  KHOUDT5 playlistUrlPresent=true
+2026-12-29 10:58:46.331 MEDIA3: PLAYER_INITIALIZED | channel=11.5  KHOUDT5
+2026-12-29 10:58:46.361 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=76
+2026-12-29 10:58:46.362 MEDIA3: PLAYBACK_STATE | channel=11.5  KHOUDT5 state=BUFFERING
+2026-12-29 10:58:46.375 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:58:46.454 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=356 durationMs=80
+2026-12-29 10:58:46.455 MEDIA3: LOADING_STATE | channel=11.5  KHOUDT5 isLoading=true
+2026-12-29 10:58:46.469 TUNER: SNAPSHOT_COMPLETE | total=2 busy=2 free=0 recording=0
+2026-12-29 10:58:46.483 WATCH: SESSION_CREATE_REQUEST | channel=11.5  KHOUDT5
+2026-12-29 10:58:46.492 WATCH: API_START_REQUEST | channel=11.5  KHOUDT5 identifier=S114758_011_05
+2026-12-29 10:58:46.518 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S114758_011_05/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 10:58:46.554 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=11.5  KHOUDT5 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=68
+2026-12-29 10:58:46.595 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S114758_011_05/watch?[REDACTED] status=200 responseChars=303 durationMs=79
+2026-12-29 10:58:46.610 WATCH: API_START_COMPLETE | channel=11.5  KHOUDT5 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 10:58:46.642 WATCH: SESSION_CREATED | channel=11.5  KHOUDT5 tokenPresent=true playlistUrlPresent=true
+2026-12-29 10:58:46.985 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=11.5  KHOUDT5 playlistUrlPresent=true
+2026-12-29 10:58:47.002 MEDIA3: PLAYER_INITIALIZED | channel=11.5  KHOUDT5
+2026-12-29 10:58:47.034 MEDIA3: PLAYBACK_STATE | channel=11.5  KHOUDT5 state=BUFFERING
+2026-12-29 10:58:47.052 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=11.5  KHOUDT5 renderTimeMs=270757515
+2026-12-29 10:58:47.133 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.5  KHOUDT5 droppedFrames=9 elapsedMs=167 totalDroppedFrames=9
+2026-12-29 10:58:47.157 MEDIA3: LOADING_STATE | channel=11.5  KHOUDT5 isLoading=true
+2026-12-29 10:58:47.224 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=11.5  KHOUDT5 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=80
+2026-12-29 10:58:47.354 MEDIA3: VIDEO_SIZE | channel=11.5  KHOUDT5 width=720 height=480 pixelAspectRatio=1.1851852 unappliedRotationDegrees=0
+2026-12-29 10:58:47.383 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=11.5  KHOUDT5 renderTimeMs=270758193
+2026-12-29 10:58:47.441 MEDIA3: PLAYBACK_STATE | channel=11.5  KHOUDT5 state=READY
+2026-12-29 10:58:47.452 MEDIA3: IS_PLAYING_CHANGED | channel=11.5  KHOUDT5 isPlaying=true
+2026-12-29 10:58:50.360 MEDIA3: PLAYER_RELEASE_REQUESTED | reason=stop_or_back
+2026-12-29 10:58:50.386 MEDIA3: PLAYER_RELEASED | reason=stop_or_back
+2026-12-29 10:58:50.396 WATCH: SESSION_RELEASE_QUEUED | tokenPresent=true
+2026-12-29 10:58:50.406 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 10:58:50.420 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 10:58:50.494 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=75
+2026-12-29 10:58:50.502 WATCH: RELEASE_COMPLETE
+2026-12-29 10:58:50.652 GUIDE: API_FETCH_START
+2026-12-29 10:58:50.661 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 10:58:50.753 MEDIA3: VIDEO_FRAMES_DROPPED | channel=11.5  KHOUDT5 droppedFrames=40 elapsedMs=3018 totalDroppedFrames=40
+2026-12-29 10:58:50.764 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=103
+2026-12-29 10:58:50.848 GUIDE: API_FETCH_COMPLETE | otaChannels=47
+2026-12-29 11:00:03.545 TUNER: SNAPSHOT_REQUEST
+2026-12-29 11:00:03.557 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/info bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 11:00:03.632 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/info status=200 responseChars=349 durationMs=76
+2026-12-29 11:00:03.645 HTTP: REQUEST | method=GET host=192.168.0.74:8887 path=/server/tuners bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 11:00:03.721 HTTP: RESPONSE | method=GET host=192.168.0.74:8887 path=/server/tuners status=200 responseChars=299 durationMs=77
+2026-12-29 11:00:03.729 TUNER: SNAPSHOT_COMPLETE | total=2 busy=2 free=0 recording=0
+2026-12-29 11:00:03.738 WATCH: SESSION_CREATE_REQUEST | channel=8.1  KUHTDT1
+2026-12-29 11:00:03.745 WATCH: API_START_REQUEST | channel=8.1  KUHTDT1 identifier=S26193_008_01
+2026-12-29 11:00:03.763 HTTP: REQUEST | method=POST host=192.168.0.74:8887 path=/guide/channels/S26193_008_01/watch?[REDACTED] bodyBytes=300 headerNames=Accept,Authorization,Content-Type,Date,User-Agent
+2026-12-29 11:00:09.773 HTTP: RESPONSE | method=POST host=192.168.0.74:8887 path=/guide/channels/S26193_008_01/watch?[REDACTED] status=200 responseChars=291 durationMs=6011
+2026-12-29 11:00:09.782 WATCH: API_START_COMPLETE | channel=8.1  KUHTDT1 playlist=host=192.168.0.74:80 path=/stream/pl.m3u8?[REDACTED] tokenPresent=true
+2026-12-29 11:00:09.790 WATCH: SESSION_CREATED | channel=8.1  KUHTDT1 tokenPresent=true playlistUrlPresent=true
+2026-12-29 11:00:09.941 MEDIA3: PLAYER_INITIALIZE_REQUEST | channel=8.1  KUHTDT1 playlistUrlPresent=true
+2026-12-29 11:00:09.961 MEDIA3: PLAYER_INITIALIZED | channel=8.1  KUHTDT1
+2026-12-29 11:00:09.997 MEDIA3: PLAYBACK_STATE | channel=8.1  KUHTDT1 state=BUFFERING
+2026-12-29 11:00:10.102 MEDIA3: LOADING_STATE | channel=8.1  KUHTDT1 isLoading=true
+2026-12-29 11:00:10.242 MEDIA3: VIDEO_DECODER_INITIALIZED | channel=8.1  KUHTDT1 decoder=c2.amlogic.mpeg2.decoder initializationDurationMs=89
+2026-12-29 11:00:10.418 MEDIA3: VIDEO_SIZE | channel=8.1  KUHTDT1 width=1920 height=1080 pixelAspectRatio=1.0 unappliedRotationDegrees=0
+2026-12-29 11:00:10.441 MEDIA3: FIRST_VIDEO_FRAME_RENDERED | channel=8.1  KUHTDT1 renderTimeMs=270841213
+2026-12-29 11:00:10.456 MEDIA3: PLAYBACK_STATE | channel=8.1  KUHTDT1 state=READY
+2026-12-29 11:00:12.433 MEDIA3: IS_PLAYING_CHANGED | channel=8.1  KUHTDT1 isPlaying=true
+2026-12-29 11:00:20.367 MEDIA3: PLAYER_RELEASE_REQUESTED | reason=stop_or_back
+2026-12-29 11:00:20.404 MEDIA3: PLAYER_RELEASED | reason=stop_or_back
+2026-12-29 11:00:20.417 WATCH: SESSION_RELEASE_QUEUED | tokenPresent=true
+2026-12-29 11:00:20.427 WATCH: RELEASE_REQUESTED | sessionTokenPresent=true
+2026-12-29 11:00:20.452 HTTP: REQUEST | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] bodyBytes=0 headerNames=Accept,Authorization,Date,User-Agent
+2026-12-29 11:00:20.523 HTTP: RESPONSE | method=DELETE host=192.168.0.74:8887 path=/player/sessions/[REDACTED] status=204 responseChars=0 durationMs=72
+2026-12-29 11:00:20.530 WATCH: RELEASE_COMPLETE
+2026-12-29 11:00:20.675 GUIDE: API_FETCH_START
+2026-12-29 11:00:20.684 HTTP: REQUEST | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ bodyBytes=0 headerNames=Accept,Authorization,Content-Type,Lighthouse,User-Agent
+2026-12-29 11:00:20.788 HTTP: RESPONSE | method=GET host=lighthousetv.ewscloud.com path=/api/v2/account/[REDACTED]/guide/channels/ status=200 responseChars=122807 durationMs=105
+2026-12-29 11:00:20.860 GUIDE: API_FETCH_COMPLETE | otaChannels=47
