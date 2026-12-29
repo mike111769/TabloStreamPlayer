@@ -91,34 +91,14 @@ A concise, evidence-backed hardware capability report that:
 After the report, update this document with the actual results, commands, artifacts, unresolved questions, and next action. Do not claim test completion without the corresponding output.
 
 
-## 2026-12-29 — Initial shell diagnostics
+## 2026-12-29 — Mis-targeted initial shell diagnostics (Motorola phone; NOT ONN)
 
-User ran the initial ONN capture using the explicit ADB serial `ZY22JRC76G`.
+The first capture used `adb -s ZY22JRC76G`. Later `adb devices -l` and property inspection proved this serial belongs to the Motorola moto g stylus 5G (2024), not the ONN. Therefore the following files and observations are phone-side only and are excluded from ONN conclusions:
+- `/tmp/onn-getprop.txt` (53 KiB)
+- `/tmp/onn-media-codec.txt` (empty; `dumpsys media.codec` is not a registered service on that phone)
+- `/tmp/onn-codec-config.txt` (171 KiB; includes a commented Qualcomm Lahaina capability table)
 
-**Observed results (user-provided terminal output):**
-- `getprop` was captured to `/tmp/onn-getprop.txt` (53 KiB).
-- Vendor/system codec configuration was captured to `/tmp/onn-codec-config.txt` (171 KiB).
-- `dumpsys media.codec` returned `Can't find service: media.codec`; the redirected `/tmp/onn-media-codec.txt` is empty (0 bytes).
-- A codec-configuration excerpt contains a vendor capability-table row for `mpeg2`: maximum dimensions shown as 1920×1088, frame-rate columns shown as 30 and 40, and a final value 244800. The full table header and originating configuration file have not yet been reviewed, so the meaning of the last columns and whether this table applies to the active ONN decoder are **not yet established**.
-
-**Interpretation:**
-- The missing `media.codec` dumpsys service means this Android build does not expose a service under that exact dumpsys name. It does not mean MPEG-2 decoding is absent or broken.
-- The XML/vendor table is preliminary evidence only. It cannot provide the required per-component Android API classification or `getMaxSupportedInstances()` result.
-- The authoritative next step remains a small Android-side query using `MediaCodecList` and each decoder's `MediaCodecInfo` / `CodecCapabilities` APIs.
-
-**Next targeted shell inspection:**
-1. List available dumpsys services with media/codec/resource-related names.
-2. Show the codec-config filenames and the complete context/header around the MPEG-2 capability table.
-3. Locate the exact XML declaration for `c2.amlogic.mpeg2.decoder` and any other MPEG-2 decoder components.
-
-Do not infer sustainable simultaneous playback from XML limits. No playback or source-code changes have been made.
-
-
-### Correction to earlier interpretation (2026-12-29)
-
-The grep output places the MPEG-2 row at line 58 and the heading `Lahaina Secure decoder capabilities` at line 61. The row therefore appears **before** that heading in the concatenated output. The earlier statement attributing that MPEG-2 row to the Lahaina table was unsupported and is withdrawn. The source-file boundary and full preceding table heading must be inspected before assigning the row to any platform. Do not classify the row as Qualcomm or Amlogic based on the excerpt alone.
-
-
+The grep excerpt showed an MPEG-2 row at 1920×1088, but because it came from the phone's vendor files it is not ONN evidence. Do not use or cite it for the ONN investigation.
 
 ## 2026-12-29 correction — initial diagnostic targeted the phone, not ONN
 
