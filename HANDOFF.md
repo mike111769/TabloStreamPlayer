@@ -1,4 +1,31 @@
-# Guide Cache Hardening (3)
+# Current Active Investigation — ONN Capabilities and Media3 (2026-12-29)
+
+**Repository:** `mike111769/TabloStreamPlayer`  
+**Branch:** `alpha-alpha-mpeg2-inspection`  
+**Package:** `com.tablostream.player.alpha`  
+**Task details:** `ONN-MEDIA3-CAPABILITY-INVESTIGATION.md`  
+**Cross-project reference:** `mike111769/AI-Development-Logs/DEVELOPMENT-REFERENCE.md`  
+**Status:** Investigation only. No production source changes authorized by this handoff.
+
+This active investigation supersedes the older December 13 BWDIF comparison as the immediate next task. Historical findings below remain available as context; do not treat their old next-step instructions as current.
+
+## Confirmed current priorities
+
+1. Inspect Android/ONN codec capabilities first, including MPEG-2 decoder identity, hardware/software/vendor classification, profiles, supported dimensions/rates, and `getMaxSupportedInstances()` declarations. Distinguish advertised capability from proven concurrent performance.
+2. Establish Media3 single-stream playback and verify pause/resume, seek, rewind, fast-forward, sync, and stability.
+3. Determine whether the Tablo source/session/time-shift buffer actually supports pause and seek; do not assume player UI controls create upstream seekability.
+4. Only after single-stream controls work, test two independent OTA streams (first FOX 26.1 720p59.94 plus a second channel, then two 1080i channels).
+5. Compare LibVLC only after Media3 baseline testing.
+
+Controls are more important than dual-picture support. Do not begin dual-stream or LibVLC implementation now.
+
+## Device targeting — critical
+
+The ONN was confirmed connected and authorized on 2026-12-29. The user's phone may also be connected to ADB. **Always use `adb -s <ONN_SERIAL>` for every ONN command. Never use unqualified `adb shell`.** The current serial is recorded in the private cross-project development reference. The historical IP `192.168.0.137:5555` is stale unless a fresh device list confirms it.
+
+The user runs commands locally. Start user-run terminal blocks with `clear`; do not use `exit`, `exit 1`, or `|| exit`.
+
+---
 
 **Updated:** 2026-12-25 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
@@ -31,7 +58,7 @@ FOX 26.1 plays substantially better than the other three test channels. Determin
 - Ubuntu clone: `~/Downloads/TabloStreamPlayer-Alpha-GitSync`.
 - Gradle wrapper: `~/.local/share/tablo-gradle-wrapper/gradlew assembleDebug`.
 - Android SDK: `/home/mike/android-sdk`.
-- User runs local commands; assistant cannot access the user's Ubuntu clone or ONN directly.
+- User runs local commands; assistant cannot access the user's Ubuntu clone or ONN directly. The phone may also be attached, so every ONN command must select the explicit ONN serial.
 - Group related terminal commands in one block, start routine blocks with `clear`, and do not use `exit`, `exit 1`, or `|| exit`.
 - Avoid unnecessary log uploads; user prefers roughly two uploads per 24 hours.
 - Handoff cadence: update this file every **4 user messages** (not assistant turns), using the `<TOPIC> (x)` naming format. This update resets the count.
