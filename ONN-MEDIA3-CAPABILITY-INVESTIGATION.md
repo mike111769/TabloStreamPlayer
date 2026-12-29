@@ -147,3 +147,35 @@ Fresh `adb devices -l` output identifies the ONN as:
 
 The Motorola phone remains connected separately as `ZY22JRC76G`. All ONN commands must use `adb -s 192.168.0.137:5555`. The earlier capture made using `ZY22JRC76G` was phone-side data and is invalid for ONN capability conclusions.
 
+
+
+## 2026-12-29 — ONN hardware identity and codec configuration capture
+
+**Raw terminal capture:** `diagnostics/onn/ONN-HARDWARE-CODEC-CAPTURE-2026-12-29.txt` (complete user-supplied output; 291 lines). Commit: `d4c86f90adfe17cf5151c415da83d71bd8e003ca`.
+
+### Verified device identity
+- Model: `onn. 4K Streaming Box`
+- Device: `YOC`
+- Board platform: `s4`
+- SoC model: `AMLS905Y4`
+- Hardware: `amlogic`
+- Android 14 / API 34
+- Build fingerprint: `onn/onn_4k_gtv/YOC:14/URO4.260304.092/16202347:user/release-keys`
+
+This confirms the captured device is the ONN box, not the Motorola phone.
+
+### Codec configuration findings
+- The vendor performance configuration lists `c2.amlogic.mpeg2.decoder` for MIME `video/mpeg2` with `performance-point-1920x1080 = 60-60`.
+- It separately lists `c2.amlogic.mpeg2.decoder.secure` with the same 1920×1080 @ 60 performance point.
+- This is an advertised performance point in the vendor configuration. It is **not** a measurement of two concurrent decoder sessions, nor a declaration of maximum concurrent instances.
+- The excerpt does not show a `concurrent-instances` limit for either MPEG-2 decoder. Do not infer one.
+- The service list does not include `media.codec`; `dumpsys media.codec` is therefore unavailable on this build. The service list does include `media.resource_manager` and `media.resource_observer`.
+- The capture is based on the ONN's actual `/vendor/etc/media_codecs*.xml` files. It shows Amlogic decoder declarations, including AV1, AVC, HEVC, MPEG-2, MPEG-4, VP9 and other formats. The raw file is the full captured console output, including the limited grep excerpt.
+
+### Still unresolved
+- Android API classification for each MPEG-2 component (`isHardwareAccelerated()`, `isSoftwareOnly()`, `isVendor()`).
+- Exact API-reported supported profile/level, size/rate ranges and `getMaxSupportedInstances()`.
+- Actual sustainable concurrent decoder count under live OTA conditions.
+
+### Next action
+Create/use a small Android-side diagnostic harness to query `MediaCodecList` and `MediaCodecInfo` on the ONN itself. Query regular and secure MPEG-2 components, record all capability fields and exceptions, and distinguish framework-advertised maximum instances from real-world sustained performance. Investigation only; no playback/source changes.
