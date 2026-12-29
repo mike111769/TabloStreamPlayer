@@ -1,5 +1,14 @@
 # Current Active Investigation — ONN Capabilities and Media3 (2026-12-29)
 
+## Confirmed ONN ADB target — 2026-12-29
+
+Fresh `adb devices -l` output identifies:
+- ONN: `192.168.0.137:5555`, product `onn_4k_gtv`, model `onn__4K_Streaming_Box`, device `YOC`, transport_id `2`.
+- Motorola phone: `ZY22JRC76G`, product `boston_g`, model `moto_g_stylus_5G___2024`, transport_id `1`.
+
+Use `adb -s 192.168.0.137:5555` for all ONN commands while that exact entry remains connected. The initial capture targeted the Motorola phone; its output must not be used as ONN evidence.
+
+
 ## Critical correction — initial ADB target was the phone, not ONN (2026-12-29)
 
 The serial `ZY22JRC76G` used for the first capture is the user's Motorola moto g stylus 5G (2024), not the ONN. Evidence: model `moto g stylus 5G - 2024`, board platform `parrot`, SoC `SM6450`, manufacturer `QTI`, hardware `qcom`. The files `/tmp/onn-getprop.txt`, `/tmp/onn-media-codec.txt`, and `/tmp/onn-codec-config.txt` are therefore phone-side output and must not be used for ONN conclusions. The media-codecs excerpt and its commented Lahaina table are phone data.
