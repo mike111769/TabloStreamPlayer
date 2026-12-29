@@ -27,6 +27,8 @@ The user runs commands locally. Start user-run terminal blocks with `clear`; do 
 
 ---
 
+## Historical handoff: Guide Cache Hardening (3)
+
 **Updated:** 2026-12-25 (Central Time)  
 **Repository:** `mike111769/TabloStreamPlayer`  
 **Active branch:** `alpha-alpha-mpeg2-inspection`  
