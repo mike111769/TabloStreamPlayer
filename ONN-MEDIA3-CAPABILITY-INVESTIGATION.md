@@ -138,3 +138,12 @@ Do not use these artifacts to draw conclusions about the ONN's codec capabilitie
 
 **Process correction:** Never infer device identity from a bare ADB serial alone. Check `adb devices -l` and validate model/board/SoC properties before labeling a capture. Keep the phone connected; target the confirmed ONN serial explicitly.
 
+
+
+### Confirmed ONN ADB target — 2026-12-29
+
+Fresh `adb devices -l` output identifies the ONN as:
+`192.168.0.137:5555 device product:onn_4k_gtv model:onn__4K_Streaming_Box device:YOC transport_id:2`.
+
+The Motorola phone remains connected separately as `ZY22JRC76G`. All ONN commands must use `adb -s 192.168.0.137:5555`. The earlier capture made using `ZY22JRC76G` was phone-side data and is invalid for ONN capability conclusions.
+
