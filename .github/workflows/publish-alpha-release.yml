@@ -1,0 +1,90 @@
+name: Publish TabloStream Player Alpha APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/publish-alpha-release.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-tablostream-alpha-v0.1.0-alpha.2
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out pinned Alpha source
+        uses: actions/checkout@v7
+        with:
+          repository: mike111769/TabloStreamPlayer-Alpha
+          ref: 70383386c4c328bf82a8d0f94de8ce7fb1ae1610
+          path: alpha-source
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install Android build components
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "cmake;3.22.1" \
+            "ndk;27.0.12077973"
+
+      - name: Verify release identity
+        id: identity
+        working-directory: alpha-source
+        shell: bash
+        run: |
+          VERSION_NAME="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)"/\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION_CODE="$(sed -n 's/^[[:space:]]*versionCode = \([0-9][0-9]*\)/\1/p' app/build.gradle.kts | head -n 1)"
+          if [ "$VERSION_NAME" != "0.1.0-alpha.2" ] || [ "$VERSION_CODE" != "3" ]; then
+            echo "Unexpected release identity: $VERSION_NAME ($VERSION_CODE)"
+            exit 1
+          fi
+          echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble debug APK
+        working-directory: alpha-source
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK output
+        working-directory: alpha-source
+        run: |
+          test -s app/build/outputs/apk/debug/tablo-stream-player-alpha-debug.apk
+          sha256sum app/build/outputs/apk/debug/tablo-stream-player-alpha-debug.apk
+
+      - name: Publish prerelease and APK asset in TabloStreamPlayer
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ steps.identity.outputs.tag }}
+          target_commitish: main
+          name: TabloStream Player Alpha ${{ steps.identity.outputs.version }}
+          body_path: alpha-source/RELEASE-NOTES-v0.1.0-alpha.2.md
+          append_body: true
+          body: |
+            Source repository: https://github.com/mike111769/TabloStreamPlayer-Alpha
+            Source commit: 70383386c4c328bf82a8d0f94de8ce7fb1ae1610
+            The APK was rebuilt from that exact commit by this workflow.
+          draft: false
+          prerelease: true
+          files: alpha-source/app/build/outputs/apk/debug/tablo-stream-player-alpha-debug.apk
+          fail_on_unmatched_files: true
